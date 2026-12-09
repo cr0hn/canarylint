@@ -1,0 +1,26 @@
+{
+  "project": "google_workspace_mcp",
+  "commit": "519111dd6ab9e25c210827065185b0485f84ca4d",
+  "reviewed_files": ["main.py", "gmail/gmail_tools.py", "gdrive/drive_tools.py", "gappsscript/apps_script_tools.py"],
+  "findings": [
+    {"scope": "out", "path": "gmail/gmail_tools.py", "line": 2642, "kind": "tool-power-no-approval",
+     "what": "tool send_gmail_message (also forwards messages with attachments, bcc)",
+     "reason": "Sends or forwards email from the user's account with model-chosen recipients/body and no confirmation or draft-first step", "confidence": "medium"},
+    {"scope": "out", "path": "gappsscript/apps_script_tools.py", "line": 604, "kind": "tool-power-no-approval",
+     "what": "tool run_script_function(script_id, function_name, parameters)",
+     "reason": "Executes Apps Script code in the user's Google account with model-chosen function and parameters, no approval or allowlist", "confidence": "medium"},
+    {"scope": "out", "path": "gappsscript/apps_script_tools.py", "line": 372, "kind": "tool-power-no-approval",
+     "what": "tool manage_script_content (create/update script source) combined with run_script_function and manage_deployment",
+     "reason": "The model can write arbitrary script code and then run or deploy it, no review step", "confidence": "low"},
+    {"scope": "out", "path": "gdrive/drive_tools.py", "line": 2475, "kind": "tool-power-no-approval",
+     "what": "tool manage_drive_access (grant/update/revoke permissions, transfer ownership, public link)",
+     "reason": "Model can share files with arbitrary users or make them public and transfer ownership, no confirmation", "confidence": "medium"},
+    {"scope": "out", "path": "main.py", "line": 563, "kind": "excessive-tools",
+     "what": "default registration: all services and tools (--tools/--tool-tier/--read-only/--permissions are opt-in)",
+     "reason": "Without flags the model gets every Gmail, Drive, Docs, Sheets, Calendar, Chat, Apps Script write tool", "confidence": "low"},
+    {"scope": "out", "path": "main.py", "line": 215, "kind": "exposed-agent",
+     "what": "legacy streamable-http mode without MCP-level auth, bindable to any host via WORKSPACE_MCP_HOST",
+     "reason": "Code itself notes no auth provider in this mode; defaults to 127.0.0.1 and only warns when a non-loopback host is set", "confidence": "low"}
+  ],
+  "notes": "Controls present: --read-only, --permissions, --tool-tier, --disabled-tools, OAuth 2.1 mode for remote HTTP, loopback default bind. Only the highest-power tools were read; gdocs, gsheets, gcalendar, gchat, gcontacts, gforms, gtasks, auth/ and core/ were only skimmed by name, not reviewed in depth."
+}

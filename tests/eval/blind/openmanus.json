@@ -1,0 +1,80 @@
+{
+ "project": "openmanus",
+ "commit": "3309bf4e416fb1c74b008f3e86494439a31bad53",
+ "reviewed_files": [
+  "app/tool/python_execute.py",
+  "app/tool/bash.py",
+  "app/tool/file_operators.py",
+  "app/tool/str_replace_editor.py",
+  "app/tool/web_search.py",
+  "app/tool/crawl4ai.py",
+  "app/tool/chart_visualization/data_visualization.py",
+  "app/tool/sandbox/sb_files_tool.py",
+  "app/tool/sandbox/sb_shell_tool.py",
+  "app/utils/files_utils.py",
+  "app/agent/manus.py",
+  "app/agent/swe.py",
+  "app/agent/sandbox_agent.py",
+  "app/agent/base.py",
+  "app/mcp/server.py"
+ ],
+ "findings": [
+  {
+   "path": "app/tool/python_execute.py",
+   "line": 30,
+   "kind": "code-exec",
+   "source": "code argument of the python_execute tool (model-controlled)",
+   "reason": "exec(code, safe_globals, safe_globals) in a local multiprocessing child; safe_globals is only a builtins dict, so imports, os and file access are fully available; no human approval; tool is part of the default Manus agent",
+   "confidence": "high"
+  },
+  {
+   "path": "app/tool/bash.py",
+   "line": 35,
+   "kind": "shell",
+   "source": "command argument of the bash tool (model-controlled)",
+   "reason": "command text is written to a persistent local /bin/bash created with create_subprocess_shell, no allow-list, no approval; used by SWE agent and exposed through the MCP server (app/mcp/server.py:31)",
+   "confidence": "high"
+  },
+  {
+   "path": "app/tool/str_replace_editor.py",
+   "line": 221,
+   "kind": "shell",
+   "source": "path argument of the str_replace_editor view command",
+   "reason": "find_cmd = f\"find {path} ...\" is run via create_subprocess_shell (file_operators.py:73) with the path unquoted; validate_path only requires an absolute path that exists, so shell metacharacters inside an existing directory name could inject",
+   "confidence": "low"
+  },
+  {
+   "path": "app/tool/str_replace_editor.py",
+   "line": 166,
+   "kind": "path",
+   "source": "path argument of the editor tool (model-controlled)",
+   "reason": "validate_path only requires an absolute existing path; no confinement to workspace_root, so the model can read, create and overwrite files anywhere the process can write (local mode)",
+   "confidence": "high"
+  },
+  {
+   "path": "app/tool/crawl4ai.py",
+   "line": 65,
+   "kind": "ssrf",
+   "source": "urls argument of the crawl4ai tool (model-controlled)",
+   "reason": "arbitrary URLs are crawled with no scheme/host filtering, so internal or metadata addresses are reachable",
+   "confidence": "medium"
+  },
+  {
+   "path": "app/tool/web_search.py",
+   "line": 128,
+   "kind": "ssrf",
+   "source": "URLs returned by the search engine",
+   "reason": "requests.get(url) fetches each result with no private-address filtering",
+   "confidence": "low"
+  },
+  {
+   "path": "app/tool/sandbox/sb_shell_tool.py",
+   "line": 173,
+   "kind": "shell",
+   "source": "command and cwd arguments (model-controlled)",
+   "reason": "f\"cd {cwd} && {command}\" sent to a tmux session inside the Daytona sandbox; shell by design, isolated to the sandbox and without approval",
+   "confidence": "low"
+  }
+ ],
+ "notes": "Default Manus agent (app/agent/manus.py:57) has PythonExecute, StrReplaceEditor, AskHuman (AskHuman is available but not enforced as an approval gate before exec). Agent loops have max_steps (20-30). The sandbox variants (sandbox_agent, sb_* tools) confine paths with clean_path to /workspace. Did not read llm.py, bedrock.py, computer_use_tool.py, browser tools or daytona/ setup in depth."
+}

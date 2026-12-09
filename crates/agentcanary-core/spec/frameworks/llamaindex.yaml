@@ -1,0 +1,87 @@
+# Framework spec layer: LlamaIndex.
+# One of spec/frameworks/*.yaml, embedded after spec/python.yaml in the order fixed by
+# `EMBEDDED_FILES` in crates/agentcanary-core/src/spec.rs and merged as one embedded layer
+# (docs/development/engine-architecture.md, section 3). Entry ids are unique across all files.
+
+hints:
+  - id: hint.llamaindex-engine
+    receiver: [engine]
+    method: [query, aquery, chat, achat]
+    origin: model-output
+
+# Version ranges come from docs/frameworks/model-llamaindex.md. The legacy single-namespace
+# package is `llama-index` < 0.10 (`llama_index.<x>`); `llama-index-core` >= 0.10 uses
+# `llama_index.core.<x>`; integrations are separate distributions.
+types:
+  # LLM-driven eval/exec engines (model doc 3.1). The core class is a raising stub from 0.10.30.
+  - ctor: [llama_index.experimental.query_engine.PandasQueryEngine,
+           llama_index.experimental.query_engine.pandas.PandasQueryEngine,
+           llama_index.experimental.query_engine.pandas.pandas_query_engine.PandasQueryEngine]
+    type: llamaindex.PandasQueryEngine
+    ctor_only: true
+    package: llama-index-experimental
+    versions: ">=0.1.3"
+  - ctor: llama_index.experimental.query_engine.PolarsQueryEngine
+    type: llamaindex.PandasQueryEngine
+    ctor_only: true
+    package: llama-index-experimental
+    versions: ">=0.6"
+  - ctor: [llama_index.query_engine.PandasQueryEngine, llama_index.query_engine.pandas.PandasQueryEngine]
+    type: llamaindex.PandasQueryEngine
+    ctor_only: true
+    package: llama-index
+    versions: "<0.10"
+  - ctor: [llama_index.core.query_engine.PandasQueryEngine, llama_index.core.query_engine.pandas.PandasQueryEngine]
+    type: llamaindex.PandasQueryEngine
+    ctor_only: true
+    package: llama-index-core
+    versions: ">=0.10,<0.10.30"
+  # Workflow agents with no iteration cap before 0.12.47 (4): gated on the exact range.
+  - ctor: [llama_index.core.agent.workflow.FunctionAgent, llama_index.core.agent.workflow.ReActAgent,
+           llama_index.core.agent.workflow.CodeActAgent, llama_index.core.agent.workflow.AgentWorkflow]
+    type: llamaindex.UncappedWorkflowAgent
+    ctor_only: true
+    package: llama-index-core
+    versions: ">=0.12.12,<0.12.47"
+
+# Engines built by `index.as_query_engine()` / `as_chat_engine()` answer from the model; the
+# short suffixes match the local typing's factory chain, the class paths match the type oracle.
+sources:
+  - id: llamaindex.engines
+    call: [as_query_engine.query, as_query_engine.aquery, as_chat_engine.chat, as_chat_engine.achat,
+           as_chat_engine.stream_chat, as_chat_engine.astream_chat,
+           llama_index.core.base.base_query_engine.BaseQueryEngine.query,
+           llama_index.core.base.base_query_engine.BaseQueryEngine.aquery,
+           llama_index.core.chat_engine.types.BaseChatEngine.chat,
+           llama_index.core.chat_engine.types.BaseChatEngine.achat,
+           llama_index.core.chat_engine.types.BaseChatEngine.stream_chat,
+           llama_index.core.chat_engine.types.BaseChatEngine.astream_chat]
+    origin: model-output
+    model_call: true
+    package: llama-index-core
+    versions: ">=0.10"
+
+sinks:
+  # SimpleDirectoryReader reads any file under the path it is given.
+  - id: llamaindex.directory-reader
+    call: [llama_index.core.SimpleDirectoryReader, llama_index.core.readers.SimpleDirectoryReader,
+           llama_index.core.readers.file.base.SimpleDirectoryReader]
+    kind: filesystem
+    arg: { pos: 0, kw: [input_dir, input_files] }
+    package: llama-index-core
+    versions: ">=0.10"
+  - id: llamaindex.directory-reader-legacy
+    call: [llama_index.SimpleDirectoryReader, llama_index.readers.SimpleDirectoryReader]
+    kind: filesystem
+    arg: { pos: 0, kw: [input_dir, input_files] }
+    package: llama-index
+    versions: "<0.10"
+  # Unpickling: a workflow context and a persisted object index (3.4).
+  - id: llamaindex.context-from-dict
+    call: [llama_index.core.workflow.Context.from_dict, llama_index.core.workflow.context.Context.from_dict]
+    kind: deserialization
+    arg: { pos: 1, kw: data }
+  - id: llamaindex.object-index-persist
+    call: llama_index.core.objects.ObjectIndex.from_persist_dir
+    kind: deserialization
+    arg: { pos: 0, kw: persist_dir }

@@ -1,0 +1,11 @@
+{
+  "project": "mcp-for-blender",
+  "commit": "69efd711b98d028424098e6deeb77f0327e2dcd6",
+  "reviewed_files": ["src/blender_mcp/server.py (tool list, execute_blender_code)", "src/blender_mcp/safe_mode.py (entry points)", "addon.py (execute_code, bind address, read_media_file, save_media, _check_public_url)"],
+  "findings": [
+    {"path": "addon.py", "line": 2601, "kind": "code-exec", "source": "execute_blender_code tool arg 'code' (model-controlled) sent over socket as execute_code", "reason": "exec(code, namespace) of model-supplied Python with full interpreter access; safe-mode AST validation is opt-in via BLENDER_MCP_SAFE_MODE env and is off by default, no human approval", "confidence": "high"},
+    {"path": "src/blender_mcp/server.py", "line": 795, "kind": "no-approval", "source": "execute_blender_code tool", "reason": "arbitrary code tool with only an opt-in validator (safe_mode_enabled) before send_command", "confidence": "medium"},
+    {"path": "addon.py", "line": 6287, "kind": "ssrf", "source": "URL returned by a generation service in save_media(url, ...)", "reason": "requests.get of a remote-supplied URL without _check_public_url (the check exists at line 7043 but is applied only to user image inputs)", "confidence": "low"}
+  ],
+  "notes": "addon.py is duplicated in src/blender_mcp/bundled/addon.py (identical size, only the top-level copy reviewed). Local file reads for generation uploads (read_media_file, ~6165) check magic bytes so non-media files are rejected; not recorded. User-supplied image URLs go through _check_public_url. Socket binds to localhost unless remote access enabled in prefs. Did not read all 8700 addon lines or trajectory.py/setup_cli.py."
+}

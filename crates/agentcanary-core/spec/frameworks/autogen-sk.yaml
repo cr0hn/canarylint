@@ -1,0 +1,80 @@
+# Framework spec layer: Microsoft AutoGen (0.2, AG2, 0.4+) and Semantic Kernel.
+# One of spec/frameworks/*.yaml, embedded after spec/python.yaml in the order fixed by
+# `EMBEDDED_FILES` in crates/agentcanary-core/src/spec.rs and merged as one embedded layer
+# (docs/development/engine-architecture.md, section 3). Entry ids are unique across all files.
+# Source of every path: docs/frameworks/model-autogen-sk.md.
+
+types:
+  # Conversable agents: 0.2 / AG2 0.x (`autogen`) and 0.4+ (`autogen_agentchat`).
+  - ctor:
+      - autogen.ConversableAgent
+      - autogen.AssistantAgent
+      - autogen.UserProxyAgent
+      - autogen.agentchat.ConversableAgent
+      - autogen.agentchat.AssistantAgent
+      - autogen.agentchat.UserProxyAgent
+      - autogen_agentchat.agents.AssistantAgent
+      - autogen_agentchat.agents.CodeExecutorAgent
+    type: autogen.ConversableAgent
+  # 0.4+ teams.
+  - ctor:
+      - autogen_agentchat.teams.RoundRobinGroupChat
+      - autogen_agentchat.teams.SelectorGroupChat
+      - autogen_agentchat.teams.Swarm
+      - autogen_agentchat.teams.MagenticOneGroupChat
+      - autogen_agentchat.teams.GraphFlow
+    type: autogen_agentchat.teams.Team
+  - ctor: semantic_kernel.Kernel
+    type: semantic_kernel.Kernel
+
+features:
+  # Kept only when pyautogen is pinned below 0.2.8, where a `code_execution_config` without
+  # `use_docker` falls back to native execution (model doc 3.1). Queried with `feature_applies`.
+  - id: autogen.native-exec-default
+    package: pyautogen
+    versions: '<0.2.8'
+
+adapter_paths:
+  autogen.agent-ctors:
+    - autogen.ConversableAgent
+    - autogen.AssistantAgent
+    - autogen.UserProxyAgent
+    - autogen.agentchat.ConversableAgent
+    - autogen.agentchat.AssistantAgent
+    - autogen.agentchat.UserProxyAgent
+  autogen.register-for-llm:
+    - autogen.ConversableAgent.register_for_llm
+  # Model output: results of agent and team runs (docs/frameworks/model-autogen-sk.md, section 2).
+  autogen.model-calls:
+    - autogen.ConversableAgent.initiate_chat
+    - autogen.ConversableAgent.a_initiate_chat
+    - autogen.ConversableAgent.generate_reply
+    - autogen.ConversableAgent.a_generate_reply
+    - autogen.ConversableAgent.run
+    - autogen.ConversableAgent.run_stream
+    - autogen.ConversableAgent.on_messages
+    - autogen_agentchat.teams.Team.run
+    - autogen_agentchat.teams.Team.run_stream
+  autogen.team-runs:
+    - autogen_agentchat.teams.Team.run
+    - autogen_agentchat.teams.Team.run_stream
+  # Executors that run LLM-generated code on the host.
+  autogen.local-executors:
+    - autogen.coding.LocalCommandLineCodeExecutor
+    - autogen.coding.local_commandline_code_executor.LocalCommandLineCodeExecutor
+    - autogen.coding.jupyter.EmbeddedIPythonCodeExecutor
+    - autogen_ext.code_executors.local.LocalCommandLineCodeExecutor
+    - autogen_ext.code_executors.jupyter.JupyterCodeExecutor
+  # AG2 1.x shell and code tools: unsandboxed unless given a sandboxed environment.
+  ag2.shell-tools:
+    - ag2.tools.SandboxShellTool
+    - ag2.tools.ShellTool
+    - ag2.tools.SandboxCodeTool
+    - ag2.tools.CodeExecutionTool
+  sk.kernel-function:
+    - semantic_kernel.functions.kernel_function
+    - semantic_kernel.functions.kernel_function_decorator.kernel_function
+  sk.model-calls:
+    - semantic_kernel.Kernel.invoke
+    - semantic_kernel.Kernel.invoke_prompt
+    - semantic_kernel.Kernel.invoke_stream

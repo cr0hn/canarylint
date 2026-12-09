@@ -1,0 +1,82 @@
+{
+ "project": "multi-agent-cad",
+ "commit": "fa279076cf412d90533144702f9b11bc953fa989",
+ "reviewed_files": [
+  "multi_agent_cad/nodes.py",
+  "multi_agent_cad/_node_execution.py",
+  "multi_agent_cad/web/server.py",
+  "multi_agent_cad/_node_codegen.py",
+  "mac_assembly/assembly_codegen.py",
+  "mac_assembly/part_generator.py",
+  "mac_assembly/urdf_export.py",
+  "packages/cadpy/src/cadpy/generation.py",
+  "packages/cadpy/src/cadpy/assembly_spec.py"
+ ],
+ "findings": [
+  {
+   "path": "multi_agent_cad/nodes.py",
+   "line": 916,
+   "kind": "code-exec",
+   "source": "LLM-generated CadQuery/build123d Python script written to script_path from LLM output",
+   "reason": "subprocess.run([sys.executable, script_path]) runs model-authored code with the user's filesystem and network access; only the env is stripped (nodes.py:78-90 states it is NOT a sandbox), no AST or import filtering",
+   "confidence": "high"
+  },
+  {
+   "path": "multi_agent_cad/_node_execution.py",
+   "line": 175,
+   "kind": "code-exec",
+   "source": "LLM-generated CadQuery/build123d Python script",
+   "reason": "same pattern: executes the generated script in a plain subprocess, no sandbox",
+   "confidence": "high"
+  },
+  {
+   "path": "mac_assembly/assembly_codegen.py",
+   "line": 1206,
+   "kind": "code-exec",
+   "source": "LLM-generated assembly script",
+   "reason": "subprocess.run of the generated assembly script, cwd isolation only",
+   "confidence": "high"
+  },
+  {
+   "path": "packages/cadpy/src/cadpy/generation.py",
+   "line": 738,
+   "kind": "code-exec",
+   "source": "generated part script path",
+   "reason": "importlib exec_module on a model-written script inside the host process (no subprocess isolation)",
+   "confidence": "high"
+  },
+  {
+   "path": "packages/cadpy/src/cadpy/assembly_spec.py",
+   "line": 243,
+   "kind": "code-exec",
+   "source": "generated assembly spec file",
+   "reason": "exec_module of a generated Python file in-process",
+   "confidence": "medium"
+  },
+  {
+   "path": "mac_assembly/urdf_export.py",
+   "line": 1014,
+   "kind": "code-exec",
+   "source": "generated part module",
+   "reason": "exec_module of a generated part module in-process",
+   "confidence": "medium"
+  },
+  {
+   "path": "multi_agent_cad/_node_codegen.py",
+   "line": 505,
+   "kind": "code-exec",
+   "source": "runner script plus generated code",
+   "reason": "Popen of _cadpy_runner.py which runs generated CAD code; env allowlisted but no sandbox",
+   "confidence": "medium"
+  },
+  {
+   "path": "multi_agent_cad/web/server.py",
+   "line": 410,
+   "kind": "other",
+   "source": "HTTP POST /api/run with api_key and prompt",
+   "reason": "unauthenticated local web endpoint that triggers LLM codegen plus execution; mitigated by a Host/DNS-rebinding middleware (line 331) and dest_path root check (line 287)",
+   "confidence": "low"
+  }
+ ],
+ "notes": "The central design is LLM-generated Python executed locally; SECURITY.md disclaims sandboxing. Web file download uses a fixed name map (no traversal); dest_path and source_path are contained with resolve()/is_relative_to. Did not read the ~40k lines of geometry code (step_scene, glb, analysis, builders) nor legacy_refs/check_mesh.py."
+}

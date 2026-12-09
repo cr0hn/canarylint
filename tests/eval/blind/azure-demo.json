@@ -1,0 +1,10 @@
+{
+  "project": "azure-demo",
+  "commit": "6ea003962ea1bd3569eaf0c7d78bc5a111da9219",
+  "reviewed_files": ["app/backend/app.py (routes)","app/backend/prepdocslib/blobmanager.py (validate_filename, download_blob)","app/backend/approaches/approach.py (build_filter)","app/functions/document_extractor/function_app.py (route and process_document)","app/functions/text_processor/function_app.py (route only)"],
+  "findings": [
+    {"path":"app/backend/app.py","line":306,"kind":"other","source":"JSON body field text of POST /speech","reason":"route has no @authenticated decorator (unlike /chat) and synthesizes unbounded client text with the app's Azure Speech credential: unauthenticated use of a paid service","confidence":"medium"},
+    {"path":"app/functions/document_extractor/function_app.py","line":117,"kind":"path","source":"metadata_storage_path in POST body (HTTP)","reason":"function is auth_level ANONYMOUS and downloads any blob path in the configured container taken from the request body, returning extracted text; relies on platform auth in front of the function, not visible in code","confidence":"low"}
+  ],
+  "notes": "Main backend is well defended: content route uses authenticated_path and per-user ADLS path/oid checks, upload/delete use validate_filename (rejects separators, dot segments, percent escapes), OData filter values escape single quotes, no shell/eval/pickle anywhere in app/backend. Not reviewed: approaches chat prompt flow, prepdocslib ingestion strategies, scripts/, evals/, infra, authentication.py token validation details, text_processor body."
+}

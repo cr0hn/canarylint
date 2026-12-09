@@ -1,0 +1,7 @@
+{
+  "project": "arxiv-mcp-server",
+  "commit": "aeb82ecf0e3d6e44d6d1b0341aaef35be5d19df1",
+  "reviewed_files": ["src/arxiv_mcp_server/tools/arxiv_ids.py","src/arxiv_mcp_server/tools/download.py (grep + path helpers)","src/arxiv_mcp_server/tools/latex_archive.py (path validation)","src/arxiv_mcp_server/tools/read_paper.py (grep)","src/arxiv_mcp_server/tools/citation_graph.py (partial)","src/arxiv_mcp_server/tools/get_abstract.py (grep)","src/arxiv_mcp_server/config.py (grep)"],
+  "findings": [],
+  "notes": "Every paper_id tool argument goes through parse_arxiv_id/is_valid_arxiv_id (strict regex, no dots-dots or slashes beyond category form) before being used in URLs (fixed arxiv.org / semanticscholar hosts) or storage paths (flat stem under STORAGE_PATH). LaTeX source archives are read with streaming tarfile (no extractall) with traversal/depth/size checks; XML parsed with resolve_entities=False. No shell, eval, pickle or SQL on tool args. Read-only research tools, no destructive tool exposed (unlink only on own cache/temp files). Not read in depth: paper_outline.py, search.py query building, alerts.py, semantic_search.py. Minor unverified note: ID regex uses $ which accepts a trailing newline, but inputs are stripped first."
+}

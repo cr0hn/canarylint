@@ -1,0 +1,14 @@
+{
+  "project": "magentic-ui",
+  "commit": "7904a8396e418295458cc0c8a51000c5e14e73a9",
+  "reviewed_files": ["src/magentic_ui/approval.py", "src/magentic_ui/teams/omniagent/_omni_agent.py", "src/magentic_ui/teams/omniagent/_registry.py", "src/magentic_ui/teams/omniagent/_system_prompt.py", "src/magentic_ui/backend/web/auth.py", "src/magentic_ui/magentic_ui_config.py", "src/magentic_ui/agents/web_surfer/fara/_fara_web_surfer.py"],
+  "findings": [
+    {"path": "src/magentic_ui/teams/omniagent/_omni_agent.py", "line": 1008, "kind": "delegation",
+     "what": "delegate_cua tool always ALLOW with no approval classifier",
+     "reason": "OmniAgent delegates free-form web tasks (form filling, clicking, typing) to the browser agent with no approval check, while bash/file tools are gated", "confidence": "low"},
+    {"path": "src/magentic_ui/teams/omniagent/_omni_agent.py", "line": 1030, "kind": "other",
+     "what": "_check_tool_approval returns ALLOW for any tool not in the registry (tool_entry None) and for ApprovalPolicy.AUTO_APPROVE",
+     "reason": "Approval gate is an allow-by-default for unknown tool names; the downstream error mitigates it, so only a weak fail-open", "confidence": "low"}
+  ],
+  "notes": "Strong controls: approval policy defaults to REQUIRE_APPROVAL_UNTRUSTED, bash/file tools classified via _command_policy with sandbox awareness, max_rounds=100, tool response byte budget, per-process session-token API auth. Did not read _command_policy.py (1149 lines) in depth, nor connection.py, the playwright tools or the legacy agents."
+}

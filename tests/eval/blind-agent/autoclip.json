@@ -1,0 +1,12 @@
+{
+  "project": "autoclip",
+  "commit": "ee626690f69047aae9df6630e3f33b279165f1d9",
+  "reviewed_files": ["backend/mcp_server.py","backend/services/diagnostics/upload.py","backend/services/chatgpt_siwc.py","backend/services/studio/intelligence.py","backend/pipeline/step2_timeline.py","backend/prompt/时间点.txt","backend/core/llm_providers.py"],
+  "findings": [
+    {"scope": "out", "path": "backend/mcp_server.py", "line": 360, "kind": "secret-exposure", "what": "_make_override(provider, model, base_url) pairs the tool-supplied base_url with api_key=_env_api_key(), used by clip_video (line 374) and start_clip_job", "reason": "base_url is an argument the calling agent controls and the AUTOCLIP_API_KEY from the environment is attached to it, so a prompt-injected or misled agent can send the key to an arbitrary endpoint; no allowlist of hosts.", "confidence": "medium"},
+    {"scope": "out", "path": "backend/mcp_server.py", "line": 502, "kind": "tool-power-no-approval", "what": "MCP tool publish_clip", "reason": "Publishes video to many social platforms (TikTok, Instagram, YouTube, X, Bilibili ...) on the user's accounts in one call, with no confirmation step or dry-run; only the Bilibili default visibility is private.", "confidence": "medium"},
+    {"path": "backend/mcp_server.py", "line": 596, "kind": "tool-power-no-approval", "what": "MCP tool publish_bilibili", "reason": "Posts to the user's logged-in Bilibili account; the agent can set visibility=public and a schedule with no approval step.", "confidence": "low"},
+    {"path": "backend/mcp_server.py", "line": 149, "kind": "other", "what": "MCP tool list_recordings(directory)", "reason": "The agent supplies any directory to scan and gets absolute paths and sizes of video files, with no confinement to a recordings folder.", "confidence": "low"}
+  ],
+  "notes": "Mostly a non-agentic LLM pipeline (transcript to clips via prompt files); transcripts are passed as input data and text_json adds a note that input is material, not instructions; LLM output only yields JSON of timestamps/titles. HTTP timeouts exist for LLM calls. The MCP server is stdio (no network exposure). Did not review the FastAPI routes, Studio, publishers, frontend, Tauri, or the template-cloner and product-board services in depth."
+}

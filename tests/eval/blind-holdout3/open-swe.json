@@ -1,0 +1,9 @@
+{
+  "project": "open-swe",
+  "commit": "f69ce30dc8767f1aa8c769842cf68d64f8fae171",
+  "reviewed_files": ["openswe/tools/fetch_url.py","openswe/tools/http_request.py","openswe/tools/background_execute.py","openswe/tools/create_sandbox_file_download_url.py","openswe/utils/url_safety.py","openswe/sandboxes/lifecycle.py","openswe/sandboxes/paths.py"],
+  "findings": [
+    {"path": "openswe/tools/background_execute.py", "line": 79, "kind": "shell", "source": "model-supplied `command` tool argument", "reason": "arbitrary shell command passed to the sandbox as a background task with up to 24h timeout and no human approval gate in the tool itself; runs inside the remote sandbox, which is the product's purpose", "confidence": "low"}
+  ],
+  "notes": "Very large, hardened codebase (~210k lines) read by targeted grep only. SSRF tools (fetch_url, http_request) go through request_with_safe_redirects which resolves and requires ip.is_global and pins the IP, and strips sensitive headers on cross-origin redirects: not recorded. File-download tool normalizes, checks commonpath against work_dir, then realpath and re-checks. aexecute call sites use shlex.quote. SQL f-strings occur only in alembic migrations and a constant SCHEMA name. Webhook/HMAC verification uses compare_digest. Did not read the Slack/GitHub webhook handlers, plugin routes, MCP server code, mda/rt, or dashboard routes for auth coverage."
+}

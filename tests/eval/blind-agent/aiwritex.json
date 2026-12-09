@@ -1,0 +1,12 @@
+{
+  "project": "aiwritex",
+  "commit": "073223a6c046ca8e2d5421986f8fafdaf29f59e5",
+  "reviewed_files": ["src/ai_write_x/tools/custom_tool.py","src/ai_write_x/core/agent_factory.py","src/ai_write_x/core/content_generation.py","src/ai_write_x/core/unified_workflow.py","src/ai_write_x/web/app.py","src/ai_write_x/tools/search_template.py"],
+  "findings": [
+    {"path":"src/ai_write_x/tools/custom_tool.py","line":133,"kind":"tool-power-no-approval","what":"AIForgeSearchTool (CrewAI BaseTool) calls AIForgeEngine(...)(prompt with topic)","reason":"AIForge makes an LLM generate and run code for the request; the tool receives a model-supplied topic and executes the generated code with no approval or sandbox visible here","confidence":"low"},
+    {"path":"src/ai_write_x/tools/custom_tool.py","line":152,"kind":"model-output-trusted","what":"urls list chosen by the agent is fetched by extract_urls_content","reason":"the LLM picks the URLs (schema is List[str] with no allowlist); fetched page text then goes straight back into the agent context","confidence":"low"},
+    {"path":"src/ai_write_x/core/unified_workflow.py","line":60,"kind":"untrusted-into-prompt","what":"writer task description built with f-string, then searched web/reference-page content returned by the tool is used as the article basis","reason":"fetched web pages and search abstracts (custom_tool.py:_formatted_result) flow to the writer agent with no separation; output is published to WeChat","confidence":"low"},
+    {"path":"src/ai_write_x/core/content_generation.py","line":71,"kind":"no-limits","what":"Crew(...) and Agent(...) built without max_iter or max_execution_time; only max_rpm=100","reason":"agent_factory.py:60-70 passes no iteration or time limit, relying on CrewAI defaults","confidence":"low"}
+  ],
+  "notes": "CrewAI app, local desktop/web UI bound to 127.0.0.1 (not exposed-agent). Only two tools exist: ReadTemplateTool (reads local HTML templates, config-chosen) and AIForgeSearchTool; allow_delegation defaults False. Did not read wx_publisher, web API handlers (articles/templates/config) in depth, or aiforge internals (third-party)."
+}

@@ -1,0 +1,20 @@
+{
+  "project": "Agent-S",
+  "commit": "5fb4b46bc63c07dc97a7e08c788a5ce3b781e85a",
+  "reviewed_files": ["gui_agents/s3/cli_app.py","gui_agents/s3/utils/local_env.py","gui_agents/s3/agents/code_agent.py","gui_agents/s3/agents/grounding.py","gui_agents/s2/utils/common_utils.py","gui_agents/s1/utils/common_utils.py","agent_s4/git_utils.py"],
+  "findings": [
+    {"path": "gui_agents/s3/cli_app.py", "line": 215, "kind": "code-exec", "source": "code[0] returned by agent.predict (LLM-generated pyautogui/agent-API code, influenced by screen content)", "reason": "exec() of model output; the comment says 'Ask for permission' but show_permission_dialog is never called, so there is no approval", "confidence": "high"},
+    {"path": "gui_agents/s2_5/cli_app.py", "line": 214, "kind": "code-exec", "source": "code[0] from agent.predict", "reason": "same unapproved exec of model code; show_permission_dialog defined but unused", "confidence": "high"},
+    {"path": "gui_agents/s2/cli_app.py", "line": 216, "kind": "code-exec", "source": "code[0] from agent.predict", "reason": "same unapproved exec of model code", "confidence": "high"},
+    {"path": "gui_agents/s1/cli_app.py", "line": 217, "kind": "code-exec", "source": "code[0] from agent.predict", "reason": "same unapproved exec of model code", "confidence": "high"},
+    {"path": "gui_agents/s3/utils/local_env.py", "line": 15, "kind": "shell", "source": "model-written bash from the code agent (code_agent.execute_code)", "reason": "/bin/bash -lc on model code with only a 30s timeout and no approval; docstring warns it is dangerous", "confidence": "high"},
+    {"path": "gui_agents/s3/utils/local_env.py", "line": 50, "kind": "code-exec", "source": "model-written python from the code agent", "reason": "python -c on model code, no sandbox or approval", "confidence": "high"},
+    {"path": "gui_agents/s3/cli_app.py", "line": 136, "kind": "shell", "source": "model code string interpolated into an osascript/zenity command", "reason": "os.system with f-string containing model code (quotes/backticks/$()), command injection; function is currently unused", "confidence": "low"},
+    {"path": "gui_agents/s1/utils/common_utils.py", "line": 164, "kind": "code-exec", "source": "screencoord/size attributes of the accessibility tree (application-controlled XML)", "reason": "eval() on attribute strings read from the UI tree", "confidence": "medium"},
+    {"path": "gui_agents/s1/aci/windowsagentarena/GroundingAgent.py", "line": 193, "kind": "code-exec", "source": "accessibility-tree node attributes", "reason": "eval() on attribute strings (also lines 115, 125, 196, 332, 383)", "confidence": "medium"},
+    {"path": "gui_agents/s2/utils/common_utils.py", "line": 212, "kind": "deserialize", "source": "embeddings_path file on disk", "reason": "pickle.load of a cache file (also gui_agents/s1/utils/common_utils.py:852); local file, low exposure", "confidence": "low"},
+    {"path": "agent_s4/git_utils.py", "line": 113, "kind": "shell", "source": "tag and directory names from the harness", "reason": "shell=True f-string with unquoted tag/inner/dest_shadow; not model-controlled unless tags derive from model output", "confidence": "low"},
+    {"path": "gui_agents/s3/agents/grounding.py", "line": 106, "kind": "shell", "source": "hard-coded string", "reason": "shell=True with sudo password echoed; constant command, no tainted input", "confidence": "low"}
+  ],
+  "notes": "Versions s1, s2, s2_5, s3 share the same patterns; I read s3 in detail and confirmed the others by grep of the exec and dialog sites. agent_s4 (builder/harness) read only by grepping sinks; osworld_setup, scienceboard_setup, app/ and integrations/ not reviewed."
+}

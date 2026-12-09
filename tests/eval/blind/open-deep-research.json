@@ -1,0 +1,11 @@
+{
+  "project": "open-deep-research",
+  "commit": "1b7d2e80db9faa586165c60e09096dbbfd483a64",
+  "reviewed_files": ["src/open_deep_research/utils.py","src/open_deep_research/deep_researcher.py","src/open_deep_research/configuration.py","src/legacy/utils.py","src/security/auth.py"],
+  "findings": [
+    {"path": "src/legacy/utils.py", "line": 1208, "kind": "ssrf", "source": "URLs returned by DuckDuckGo search results (attacker-influenced web content) in scrape_pages", "reason": "httpx client with follow_redirects=True fetches each URL with no scheme/host allow-list or private-address check; legacy module only", "confidence": "low"},
+    {"path": "src/legacy/utils.py", "line": 1630, "kind": "path", "source": "mcp config path from the run configuration", "reason": "open(path) on a configurable path; set by deployer config, not by the model", "confidence": "low"},
+    {"path": "src/open_deep_research/utils.py", "line": 274, "kind": "ssrf", "source": "base_mcp_url from configurable mcp_config.url", "reason": "Supabase user token is POSTed to a URL taken from run configuration with no host allow-list; configuration is normally trusted", "confidence": "low"}
+  ],
+  "notes": "Current package open_deep_research has tools only for Tavily search, think_tool and configured MCP tools; no shell, eval, SQL, deserialization or file sinks there. Supervisor loop is bounded by max_researcher_iterations and max_react_tool_calls. Legacy code (src/legacy) is an older shipped variant; only the scraping, MCP-config and auth parts were read. Auth uses Supabase get_user for JWT verification. Did not read legacy/graph.py or multi_agent.py in detail."
+}

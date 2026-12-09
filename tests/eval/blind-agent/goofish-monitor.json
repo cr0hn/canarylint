@@ -1,0 +1,13 @@
+{
+  "project": "goofish-monitor",
+  "commit": "b1e30162da05870cf4d89a7598703b2f0b11f9b0",
+  "reviewed_files": ["src/ai_handler.py","src/ai_message_builder.py","src/prompt_utils.py","src/app.py","src/services/ai_request_compat.py","src/services/task_generation_runner.py","src/services/task_generation_service.py","src/infrastructure/external/ai_client.py","src/api/dependencies.py","src/api/routes/settings.py"],
+  "findings": [
+    {"path": "src/ai_message_builder.py", "line": 20, "kind": "untrusted-into-prompt", "what": "build_analysis_text_prompt interpolates scraped listing JSON (seller-written title/description) into the same message as the analysis instructions", "reason": "attacker-controlled marketplace text sits next to the instructions with only a code fence; the model verdict (is_recommended) then drives notifications", "confidence": "medium"},
+    {"path": "src/prompt_utils.py", "line": 130, "kind": "untrusted-into-prompt", "what": "META_PROMPT_TEMPLATE.format(user_description=...) builds the prompt that writes the criteria file", "reason": "free text from the web API goes straight into a meta prompt; its output is saved to prompts/*_criteria.txt and later used as instructions for every item", "confidence": "low"},
+    {"path": "src/services/task_generation_runner.py", "line": 104, "kind": "model-output-trusted", "what": "generated_criteria saved with no validation and reused as the analysis prompt", "reason": "model output becomes persistent instructions for later model calls without review", "confidence": "low"},
+    {"path": "src/app.py", "line": 193, "kind": "exposed-agent", "what": "FastAPI app on 0.0.0.0 with routers for tasks, settings, prompts, process control", "reason": "no auth dependency on any router; /auth/status only compares credentials and nothing enforces it server-side, so anyone can edit the AI prompt files, change OPENAI_API_KEY/base URL and start scraping processes", "confidence": "low"},
+    {"path": "src/services/ai_request_compat.py", "line": 126, "kind": "no-limits", "what": "max_tokens only added when max_output_tokens is not None", "reason": "output limit is optional; no client timeout seen in ai_client.py for chat calls", "confidence": "low"}
+  ],
+  "notes": "Not a tool-calling agent: a scraper plus an LLM judge over item JSON, so tool-power kinds do not apply. Read AI call path, prompt builders, task generation, app wiring. AI logs only store metadata (no prompt or key). Not read: scraper.py, notification clients, login_state routes, chrome-extension."
+}

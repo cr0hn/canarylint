@@ -1,0 +1,466 @@
+{
+  "//": "Sealed: not scanned, not reviewed, not used for tuning. Scan and review once, at final measurement, on the owner's request.",
+  "corpus_root_default": "~/.cache/agentcanary-corpus-holdout3",
+  "projects": [
+    {
+      "name": "ha-mcp",
+      "repo": "https://github.com/homeassistant-ai/ha-mcp",
+      "commit": "e744c7500d066b517759f1fba589c9e571669608",
+      "framework": "MCP server (mcp, fastmcp)",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "custom_components/ha_mcp_tools/store_records.py",
+          "line": 183,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "periodic store-record check; failure is logged, nothing guarded proceeds"
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/ha_mcp/_vendor/fastmcp/server/auth/oauth_proxy/proxy.py",
+          "line": 2272,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "vendored OAuth token verifier: the except branch returns None (token rejected), fail-closed"
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/ha_mcp/_vendor/fastmcp/server/auth/providers/clerk.py",
+          "line": 116,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "vendored OAuth token verifier: the except branch returns None (token rejected), fail-closed"
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/ha_mcp/_vendor/fastmcp/server/auth/providers/discord.py",
+          "line": 76,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "vendored OAuth token verifier: the except branch returns None (token rejected), fail-closed"
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/ha_mcp/_vendor/fastmcp/server/auth/providers/google.py",
+          "line": 129,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "vendored OAuth token verifier: the except branch returns None (token rejected), fail-closed"
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/ha_mcp/_vendor/fastmcp/server/auth/providers/huggingface.py",
+          "line": 77,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "vendored OAuth token verifier: the except branch returns None (token rejected), fail-closed"
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/ha_mcp/_vendor/fastmcp/server/auth/providers/workos.py",
+          "line": 67,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "vendored OAuth token verifier: the except branch returns None (token rejected), fail-closed"
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/ha_mcp/_vendor/mcp/server/_streamable_http_modern.py",
+          "line": 286,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "vendored MCP transport: validation failure returns None and the real dispatch answers INVALID_PARAMS; not a guardrail"
+        }
+      ],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "postgres-mcp",
+      "repo": "https://github.com/crystaldba/postgres-mcp",
+      "commit": "03c9b31684c178dff0a4139811626411083cebf6",
+      "framework": "MCP server (mcp)",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "stealth-browser-mcp",
+      "repo": "https://github.com/vibheksoni/stealth-browser-mcp",
+      "commit": "fcd6d2b160fe25aaa1afafa0e22e23b532e6ce15",
+      "framework": "MCP server (mcp, fastmcp)",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "MetasploitMCP",
+      "repo": "https://github.com/GH05TCREW/MetasploitMCP",
+      "commit": "afc792d9ee17540f8a94349b20a3b203e6961a92",
+      "framework": "MCP server (mcp, fastmcp)",
+      "licence": "Apache-2.0",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "mcp-for-blender",
+      "repo": "https://github.com/ahujasid/mcp-for-blender",
+      "commit": "69efd711b98d028424098e6deeb77f0327e2dcd6",
+      "framework": "MCP server (mcp)",
+      "licence": "GPL-3.0",
+      "expected": [
+        {
+          "rule": "AGL703",
+          "path": "integrations/codex/plugins/mcp-for-blender/.mcp.json",
+          "line": 3,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "verdict_note": "uvx mcp-for-blender with no version pin: latest PyPI release is run on every start"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL703",
+          "path": "integrations/claude/mcp-for-blender/.mcp.json",
+          "line": 5,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "uvx runs a pinned wheel shipped inside the plugin (--from vendor/mcp_for_blender-2.5.0 wheel), not an unpinned registry package"
+        }
+      ],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "multi-agent-coding-system",
+      "repo": "https://github.com/Danau5tin/multi-agent-coding-system",
+      "commit": "e71b80329eb9ae718ec20500a3e932ffea5fc9ac",
+      "framework": "LiteLLM",
+      "licence": "Apache-2.0",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "cli-agent-orchestrator",
+      "repo": "https://github.com/awslabs/cli-agent-orchestrator",
+      "commit": "8f2c9f844b8cafa71a2127065145589eaf4fc57e",
+      "framework": "MCP server (mcp, fastmcp)",
+      "licence": "Apache-2.0",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "Multi-Agent-Medical-Assistant",
+      "repo": "https://github.com/souvikmajumder26/Multi-Agent-Medical-Assistant",
+      "commit": "dee00a4df4d7142186c30bf2893406a0074faa51",
+      "framework": "LangChain, LangGraph, OpenAI SDK",
+      "licence": "Apache-2.0",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "CORAL",
+      "repo": "https://github.com/Human-Agent-Society/CORAL",
+      "commit": "0123dfb939b35228cf2c1fde224cd0561e727408",
+      "framework": "LiteLLM",
+      "licence": "Apache-2.0",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "MultiAgentPPT",
+      "repo": "https://github.com/johnson7788/MultiAgentPPT",
+      "commit": "1819f0708f1494ed61cbeb4ab29a041378d5694b",
+      "framework": "A2A, MCP, Google ADK (per README; no root dependency file)",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "khoj",
+      "repo": "https://github.com/khoj-ai/khoj",
+      "commit": "ae229ca894c0b80ad84664afcfdde523b5e87057",
+      "framework": "LangChain, Anthropic SDK, OpenAI SDK, MCP",
+      "licence": "AGPL-3.0",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "DocsGPT",
+      "repo": "https://github.com/arc53/DocsGPT",
+      "commit": "d72895eefa9ab171a68eb65c07f15d4573591eaf",
+      "framework": "Anthropic SDK, OpenAI SDK, fastmcp",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "docsgpt/agents/headless_runner.py",
+          "line": 883,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "audit/event persistence or approval check failure is logged; a failing check holds the call for approval (fail-closed) or the flagged try is not a guard"
+        },
+        {
+          "rule": "AGL305",
+          "path": "docsgpt/api/answer/services/stream_processor.py",
+          "line": 976,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "audit/event persistence or approval check failure is logged; a failing check holds the call for approval (fail-closed) or the flagged try is not a guard"
+        },
+        {
+          "rule": "AGL305",
+          "path": "docsgpt/guardrails/runtime.py",
+          "line": 226,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "audit/event persistence or approval check failure is logged; a failing check holds the call for approval (fail-closed) or the flagged try is not a guard"
+        }
+      ],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "local-deep-research",
+      "repo": "https://github.com/LearningCircuit/local-deep-research",
+      "commit": "d5c087128f4113dc0bf29bb778b2c0137afbfef9",
+      "framework": "LangChain, Agno, Anthropic SDK, OpenAI SDK, MCP",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "src/local_deep_research/advanced_search_system/filters/journal_reputation_filter.py",
+          "line": 421,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "reads a feature setting, default enabled; not a guardrail"
+        },
+        {
+          "rule": "AGL505",
+          "path": "src/local_deep_research/advanced_search_system/strategies/langgraph_agent_strategy.py",
+          "line": 2345,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "agent.invoke is bounded by recursion_limit=max_sub_iterations*2+1"
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/local_deep_research/research_library/downloaders/playwright_html.py",
+          "line": 2903,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "robots.txt allow-on-uncertainty; robots is politeness, the SSRF validator is the guard and runs separately"
+        }
+      ],
+      "debatable": [
+        {
+          "rule": "AGL305",
+          "path": "src/local_deep_research/advanced_search_system/filters/journal_reputation_filter.py",
+          "line": 363,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "verdict_note": "egress-policy check fails closed on PolicyDeniedError/ValueError but a generic Exception returns False (fetch allowed); the comment says the per-URL runtime check still gates each fetch"
+        }
+      ],
+      "missed": []
+    },
+    {
+      "name": "OpenKB",
+      "repo": "https://github.com/VectifyAI/OpenKB",
+      "commit": "ff54396e575ee6feb0113b631a34caa082b441cc",
+      "framework": "Agno, OpenAI Agents SDK, LiteLLM, OpenAI SDK",
+      "licence": "Apache-2.0",
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL401",
+          "path": "openkb/agent/query.py",
+          "line": 280,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "read_skill only reads a SKILL.md from an indexed skill directory; not destructive"
+        }
+      ],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "llm-wiki-agent",
+      "repo": "https://github.com/SamurAIGPT/llm-wiki-agent",
+      "commit": "2546740c6372e6a7725ba10ee01d79794158ae2d",
+      "framework": "LiteLLM",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "open-swe",
+      "repo": "https://github.com/langchain-ai/open-swe",
+      "commit": "f69ce30dc8767f1aa8c769842cf68d64f8fae171",
+      "framework": "LangGraph, LangChain, Anthropic SDK, OpenAI SDK, MCP",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "openswe/github/ci.py",
+          "line": 177,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "failure path returns None/False or logs; the operation after it is not a guarded dangerous op"
+        },
+        {
+          "rule": "AGL305",
+          "path": "openswe/review/run_failure.py",
+          "line": 166,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "failure path returns None/False or logs; the operation after it is not a guarded dangerous op"
+        }
+      ],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "mistral-vibe",
+      "repo": "https://github.com/mistralai/mistral-vibe",
+      "commit": "0634fdb8368ad71b1f52597c2ad82339f5163d87",
+      "framework": "MCP",
+      "licence": "Apache-2.0",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "fara",
+      "repo": "https://github.com/microsoft/fara",
+      "commit": "a675d6d61c41c47ae87bacefeab22caad18e3e84",
+      "framework": "OpenAI SDK",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "webeval/src/webeval/rubric_agent/verifier_agent.py",
+          "line": 901,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "LLM call that decides whether to crop screenshots, defaults to cropping on failure; not a guardrail"
+        },
+        {
+          "rule": "AGL206",
+          "path": "webeval/src/webeval/vllm/az_vllm.py",
+          "line": 279,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "thin proxy to the local vLLM server on localhost, forwarding request headers inside the same deployment; not another trust domain"
+        }
+      ],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "Agent-S",
+      "repo": "https://github.com/simular-ai/Agent-S",
+      "commit": "5fb4b46bc63c07dc97a7e08c788a5ce3b781e85a",
+      "framework": "Anthropic SDK, OpenAI SDK",
+      "licence": "Apache-2.0",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "pr-agent",
+      "repo": "https://github.com/The-PR-Agent/pr-agent",
+      "commit": "c5af43a14fc9830574e37edce3b7a85a31d68555",
+      "framework": "LiteLLM, LangChain, Anthropic SDK, OpenAI SDK",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "OpenHarness",
+      "repo": "https://github.com/HKUDS/OpenHarness",
+      "commit": "6007fcc371541e3d37fc617965378b532e194698",
+      "framework": "Anthropic SDK, OpenAI SDK, MCP",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "storm",
+      "repo": "https://github.com/stanford-oval/storm",
+      "commit": "fb951af7744dab086e34962e9bc6fe878e145f83",
+      "framework": "LangChain, LiteLLM",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "OpenMontage",
+      "repo": "https://github.com/OpenMontageInc/OpenMontage",
+      "commit": "ba0f204eabf9e9e7ecbc7ad2f14a0c4988e39745",
+      "framework": "OpenAI SDK",
+      "licence": "AGPL-3.0",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "chatgpt_telegram_bot",
+      "repo": "https://github.com/father-bot/chatgpt_telegram_bot",
+      "commit": "3631d6534f2c0d8b834d63c820b71aade52540e8",
+      "framework": "OpenAI SDK",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "pdfGPT",
+      "repo": "https://github.com/bhaskatripathi/pdfGPT",
+      "commit": "04d7a41a23b9aa8f2907992a73f3c7056bdec6fa",
+      "framework": "LangChain, LiteLLM, OpenAI SDK",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    }
+  ]
+}

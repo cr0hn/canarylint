@@ -1,0 +1,15 @@
+{
+  "project": "science-star",
+  "commit": "4abe1db2d6d0920aa0a6236ee2f81de872adafa5",
+  "reviewed_files": ["science_star/run_multi_agent.py", "science_star/tools/code/code_backend.py", "science_star/tools/browser/lynx_browser.py", "science_star/tools/inspector/visual_inspector_tool.py", "science_star/tools/inspector/convert_backends.py", "science_star/rag_processor/utils/commons.py", "science_star/tools/inspector/document_inspector_tool.py (grep)"],
+  "findings": [
+    {"path": "science_star/run_multi_agent.py", "line": 79, "kind": "code-exec", "source": "Python code written by the model in the smolagents CodeAgent loop", "reason": "CodeAgent runs with the default local executor and additional_authorized_imports includes os, sys, shutil, requests, zipfile, torch (code_backend.py), which widens the interpreter to file deletion and process or network access; no sandbox executor configured", "confidence": "medium"},
+    {"path": "science_star/tools/browser/lynx_browser.py", "line": 295, "kind": "path", "source": "url argument of the browser visit tool (model-chosen)", "reason": "file:// URLs are converted from the local filesystem (convert_local) with no directory restriction, so the model can read any local file", "confidence": "high"},
+    {"path": "science_star/tools/browser/lynx_browser.py", "line": 310, "kind": "ssrf", "source": "url argument of the visit tool", "reason": "requests.get on a model-supplied URL with no private-address or scheme filtering; the response body is returned to the model", "confidence": "medium"},
+    {"path": "science_star/tools/inspector/visual_inspector_tool.py", "line": 69, "kind": "ssrf", "source": "image_path argument of the visual inspector tool", "reason": "requests.get on a model-supplied URL, saved under downloads/ and sent to the vision model; no host filtering", "confidence": "medium"},
+    {"path": "science_star/tools/inspector/document_inspector_tool.py", "line": 189, "kind": "path", "source": "file_path argument of the document inspector (model-chosen)", "reason": "open(file_path) on a model-supplied path with no workspace restriction", "confidence": "low"},
+    {"path": "science_star/rag_processor/utils/commons.py", "line": 349, "kind": "code-exec", "source": "code string passed to func_string_to_callable", "reason": "exec of a code string; no caller found in the shipped agent paths (library helper from camel-style code)", "confidence": "low"},
+    {"path": "science_star/tools/inspector/convert_backends.py", "line": 512, "kind": "shell", "source": "local_path of a file being converted", "reason": "subprocess.run with list argv (no shell) and fixed exiftool binary; path could start with '-' (option injection)", "confidence": "low"}
+  ],
+  "notes": "Research benchmark agent on a vendored smolagents. Read the multi-agent runner, tool set (search, crawl, browser, inspectors), code-backend allow list and commons helpers. max_steps defaults to 12 so loops are bounded. Not reviewed: the vendored smolagents/ directory, rag_processor loaders and storages, scripts/, visualization/."
+}

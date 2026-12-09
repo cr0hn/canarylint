@@ -1,0 +1,10 @@
+{
+  "project": "zotero-mcp",
+  "commit": "c0193115e6023de267fa6ff22ba69aefb5c3ca5c",
+  "reviewed_files": ["src/zotero_mcp/tools/write.py (SSRF/path/delete regions: 2320-2440, 2494-2590, 3609-3700, 4926-5000, 5217-5330)","src/zotero_mcp/tools/_helpers.py (1900-1990)","src/zotero_mcp/index_repair.py (grep)","src/zotero_mcp/webdav.py (grep)"],
+  "findings": [
+    {"path": "src/zotero_mcp/tools/write.py", "line": 2339, "kind": "ssrf", "source": "`url` argument of the zotero add-item tool (add_from_url path, call at 2583)", "reason": "requests.get(url) with redirects enabled and no host check; the public-host guard (_guarded_pdf_get / _url_resolves_to_public_host) is applied only to PDF download paths, not to this embedded-metadata fetch", "confidence": "medium"},
+    {"path": "src/zotero_mcp/tools/write.py", "line": 4966, "kind": "path", "source": "`file_path` tool argument of add-item-from-file and attach-file tools", "reason": "_checked_file_path only requires an absolute, non-symlink, existing file; any readable local file can be uploaded to the Zotero library or linked (data-exfiltration channel for a prompt-injected model); no directory allowlist", "confidence": "low"}
+  ],
+  "notes": "MCP server (FastMCP). Reviewed write tools and SSRF/path guards: PDF fetch has a real SSRF guard with per-hop redirect validation; delete tool only trashes (recoverable) and merge/dedupe requires a confirm plus plan token, so no-approval was not recorded. index_repair uses a restricted unpickler (data-only), not recorded. Did not read retrieval/semantic/embeddings modules or the CLI/updater in depth; updater.py requests to fixed hosts."
+}

@@ -1,0 +1,7 @@
+{
+  "project": "excel-mcp-server",
+  "commit": "558f0b50b967898d8c1d88d904431be7b473cbf7",
+  "reviewed_files": ["src/excel_mcp/server/http.py","src/excel_mcp/server/vba_write_tools.py","src/excel_mcp/cli.py","src/excel_mcp/workspace.py","src/excel_mcp/server/csv_tools.py"],
+  "findings": [],
+  "notes": "MCP server only (no agent/LLM client). Streamable HTTP refuses non-loopback host without EXCEL_MCP_AUTH_TOKEN unless --allow-unauthenticated is passed explicitly; file access goes through PathPolicy/Workspace with allowed directories required for HTTP; VBA write tools are registered only when enabled, code is stored never run, and tools are annotated as destroyers. Did not read the individual operations modules."
+}

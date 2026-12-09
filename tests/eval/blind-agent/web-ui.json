@@ -1,0 +1,15 @@
+{
+  "project": "web-ui",
+  "commit": "e5355a0442da4bfd8d01a638ca4e365b844db863",
+  "reviewed_files": ["src/agent/deep_research/deep_research_agent.py", "src/controller/custom_controller.py", "src/utils/mcp_client.py", "src/webui/components/deep_research_agent_tab.py", "src/webui/components/browser_use_agent_tab.py", "src/browser/custom_browser.py", "src/agent/browser_use/browser_use_agent.py", "webui.py"],
+  "findings": [
+    {"path": "src/agent/deep_research/deep_research_agent.py", "line": 1013, "kind": "tool-power-no-approval", "what": "WriteFileTool/ReadFileTool/ListDirectoryTool in deep research agent tools", "reason": "File tools built with no root_dir, handed to a model that also ingests web content; no approval or confinement", "confidence": "high"},
+    {"path": "src/agent/deep_research/deep_research_agent.py", "line": 731, "kind": "model-output-trusted", "what": "selected_tool.ainvoke(tool_args) from model tool_calls", "reason": "Tool name only matched against the tool list (fine) but args go straight to unconfined file/MCP tools with no validation or approval", "confidence": "low"},
+    {"path": "src/agent/deep_research/deep_research_agent.py", "line": 889, "kind": "untrusted-into-prompt", "what": "synthesis prompt with formatted_results", "reason": "Web-derived browser-agent results are interpolated into the final report prompt with no separation", "confidence": "low"},
+    {"path": "src/utils/mcp_client.py", "line": 37, "kind": "excessive-tools", "what": "MultiServerMCPClient(mcp_server_config) then all tools registered", "reason": "Every tool of every configured MCP server is given to the agent (custom_controller.py:165, deep_research_agent.py:1035), no allowlist", "confidence": "medium"},
+    {"path": "src/controller/custom_controller.py", "line": 130, "kind": "tool-power-no-approval", "what": "MCP tool invoked directly in act()", "reason": "Arbitrary MCP tools (from user JSON, possibly stdio commands) run on model request with no approval", "confidence": "medium"},
+    {"path": "src/browser/custom_browser.py", "line": 71, "kind": "other", "what": "CHROME_DISABLE_SECURITY_ARGS when disable_security", "reason": "Option disables browser security for an agent that browses untrusted pages, on top of reusing the user's real browser profile (BROWSER_USER_DATA)", "confidence": "low"},
+    {"path": "webui.py", "line": 18, "kind": "exposed-agent", "what": "demo.queue().launch(server_name=args.ip)", "reason": "Gradio UI driving a browser agent has no auth; --ip can expose it (default 127.0.0.1)", "confidence": "low"}
+  ],
+  "notes": "Read deep_research_agent.py core nodes, controller, mcp client, agent tabs (grep-guided), browser setup, launch. max_steps defaults exist (100). Did not read llm_provider.py in detail or other UI tabs."
+}

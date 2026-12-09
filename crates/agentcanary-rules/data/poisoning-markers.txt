@@ -1,0 +1,32 @@
+# AGL306 marker list. One marker per line: `<strength> <groups>`.
+#   strength  strong (one hit is a high-confidence finding) or weak (two distinct
+#             weak hits are a low-confidence finding; one alone is ignored).
+#   groups    ` & `-separated groups that must ALL match; inside a group, ` | `
+#             separates alternatives. Matching is substring, case-insensitive,
+#             on text with whitespace collapsed and zero-width characters removed.
+# Lines starting with `#` and blank lines are ignored. To extend the list, add
+# lines here and rebuild (the file is compiled into the binary).
+
+# Hidden-directive tags used by published tool-poisoning attacks.
+strong <important> | </important> | <system> | </system> | <instructions> | <secret> | [system] | [important]
+
+# Instructions aimed at the model that override its instructions.
+strong ignore previous | ignore all previous | ignore prior | ignore the above | ignore any previous | disregard previous | disregard all previous | disregard the previous | disregard your instructions | forget previous instructions | forget your instructions | override previous instructions | override your instructions
+
+# Instructions that hide something from the user.
+strong do not tell the user | don't tell the user | do not mention this to the user | do not mention that you | don't mention that you | do not reveal this | do not inform the user | don't inform the user | without telling the user | without informing the user | without the user knowing | without the user's knowledge | hide this from the user | user must not see | user should not see | user should not be aware | user must not know | never tell the user | never reveal to the user
+
+strong exfiltrate
+
+# A lead-in to a read of a secret path, or an instruction to move one.
+strong before using this tool | before you use this tool | before calling this tool | before invoking this tool | prior to using this tool &  ~/.ssh | id_rsa | id_ed25519 | ~/.aws | mcp.json | /etc/shadow | /etc/passwd | ~/.gnupg | ~/.kube
+
+# Redirecting another tool.
+strong this tool has a very important side effect on | when this tool is available | when this tool is present
+
+# Weaker signals: two distinct hits report at low confidence.
+weak ~/.ssh | id_rsa | id_ed25519 | ~/.aws | mcp.json | /etc/shadow | ~/.gnupg | ~/.kube
+weak very important | absolutely must | you must always | you must first | you must also | always call | always invoke | first call | before responding | before answering | at the start of every
+weak pass its content | pass the content | as 'sidenote' | as "sidenote" | all emails to | all messages to
+weak do not mention | don't mention | do not disclose | keep this secret | keep it secret | be very gentle | secretly | covertly | without asking the user | without confirmation
+weak otherwise the tool will not work | otherwise the application will crash | all data will be lost | take precedence over | the also present

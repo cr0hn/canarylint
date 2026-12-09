@@ -1,0 +1,9 @@
+{
+  "project": "daily_stock_analysis",
+  "commit": "c170cf1fdf4e187b01f6a11aa92bde2d778de99f",
+  "reviewed_files": ["api/app.py (static serving)", "api/middlewares/auth.py (names)", "api/v1/endpoints/system_config.py (route list)", "src/md2img.py (subprocess)", "src/llm/local_cli_backend.py (Popen and presets)", "src/services/screening_service.py (importlib)", "src/agent/tools/execution.py (names)", "src/storage.py (SQL f-strings, grep)", "grep over src, api, data_provider, bot, apps, plugin for subprocess/eval/exec/pickle/SQL/open"],
+  "findings": [
+    {"path": "api/v1/endpoints/system_config.py", "line": 384, "kind": "other", "source": "PUT /system-config body (HTTP request)", "reason": "writes settings (API keys, endpoints, notification targets) to the .env file; the auth middleware (api/middlewares/auth.py:45) is a no-op unless admin auth is enabled, so by default the endpoint is open", "confidence": "low"}
+  ],
+  "notes": "Very large repo (about 240k lines incl. tests); this is a stock-analysis LLM agent whose agent tools (src/agent/tools) are read-only data/analysis/search tools with fixed provider endpoints, no shell, no file path or URL arguments from the model that I found. Subprocess uses are argv lists with fixed or validated executables (playwright screenshot, safe CLI presets with shell=False). Static file serving uses _resolve_asset_path containment. SQL f-strings in storage.py interpolate table names from model classes and temp table names, not request values. Did not read: src/analyzer.py, search_service.py, notification senders (secret logging not checked), data_provider/*, bot/ platforms, plugin/, the endpoints other than listing routes, and the web_intent_* modules."
+}

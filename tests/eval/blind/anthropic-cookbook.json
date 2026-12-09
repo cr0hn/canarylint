@@ -1,0 +1,11 @@
+{
+  "project": "anthropic-cookbook",
+  "commit": "8ad5de647d4f0f50c95d74aabc8aa20a3f70cdd3",
+  "reviewed_files": ["claude_agent_sdk/site_reliability_agent/sre_mcp_server.py (run_shell_command, edit/read_config_file, get_container_logs, tool list)","claude_agent_sdk/site_reliability_agent/examples/sre_bot_slack.py (agent options)","tool_use/memory_tool.py (path validation, delete)","repo-wide grep for subprocess/eval/exec/pickle/sql in claude_agent_sdk, managed_agents, tool_use, skills, coding, patterns, misc, observability, third_party"],
+  "findings": [
+    {"path":"claude_agent_sdk/site_reliability_agent/sre_mcp_server.py","line":2385,"kind":"shell","source":"command argument of the run_shell_command MCP tool (LLM-controlled)","reason":"allowlist checks only args[0] and args[1]; 'docker compose' allows any following args (-f <file>, run/exec as later subcommand flags), so the model can run containers or commands beyond restart/logs; no shell, exec-style","confidence":"medium"},
+    {"path":"claude_agent_sdk/site_reliability_agent/sre_mcp_server.py","line":2321,"kind":"no-approval","source":"agent allowed_tools in sre_bot_slack.py line 429 with permission_mode acceptEdits","reason":"run_shell_command (docker-compose down/restart/up) and edit_config_file (config/docker-compose.yml editable then re-upped) are pre-approved for an autonomous Slack bot with no human confirmation","confidence":"medium"},
+    {"path":"claude_agent_sdk/site_reliability_agent/sre_mcp_server.py","line":2299,"kind":"other","source":"path/old_value/new_value tool arguments (LLM-controlled)","reason":"edit_config_file writes inside config/ (is_relative_to check holds) but config/docker-compose.yml controls what docker-compose up runs, so the edit is an indirect code-exec primitive","confidence":"low"}
+  ],
+  "notes": "Cookbook is mostly notebooks; only shipped .py modules were checked. Path checks in read/edit_config_file and memory_tool.py (resolve + relative_to, startswith /memories) are sound; subprocess calls use exec form. Not reviewed: managed_agents/*_utils.py (large), tool_use/context_engineering, skills/custom_skills scripts, third_party, capabilities/* (text_to_sql, RAG vectordb use pickle/eval only in evaluation helpers, grep hits not opened), notebooks."
+}

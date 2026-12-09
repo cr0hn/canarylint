@@ -1,0 +1,10 @@
+{
+  "project": "oterm",
+  "commit": "77335b656c425517cd2bd3eb154c1e215038ee32",
+  "reviewed_files": ["src/oterm/tools/shell.py","src/oterm/tools/__init__.py","src/oterm/providers/__init__.py","src/oterm/app/log_viewer.py","src/oterm/app/chat_export.py","src/oterm/agent.py (grep)","src/oterm/app/widgets/chat.py (grep)"],
+  "findings": [
+    {"path": "src/oterm/tools/shell.py", "line": 9, "kind": "shell", "source": "LLM tool argument `command` of the `shell` tool (registered as a pydantic-ai Tool via entry point)", "reason": "subprocess.run(command, shell=True) with the model-supplied string; no allowlist; no approval hook found in tools/__init__.py make_tool_def (PydanticTool(func, takes_ctx=False), no requires_approval)", "confidence": "high"},
+    {"path": "src/oterm/tools/__init__.py", "line": 30, "kind": "no-approval", "source": "all builtin tools incl. shell are wrapped without approval", "reason": "PydanticTool created with no approval/deferral although pydantic-ai supports it, so the shell tool runs without human confirmation", "confidence": "medium"}
+  ],
+  "notes": "Local Textual TUI, no HTTP handlers. Read the shell tool, tool registration, httpx use (config-controlled base_url only), log/export file writes (path typed by the local user in the UI, not by the model; not recorded). SQL uses parameter binding in store.py (spot-checked). MCP server setup (tools/mcp) not read in depth."
+}

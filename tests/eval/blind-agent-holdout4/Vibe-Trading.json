@@ -1,0 +1,9 @@
+{
+  "project": "Vibe-Trading",
+  "commit": "29f4090bfcba83bd47784cbabbc962872df158af",
+  "reviewed_files": ["agent/src/tools/bash_tool.py", "agent/src/tools/__init__.py", "agent/src/product/tool_policy.py", "agent/src/product/tool_loading.py", "agent/src/config/env_schema.py", "agent/src/api/security.py", "agent/src/api/state.py", "agent/src/tools/remember_tool.py", "agent/src/tools/spawn_agent_tool.py", "agent/src/agent/runtime.py", "agent/src/live/__init__.py", "agent/mcp_server.py"],
+  "findings": [
+    {"path": "agent/src/tools/bash_tool.py", "line": 160, "kind": "tool-power-no-approval", "what": "BashTool (shell=True) exposed to the model when shell tools are enabled", "reason": "once VIBE_TRADING_ENABLE_SHELL_TOOLS is on, the sandbox is off by default (VIBE_TRADING_SANDBOX_ENABLED=False, env_schema.py:397) and no per-command approval exists, only a check against broad python kills; default is off, so low", "confidence": "low"}
+  ],
+  "notes": "Very defensively built: shell tools off by default and excluded from spawn_agent children, deny-prefix and bash policy, file tools confined to FileRoots, live trading behind a user-committed mandate/order_guard/audit chain, max_iterations=50, API requires bearer key for non-local clients with SSE tickets, MCP server has host/origin checks. remember tool writes model-chosen notes to cross-session memory (MemoryRefused guard present, not read in depth). Not reviewed: swarm presets/worker prompts, skills content, channels/ (chat bridges), frontend, memory store validation, gildata/iwencai data tools, data_gateway."
+}

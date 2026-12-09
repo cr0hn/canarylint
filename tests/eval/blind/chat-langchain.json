@@ -1,0 +1,9 @@
+{
+  "project": "chat-langchain",
+  "commit": "d9d7f859db35516e2863ac591912c9d735b3d059",
+  "reviewed_files": ["src/tools/link_check_tools.py","src/tools/integration_tools.py","src/tools/pricing_tools.py","src/tools/pylon_tools.py","src/middleware/guardrails_middleware.py (grep and excerpts)","src/agent/config.py (grep)","tools/mcp.py"],
+  "findings": [
+    {"path":"src/middleware/guardrails_middleware.py","line":495,"kind":"guardrail-ignored","source":"classifier failure (exception from the guardrails LLM call)","reason":"GuardrailsClassificationError after retries is logged and the query is allowed (fail-open); line 384 does the same on any other exception","confidence":"medium"}
+  ],
+  "notes": "Tools are read-only: link checker (SSRF guard _assert_public_destination applied on every redirect hop via request hook; DNS rebinding TOCTOU not analyzed), docs/pricing fetchers use fixed base URLs with names resolved through a local index, Pylon support tools call a fixed host with env API key and article ids looked up in a cache. No shell, eval, SQL, file writes, destructive or payment tools. Docs MCP server is a fixed https URL. Not reviewed: legal_handoff, model_experiment and fallback middlewares, guest_auth.py, rate_limit.py, store_guard.py, frontend, scripts."
+}

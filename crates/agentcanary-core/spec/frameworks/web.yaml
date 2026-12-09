@@ -1,0 +1,44 @@
+# Framework spec layer: web frameworks that expose the agent application's own HTTP API.
+# One of spec/frameworks/*.yaml, embedded after spec/python.yaml in the order fixed by
+# `EMBEDDED_FILES` in crates/agentcanary-core/src/spec.rs. The route decorators of these
+# types are recognized by the `web` adapter (crates/agentcanary-frameworks/src/web.rs),
+# whose handler parameters carry `http-input`.
+
+types:
+  # FastAPI: `app = FastAPI()` / `router = APIRouter()`, then `@app.get(path)` and friends.
+  - ctor: fastapi.FastAPI
+    type: fastapi.FastAPI
+  - ctor: fastapi.applications.FastAPI
+    type: fastapi.FastAPI
+  - ctor: fastapi.APIRouter
+    type: fastapi.APIRouter
+  - ctor: fastapi.routing.APIRouter
+    type: fastapi.APIRouter
+  # Starlette: `@app.route(path)` (documented, deprecated in favour of `routes=`).
+  - ctor: starlette.applications.Starlette
+    type: starlette.applications.Starlette
+  # Flask: `@app.route(path)` and, from Flask 2.0, `@app.get(path)` and friends.
+  - ctor: flask.Flask
+    type: flask.Flask
+  - ctor: flask.Blueprint
+    type: flask.Blueprint
+  # aiohttp: `routes = web.RouteTableDef()`, then `@routes.get(path)`.
+  - ctor: aiohttp.web.RouteTableDef
+    type: aiohttp.web.RouteTableDef
+
+  # Jinja2: `env = Environment()`, then `env.from_string(source)` (a template compiled from text).
+  - ctor: jinja2.Environment
+    type: jinja2.Environment
+    ctor_only: true
+  - ctor: jinja2.environment.Environment
+    type: jinja2.Environment
+    ctor_only: true
+
+sources:
+  # Flask's request proxy (flask.request): query string, form, JSON body, raw body, uploads.
+  - id: flask.request
+    call: [flask.request.get_json, flask.request.get_data, flask.request.args.get,
+           flask.request.args.getlist, flask.request.form.get, flask.request.form.getlist,
+           flask.request.values.get, flask.request.values.getlist, flask.request.files.get,
+           flask.request.json.get]
+    origin: http-input

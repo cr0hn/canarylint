@@ -1,0 +1,10 @@
+{
+  "project": "TradingAgents-astock",
+  "commit": "3a9171182304e87042743dde245c64922e04ed96",
+  "reviewed_files": ["tradingagents/agents/utils/memory.py", "tradingagents/agents/managers/portfolio_manager.py", "tradingagents/llm_clients/claude_agent_sdk_client.py", "tradingagents/graph/trading_graph.py", "tradingagents/graph/propagation.py", "tradingagents/default_config.py", "web/app.py"],
+  "findings": [
+    {"path": "tradingagents/agents/utils/memory.py", "line": 36, "kind": "memory-poisoning", "what": "TradingMemoryLog.store_decision / update_with_outcome persist LLM decisions and reflections to a markdown log", "reason": "model output derived from news/web data is written to persistent memory with no validation and re-injected into later prompts via get_past_context (portfolio_manager.py:45) for all later runs", "confidence": "low"},
+    {"path": "tradingagents/llm_clients/claude_agent_sdk_client.py", "line": 513, "kind": "other", "what": "Agent SDK options with permission_mode=bypassPermissions", "reason": "permissions are bypassed; mitigated by allowed_tools=[], setting_sources=[] and max_turns=1, but the only tools registered are the bridged read-only analyst data tools, so the risk is latent", "confidence": "low"}
+  ],
+  "notes": "Small LangGraph multi-analyst trading research app. Tools are read-only data fetchers (no shell/file write/order placement). Limits present: recursion_limit 100, llm_timeout 150, retries bounded, debate rounds 1, optional max_tokens. Streamlit web UI takes a ticker/date only; did not trace ticker validation into prompts in depth. Did not read dataflows/*.py or every analyst prompt."
+}

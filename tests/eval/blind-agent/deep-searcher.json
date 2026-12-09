@@ -1,0 +1,14 @@
+{
+  "project": "deep-searcher",
+  "commit": "ddc36db317836bd42302b36f03166bec5324708d",
+  "reviewed_files": ["main.py", "deepsearcher/agent/deep_search.py", "deepsearcher/agent/chain_of_rag.py", "deepsearcher/agent/rag_router.py", "deepsearcher/agent/collection_router.py", "deepsearcher/llm/base.py", "deepsearcher/llm/openai_llm.py", "deepsearcher/offline_loading.py", "deepsearcher/vector_db/milvus.py"],
+  "findings": [
+    {"path": "main.py", "line": 210, "kind": "exposed-agent", "what": "uvicorn.run(app, host='0.0.0.0') with /query/, /load-files/, /load-website/, /set-provider-config/", "reason": "FastAPI app bound to all interfaces with no authentication on any route; anyone can query, ingest and reconfigure the agent", "confidence": "medium"},
+    {"path": "main.py", "line": 35, "kind": "other", "what": "POST /set-provider-config/", "reason": "Unauthenticated request body replaces LLM/embedding/vector-DB provider config (incl. base_url and api_key), so a caller can redirect all prompts and retrieved data to their own endpoint", "confidence": "medium"},
+    {"path": "main.py", "line": 61, "kind": "memory-poisoning", "what": "POST /load-files/ and /load-website/ (111) feeding vector_db.insert_data", "reason": "Arbitrary server paths and web pages are chunked and written to the shared vector store with no validation or per-user separation; retrieved chunks later enter prompts for every caller", "confidence": "medium"},
+    {"path": "deepsearcher/agent/deep_search.py", "line": 179, "kind": "untrusted-into-prompt", "what": "REFLECT_PROMPT / RERANK_PROMPT / SUMMARY_PROMPT (304) formatted with retrieved chunk text", "reason": "Retrieved document chunks (from ingested web pages/files) are interpolated with str.format into instructions with no delimiters or untrusted-input rule; same in chain_of_rag.py:159 and 185", "confidence": "low"},
+    {"path": "deepsearcher/agent/rag_router.py", "line": 60, "kind": "model-output-trusted", "what": "RAGRouter picks agent by int parsed from LLM text", "reason": "Model output index used directly to index self.rag_agents with fallback to last digit; no bounds validation (IndexError / wrong agent); low impact since agents are read-only", "confidence": "low"},
+    {"path": "deepsearcher/llm/openai_llm.py", "line": 54, "kind": "no-limits", "what": "chat.completions.create without max_tokens or timeout", "reason": "LLM calls leave output length and timeout to SDK defaults across all provider wrappers; loops themselves are bounded by max_iter (3 / 4)", "confidence": "low"}
+  ],
+  "notes": "Agents are read-only RAG loops (deep_search, chain_of_rag, naive_rag) with no tools; max_iter bounds loops; LLM output parsed with ast.literal_eval (safe, not eval). Did not read the loaders, other vector DB backends, embedding wrappers, cli.py or evaluation/."
+}

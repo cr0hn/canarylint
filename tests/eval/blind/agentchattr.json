@@ -1,0 +1,10 @@
+{
+  "project": "agentchattr",
+  "commit": "d6f5ed537c6ff10257c78015ddc8ea8a9479e9a9",
+  "reviewed_files": ["app.py (security middleware 195-262, 91-110 SVG, 1414-1460 upload, 2300-2345 open-path, 2540-2565, 2643-2656 serve_upload)","mcp_bridge.py (tool list, chat_set_hat 845-862)","wrapper_unix.py (head)","mcp_proxy.py (head)","archive.py (grep)"],
+  "findings": [
+    {"path": "app.py", "line": 93, "kind": "other", "source": "`svg` argument of the chat_set_hat MCP tool (set_agent_hat, line 99)", "reason": "agent-supplied SVG is cleaned only by regexes (strip <script>, 'on*=' and 'javascript:'); entity-encoded or other vectors (e.g. javascript&colon; hrefs, foreignObject) survive and the hat is rendered into every browser client that holds the session token (XSS / token theft)", "confidence": "low"},
+    {"path": "app.py", "line": 2316, "kind": "path", "source": "JSON body `path` of POST /api/open-path", "reason": "any existing local path is passed to the OS opener (open/xdg-open/explorer) with no allowlist; argv list so no shell injection; protected only by session token + origin check, local use documented", "confidence": "low"}
+  ],
+  "notes": "Local FastAPI chat hub with MCP bridge. Mitigations seen and so not recorded: session-token middleware plus localhost-only client and Origin check (app.py:199-262), per-agent bearer tokens for MCP, uploads named by uuid with extension check, serve_upload uses resolve + is_relative_to (2643-2650), subprocess calls use argv lists. Message content is pasted into other agents' terminals via tmux paste-buffer + Enter (wrapper_unix.py), i.e. inter-agent prompt injection by design; not recorded as a finding. Not reviewed: zip import handler in archive.py/app.py 1485+ beyond size checks (path traversal on import not verified), schedules/jobs/session_engine logic, static JS."
+}

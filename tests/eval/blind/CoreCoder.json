@@ -1,0 +1,10 @@
+{
+  "project": "CoreCoder",
+  "commit": "60ebe9ff5a682ad38ed4770ff6f21fdb007d7f08",
+  "reviewed_files": ["corecoder/tools/bash.py", "corecoder/shell.py", "corecoder/permissions.py", "corecoder/agent.py", "corecoder/tools/write.py", "corecoder/tools/agent.py", "corecoder/cli.py (consent wiring)", "corecoder/mcp.py (Popen)", "corecoder/hooks.py (partial)"],
+  "findings": [
+    {"path": "corecoder/shell.py", "line": 61, "kind": "shell", "source": "model-supplied `command` argument of the bash tool", "reason": "subprocess.run(command, shell=True); only a regex denylist (bash.py:39) screens it, and the consent gate in permissions.py is bypassed with --yes (cli.py:279 allow_all) or a persisted 'always' grant for bash", "confidence": "low"},
+    {"path": "corecoder/tools/write.py", "line": 41, "kind": "path", "source": "model-supplied file_path argument", "reason": "write_text at any resolved path (expanduser, no root confinement); same consent gate as bash, so it is a coding-agent capability, not a bypass", "confidence": "low"}
+  ],
+  "notes": "Coding agent; mutating tools (bash, write_file, edit_file, sub-agent) require user consent by default (permissions.py), non-interactive -p mode refuses them, plan mode blocks them, loop capped at max_rounds=50 (sub-agents 20). Findings are therefore low: only the --yes / always-allow path is unguarded. MCP server command and hooks come from user config, not model values. Did not read context.py, llm.py, session.py, checkpoints.py in detail."
+}

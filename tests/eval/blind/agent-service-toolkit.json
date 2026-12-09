@@ -1,0 +1,12 @@
+{
+  "project": "agent-service-toolkit",
+  "commit": "ab558df54842099b36347c15c630c16ffa96cb15",
+  "reviewed_files": ["src/service/service.py","src/agents/tools.py","src/agents/safeguard.py","src/agents/rag_assistant.py","src/agents/github_mcp_agent/github_mcp_agent.py","src/schema/schema.py"],
+  "findings": [
+    {"path": "src/agents/rag_assistant.py", "line": 112, "kind": "guardrail-ignored", "source": "Safeguard LLM output; parse failure or unexpected value yields SafetyAssessment.ERROR", "reason": "check_safety only blocks UNSAFE; the ERROR assessment falls to the 'safe' branch (case _), so the guardrail fails open (same pattern in research_assistant.py)", "confidence": "medium"},
+    {"path": "src/service/service.py", "line": 170, "kind": "other", "source": "HTTP request field agent_config (arbitrary dict) merged into LangGraph configurable", "reason": "caller can set any configurable key except thread_id/user_id/model, overriding agent runtime settings", "confidence": "low"},
+    {"path": "src/service/service.py", "line": 71, "kind": "other", "source": "AUTH_SECRET unset", "reason": "verify_bearer returns without checking when AUTH_SECRET is empty, leaving all agent endpoints unauthenticated (only a startup warning); also the secret is compared with != (non constant time)", "confidence": "medium"},
+    {"path": "src/service/service.py", "line": 458, "kind": "other", "source": "user_id in request body of /threads", "reason": "docstring states user_id is asserted by the caller and not checked against credentials, so any authenticated caller can list another user's threads; /history also takes any thread_id", "confidence": "low"}
+  ],
+  "notes": "Calculator uses numexpr.evaluate with empty globals (no code execution found; numexpr historically had eval-based issues, not recorded). No subprocess, shell, SQL, pickle, or file path sinks found by grep in src/. Did not review streamlit_app.py, voice/*, or interrupt_agent/knowledge_base_agent in depth."
+}

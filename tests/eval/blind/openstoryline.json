@@ -1,0 +1,11 @@
+{
+  "project": "openstoryline",
+  "commit": "c9e945215586f45c12a61c1951ee9a8e9c43a027",
+  "reviewed_files": ["agent_fastapi.py", "src/open_storyline/nodes/core_nodes/search_media.py", "src/open_storyline/nodes/core_nodes/select_bgm.py", "src/open_storyline/nodes/core_nodes/load_media.py", "src/open_storyline/nodes/core_nodes/generate_voiceover.py", "src/open_storyline/utils/ffmpeg_utils.py"],
+  "findings": [
+    {"path": "src/open_storyline/nodes/core_nodes/generate_voiceover.py", "line": 600, "kind": "ssrf", "source": "data.audio URL returned by the remote TTS provider response", "reason": "requests.get(audio_field) follows a URL taken from a third-party API body with no host check; attacker needs control of the provider response", "confidence": "low"},
+    {"path": "src/open_storyline/nodes/core_nodes/search_media.py", "line": 102, "kind": "ssrf", "source": "download URL taken from Pexels API response", "reason": "requests.get(url, stream=True) downloads whatever URL the remote API returns, no host allowlist", "confidence": "low"},
+    {"path": "src/open_storyline/nodes/core_nodes/select_bgm.py", "line": 197, "kind": "other", "source": "media path from node inputs", "reason": "ffmpeg invoked with list args and -i str(path); a path starting with '-' could be read as an option, but paths are server-built", "confidence": "low"}
+  ],
+  "notes": "FastAPI file-serving routes (/media/{id}/file, /preview) check _is_under_dir against allowed roots and filenames go through sanitize_filename (basename), so not recorded. All subprocess calls use list args. No shell, eval, SQL or deserialisation. The HTTP API and websocket have no authentication (session id is the only handle) which I did not record as a finding. MCP tool registration (register_tools.py), skills scripts and prompts not reviewed in depth; Feishu sender in .claude/skills skipped."
+}

@@ -1,0 +1,12 @@
+{
+  "project": "dbt-mcp",
+  "commit": "866775ab3bbacf17f8fd0b50476a893fce5410cf",
+  "reviewed_files": ["src/dbt_mcp/dbt_cli/tools.py", "src/dbt_mcp/dbt_codegen/tools.py", "src/dbt_mcp/dbt_admin/artifacts.py", "src/dbt_mcp/dbt_admin/artifact_worker.py"],
+  "findings": [
+    {"path": "src/dbt_mcp/dbt_cli/tools.py", "line": 206, "kind": "other", "source": "tool args yml_selector, state_path, sample, vars (model-controlled strings)", "reason": "Passed as list argv to dbt without the leading '-' check applied to node_selection, so a value like '--profiles-dir' style tokens can inject dbt CLI options (argument injection, no shell)", "confidence": "low"},
+    {"path": "src/dbt_mcp/dbt_cli/tools.py", "line": 368, "kind": "sql", "source": "show tool sql_query argument", "reason": "Model-supplied SQL is run verbatim via 'dbt show --inline' against the warehouse, no read-only validation (intended feature, but unrestricted)", "confidence": "medium"},
+    {"path": "src/dbt_mcp/dbt_cli/tools.py", "line": 315, "kind": "no-approval", "source": "model calls run/build/clone with full-refresh", "reason": "Tools annotated destructive_hint=True (run/build/clone, --full-refresh) execute immediately with no elicitation or approval step", "confidence": "low"},
+    {"path": "src/dbt_mcp/dbt_codegen/tools.py", "line": 58, "kind": "other", "source": "schema_name, database_name, table_names from model", "reason": "Serialized as JSON into 'dbt run-operation --args' (list argv, no shell); macro_name is fixed, so injection is limited to macro arguments", "confidence": "low"}
+  ],
+  "notes": "Read dbt_cli, dbt_codegen, artifacts/jq worker. subprocess calls use list argv, no shell=True. jq filter runs in a separate worker with env cleared and memory limit; jq is not code exec. Artifact URL is built from admin API config, not free model input (not fully traced). Did not review discovery, semantic_layer, proxy, lsp, oauth in depth."
+}

@@ -1,0 +1,9 @@
+{
+  "project": "daily_stock_analysis",
+  "commit": "c170cf1fdf4e187b01f6a11aa92bde2d778de99f",
+  "reviewed_files": ["src/agent/tools/registry.py", "src/agent/tools/data_tools.py", "src/agent/tools/search_tools.py", "src/agent/tools/backtest_tools.py", "src/agent/runner.py", "src/agent/executor.py", "src/agent/memory.py", "src/agent/conversation.py", "api/v1/endpoints/agent.py", "api/middlewares/auth.py", "src/auth.py"],
+  "findings": [
+    {"path": "api/middlewares/auth.py", "line": 45, "kind": "exposed-agent", "what": "/api/v1/agent/chat, /chat/stream, /research", "reason": "Auth middleware is a no-op unless ADMIN_AUTH_ENABLED=true (default false in .env.example:1028); agent endpoints are open by default. Impact is limited because all agent tools are read-only market/backtest/portfolio lookups", "confidence": "low"}
+  ],
+  "notes": "Agent tools are all read-only (quotes, history, indicators, backtest summaries, news search, portfolio snapshot) with side_effects metadata and per-tool timeouts; runner loop has max_steps and wall-clock budget; system prompt is built from fixed templates plus operator skills, user message stays in user role. No shell, file write or send-message tools exposed to the model. Memory is DB-backed analysis history gated by AGENT_MEMORY_ENABLED. Did not read bot/ platform handlers, the multi-agent orchestrator internals line by line, data_provider/ or the web UI. /chat/send (agent.py:393) is a user-triggered notification endpoint, not a model tool."
+}

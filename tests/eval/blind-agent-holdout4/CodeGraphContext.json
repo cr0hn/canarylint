@@ -1,0 +1,10 @@
+{
+  "project": "CodeGraphContext",
+  "commit": "b3af0c82ea1df41d55d636a7515f50d9efbfeeac",
+  "reviewed_files": ["src/codegraphcontext/tool_definitions.py", "src/codegraphcontext/api/auth.py", "src/codegraphcontext/api/app.py", "src/codegraphcontext/api/mcp_sse.py", "src/codegraphcontext/tools/system.py", "src/codegraphcontext/tools/handlers/query_handlers.py", "src/codegraphcontext/tools/handlers/management_handlers.py", "src/codegraphcontext/tools/handlers/watcher_handlers.py", "src/codegraphcontext/core/bundle_registry.py", "src/codegraphcontext/tools/package_resolver.py"],
+  "findings": [
+    {"scope": "out", "path": "src/codegraphcontext/api/auth.py", "line": 172, "kind": "exposed-agent", "what": "require_api_key dependency on the MCP HTTP/SSE endpoints", "reason": "no-op when CGC_API_KEY is unset, and the CLI serve command binds 0.0.0.0 by default (cli/main.py:1349), so the tool endpoint (index paths, load bundles, Cypher) is open to the network; the code itself warns about it", "confidence": "medium"},
+    {"scope": "out", "path": "src/codegraphcontext/core/bundle_registry.py", "line": 183, "kind": "remote-trust", "what": "download_file used by load_bundle for registry bundles", "reason": "downloads a .cgc graph bundle from a remote registry URL with no checksum or pinned version, then imports it into the graph the agent reads from", "confidence": "low"}
+  ],
+  "notes": "MCP server for a code graph. Tools are mostly read-only; execute_cypher_query is guarded by a read-only regex plus READ session mode; delete_repository requires ALLOW_DB_DELETION; watch_directory/add_code are confined to allowed roots. Subprocess uses fixed argv (npm root -g etc.). No LLM client, no prompts with user content, no secrets in prompts. Did not read the viz server or the CLI beyond greps."
+}

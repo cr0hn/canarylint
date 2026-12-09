@@ -1,0 +1,15 @@
+{
+  "project": "pydantic-deepagents",
+  "commit": "5896e9dec4ccc7e6a8088d136c04f448fae0b205",
+  "reviewed_files": ["pydantic_deep/agent.py (partial)", "pydantic_deep/features/browser/toolset.py (partial)", "pydantic_deep/features/forking/__init__.py (partial)", "apps/deepresearch/src/deepresearch/agent.py (partial)", "apps/deepresearch/src/deepresearch/app.py (partial)", "apps/cli/agent.py (partial)"],
+  "findings": [
+    {"path": "pydantic_deep/agent.py", "line": 466, "kind": "tool-power-no-approval", "what": "execute tool approval resolved to False when interrupt_on is empty (include_execute defaults to True for non-state workspaces at line 1062)", "reason": "library default gives the model a shell execute tool with no approval unless the caller opts in via interrupt_on", "confidence": "medium"},
+    {"path": "pydantic_deep/features/browser/toolset.py", "line": 521, "kind": "tool-power-no-approval", "what": "tool execute_js", "reason": "model-supplied script is run with page.evaluate in a persistent browser session; no approval flag, only a post-hoc domain check", "confidence": "medium"},
+    {"path": "apps/deepresearch/src/deepresearch/agent.py", "line": 233, "kind": "memory-poisoning", "what": "tool remember writing to /workspace/MEMORY.md, which is reloaded as context_files (line 420)", "reason": "the model persists arbitrary text (possibly derived from web/MCP content) to a file that is injected into later runs, no validation or approval", "confidence": "medium"},
+    {"path": "apps/deepresearch/src/deepresearch/app.py", "line": 737, "kind": "exposed-agent", "what": "websocket /ws/chat", "reason": "no authentication on the endpoint driving an agent with execute, file and MCP tools; only mitigated by default loopback bind (line 1908) and execute approval", "confidence": "low"},
+    {"path": "apps/deepresearch/src/deepresearch/agent.py", "line": 406, "kind": "delegation", "what": "include_subagents/include_teams with subagent_extra_toolsets=mcp_servers (line 414)", "reason": "sub-agents get every MCP server toolset and no subagent_usage_limits is set (default None, agent.py:1181)", "confidence": "low"},
+    {"path": "apps/cli/agent.py", "line": 392, "kind": "tool-power-no-approval", "what": "non_interactive mode sets interrupt_on={'execute': False}", "reason": "explicitly disables approval for shell execution in non-interactive runs (benchmark mode); interactive mode defaults to no approvals unless config.approve_tools is set", "confidence": "low"},
+    {"path": "pydantic_deep/features/forking/__init__.py", "line": 327, "kind": "tool-power-no-approval", "what": "tool delete_file", "reason": "model-callable delete with no approval; confined to branch overlay and merged later, so impact is limited", "confidence": "low"}
+  ],
+  "notes": "Library plus CLI and deepresearch app. Confined workspace exists for the CLI file tools (apps/cli/agent.py:312) and execute is gated in deepresearch. Did not read hooks, eviction, skills, harbor app, examples or the MCP registry in depth."
+}

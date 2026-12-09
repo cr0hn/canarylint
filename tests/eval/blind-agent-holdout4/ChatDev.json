@@ -1,0 +1,12 @@
+{
+  "project": "ChatDev",
+  "commit": "464a681ba7bda869db97a50c5fa707c9a0fb57a0",
+  "reviewed_files": ["utils/code_execution.py", "functions/function_calling/code_executor.py", "functions/function_calling/file.py (partial)", "functions/function_calling/uv_related.py (partial)", "functions/function_calling/web.py (partial)", "server/local_security.py", "runtime/node/executor/agent_executor.py (tool loop)", "runtime/node/executor/python_executor.py (partial)", "entity/configs/node/tooling.py (partial)", "compose.yml", "Dockerfile", "yaml_instance/data_visualization_enhanced_v3.yaml (grep)"],
+  "findings": [
+    {"path": "yaml_instance/data_visualization_enhanced_v3.yaml", "line": 41, "kind": "tool-power-no-approval", "what": "agent node with install_python_packages (uv add of model-chosen packages)", "reason": "model picks package names installed with no approval or allowlist; only gate is the server-wide MAC_ALLOW_UNSAFE_CODE_EXECUTION opt-in, which is off by default", "confidence": "low"},
+    {"path": "runtime/node/executor/python_executor.py", "line": 101, "kind": "model-output-trusted", "what": "python node extracts the upstream agent's code block and runs it", "reason": "LLM output executed as code in an unsandboxed subprocess; gated by the env opt-in (require_unsafe_code_execution) that is off by default, and the code says it is not sandboxed", "confidence": "low"},
+    {"path": "Dockerfile", "line": 63, "kind": "exposed-agent", "what": "server_main.py --host 0.0.0.0 published on 6400 by compose.yml", "reason": "workflow execute/upload HTTP and websocket routes have no authentication (only /api/tools/local has a token); default CLI host is 127.0.0.1 but the shipped Docker image binds all interfaces", "confidence": "low"},
+    {"path": "functions/function_calling/web.py", "line": 167, "kind": "no-limits", "what": "web fetch tool requests.get with no timeout (also web_search at line 33)", "reason": "tool called by the model blocks indefinitely on a slow remote; SDK default is unbounded", "confidence": "low"}
+  ],
+  "notes": "Code-execution tools (execute_code, uv commands, python node, local MCP, code_save_and_run) are all gated by an off-by-default server env opt-in. File tools are confined to the session workspace (resolve_under_workspace). Tool loop has a limit (_get_tool_loop_limit). Did not read memory stores, skills services, thinking, or the batch/websocket routes in depth; did not check prompt templating of user input into role/system prompts."
+}

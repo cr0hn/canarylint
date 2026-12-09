@@ -1,0 +1,7 @@
+# Paths that stay in the private repo. scripts/export_public.sh copies everything tracked at HEAD except these.
+# One git pathspec per line.
+vault
+CLAUDE.md
+AGENTS.md
+.claude
+docs/development/public-release.md

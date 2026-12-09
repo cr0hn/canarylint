@@ -1,0 +1,17 @@
+# agentcanary detects hard-coded credentials, so its tests, examples and rule docs contain
+# deliberately fake ones. Only those paths are allowlisted.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake credentials used as detection fixtures"
+paths = [
+  '''crates/agentcanary-python/src/(credential_shape|tests)\.rs''',
+  '''crates/agentcanary-cli/src/agent_config\.rs''',
+  '''tests/eval/''',
+  '''tests/cli_agl201\.rs''',
+  '''tests/frameworks/openai/instruction_literal_key\.py''',
+  '''examples/''',
+  '''docs/rules/''',
+  '''docs/evaluation/''',
+]

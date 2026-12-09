@@ -1,0 +1,7 @@
+{
+  "project": "full-sdk",
+  "commit": "77001c96f9507be0f4d009b83210a384a5e08bda",
+  "reviewed_files": ["src/mcp/cli/cli.py", "src/mcp/client/stdio.py", "src/mcp/server/session.py", "src/mcp/server/auth/routes.py", "src/mcp/client/client.py"],
+  "findings": [],
+  "notes": "This is the MCP Python SDK (a library: client, server, CLI, auth), not an agent application: it defines no tools given to a model, no agent loop and no prompts. I grepped src for subprocess/eval/exec/verify=False/sampling and found only transport plumbing and the CLI launcher. The CORS allow_origins='*' in server/auth/routes.py is a generic web setting, not recorded. Examples, docs_src and tests skipped per brief. Not read in depth: server/auth providers, streamable-http transport."
+}

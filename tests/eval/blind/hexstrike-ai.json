@@ -1,0 +1,17 @@
+{
+  "project": "hexstrike-ai",
+  "commit": "d689933ff579d839c676c82b231f8e98326c5f04",
+  "reviewed_files": ["hexstrike_server.py (Flask routes /api/command, /api/files/*, /api/python/*, /api/tools/nmap, executors at 5257, 6868, 8636, FileOperationsManager 8936-9016, env_manager 5715)","hexstrike_mcp.py (client + tool declarations, grep only)"],
+  "findings": [
+    {"path": "hexstrike_server.py", "line": 6876, "kind": "shell", "source": "JSON body `command` of POST /api/command (and every /api/tools/* route, which f-string-concatenate target/additional_args/ports into a command)", "reason": "EnhancedCommandExecutor.execute runs Popen(self.command, shell=True) with no sanitization or allowlist; route at 9137 passes request.json['command'] straight to execute_command; server binds 0.0.0.0 (17289) with no authentication", "confidence": "high"},
+    {"path": "hexstrike_server.py", "line": 9137, "kind": "shell", "source": "request.json command", "reason": "generic_command endpoint executes any command given in the request", "confidence": "high"},
+    {"path": "hexstrike_server.py", "line": 10347, "kind": "shell", "source": "request.json target/scan_type/ports/additional_args", "reason": "nmap command built by f-string concatenation and executed via shell=True; same pattern in every /api/tools/* handler (gobuster, nuclei, sqlmap, hydra, ...)", "confidence": "high"},
+    {"path": "hexstrike_server.py", "line": 5274, "kind": "shell", "source": "command argument of execute_command_async", "reason": "second shell=True Popen used by the async/process-pool path", "confidence": "medium"},
+    {"path": "hexstrike_server.py", "line": 14499, "kind": "code-exec", "source": "request.json script, filename, env_name", "reason": "POST /api/python/execute writes the supplied script to disk and runs it with the venv python; no auth, no sandbox", "confidence": "high"},
+    {"path": "hexstrike_server.py", "line": 8939, "kind": "path", "source": "request.json filename in /api/files/create|modify|delete and `directory` in /api/files/list", "reason": "base_dir / filename with no resolve/containment check: '../' or an absolute filename escapes base_dir (pathlib drops base when the part is absolute); delete uses shutil.rmtree", "confidence": "high"},
+    {"path": "hexstrike_server.py", "line": 5726, "kind": "other", "source": "request.json package, env_name (POST /api/python/install)", "reason": "arbitrary pip package install (including URLs/VCS specs) from request data; env_name also builds a venv path unchecked", "confidence": "medium"},
+    {"path": "hexstrike_server.py", "line": 17289, "kind": "no-approval", "source": "network exposure", "reason": "Flask app on 0.0.0.0 with offensive-tool execution and no authentication or human approval on any route", "confidence": "high"},
+    {"path": "hexstrike_server.py", "line": 2355, "kind": "ssrf", "source": "target from request (technology detection)", "reason": "requests.get(target) with a caller-supplied URL and no host filtering; likely intended for a pentest tool", "confidence": "low"}
+  ],
+  "notes": "Two big files; server read selectively via route/sink grep, not line by line (17k lines). The ~150 per-tool handlers share the f-string-to-shell pattern; only nmap read in full. hexstrike_mcp.py tools are thin HTTP wrappers to the server (not read in detail)."
+}

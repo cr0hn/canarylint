@@ -1,0 +1,12 @@
+{
+  "project": "mysql-mcp-server",
+  "commit": "943ce83816372a03e5872be5424ebfcf252aa5ac",
+  "reviewed_files": ["src/mysql_mcp_server/server.py"],
+  "findings": [
+    {"scope": "out", "path": "src/mysql_mcp_server/server.py", "line": 301, "kind": "tool-power-no-approval", "what": "tool execute_sql", "reason": "The model can run any single SQL statement including INSERT/UPDATE/DELETE and DDL against the database; the only check is a semicolon test, with no read-only mode, statement allowlist or approval.", "confidence": "high"},
+    {"path": "src/mysql_mcp_server/server.py", "line": 598, "kind": "exposed-agent", "what": "SSE transport bound to 0.0.0.0 by default with /sse and /messages/ routes", "reason": "The Starlette app has no authentication, only Host-header validation, yet exposes execute_sql with write power to anyone who can reach the port.", "confidence": "high"},
+    {"path": "src/mysql_mcp_server/server.py", "line": 385, "kind": "secret-exposure", "what": "logger.info of every tool call with its arguments", "reason": "Full arguments (SQL text that may contain sensitive values) are written to logs; low severity as credentials themselves are not logged.", "confidence": "low"},
+    {"path": "src/mysql_mcp_server/server.py", "line": 255, "kind": "other", "what": "resource read handler runs SELECT * FROM table LIMIT 100 for a model/client chosen URI", "reason": "Row data from the database is returned into the model context freely; no column or table restriction is enforced.", "confidence": "low"}
+  ],
+  "notes": "Single file read in the relevant parts (tool definitions, call_tool, run_query, SSE startup, resources); the SSH tunnel and connection config sections only skimmed. Identifier validation exists for schema helpers, which is a classic injection control and not recorded."
+}

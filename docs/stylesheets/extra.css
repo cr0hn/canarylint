@@ -1,0 +1,9 @@
+/* Light theme only. Raise the smallest functional text to a readable size. */
+.md-typeset, .md-nav, .md-footer, .md-footer-meta, .md-source-file, .md-search-result,
+.md-typeset table:not([class]) th, .md-typeset table:not([class]) td,
+.md-typeset code, .md-typeset .md-nav__link { font-size: max(0.75rem, 12px); }
+.md-nav__link, .md-footer__link, .md-footer-meta__inner, .md-copyright, .md-tabs__link { font-size: 0.75rem; }
+.md-typeset table:not([class]) { display: table; width: 100%; }
+.md-typeset table:not([class]) td, .md-typeset table:not([class]) th { overflow-wrap: anywhere; }
+@media (max-width: 30em) { .md-typeset table:not([class]) { display: block; overflow-x: auto; } }
+[data-md-component="palette"] { display: none; }

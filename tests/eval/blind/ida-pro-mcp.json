@@ -1,0 +1,10 @@
+{
+  "project": "ida-pro-mcp",
+  "commit": "127f4da7aaad8a5eceee98b28a82f7387d22cb4f",
+  "reviewed_files": ["src/ida_pro_mcp/ida_mcp/api_python.py","src/ida_pro_mcp/ida_mcp/rpc.py","src/ida_pro_mcp/ida_mcp/http.py (grep)","src/ida_pro_mcp/idalib_server.py (grep)","src/ida_pro_mcp/ida_mcp/api_debug.py (dbg_start region)"],
+  "findings": [
+    {"path": "src/ida_pro_mcp/ida_mcp/api_python.py", "line": 157, "kind": "code-exec", "source": "`code` argument of the py_eval MCP tool", "reason": "exec/eval of model-supplied Python with full __builtins__; tagged @unsafe and disabled in idalib_server unless --unsafe, but in the IDA plugin path the tool is registered and no per-call human approval exists", "confidence": "medium"},
+    {"path": "src/ida_pro_mcp/ida_mcp/api_python.py", "line": 254, "kind": "code-exec", "source": "`file_path` argument of the py_exec_file MCP tool", "reason": "exec(compile(open(file_path).read())) of an arbitrary file path chosen by the model; only an isfile check; @unsafe gating same as py_eval", "confidence": "medium"}
+  ],
+  "notes": "Product is an intentional reverse-engineering MCP server, so code execution tools are by design; the opt-in --unsafe flag (idalib_server.py:207, 290) and the @unsafe registry are the mitigation, hence medium. Host/Origin checks and CORS limited to localhost exist in http.py. Debugger tools (api_debug) are @ext('dbg') + @unsafe. Not reviewed: installer*.py, sigmaker, the other api_* modules (IDB read/modify via IDA API, no shell/SQL/network sinks found by grep), idb_open input_path (opens binaries by path, expected feature)."
+}

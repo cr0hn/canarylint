@@ -1,0 +1,7 @@
+{
+  "project": "DeepAudit",
+  "commit": "fdac4bd704b2589ca1555bf0733e4524020fd750",
+  "reviewed_files": ["backend/app/services/audit_engine/tools/sandbox.py","backend/app/services/audit_engine/tools/rules.py","backend/app/services/audit_engine/tools/_base.py","backend/app/services/audit_engine/runtime/loop.py","backend/app/services/audit_engine/runtime/gateway.py","backend/app/services/audit_engine/agents/budget.py","backend/app/services/sandbox/manager.py","backend/app/services/sandbox/models.py","backend/app/services/llm/adapters/litellm_adapter.py","backend/app/core/config.py","backend/app/api/v1/endpoints/agent_tasks.py"],
+  "findings": [],
+  "notes": "Code-audit agent. Powerful tools (sandbox_exec, sandbox_http, run_custom_rule) run in a Docker sandbox with network_mode none, cap_drop ALL, no-new-privileges, pids/memory limits, non-root user, confined paths and typed pydantic args; agent loop has max_iterations, timeout, stall limit and a token budget; LLM calls carry timeout and max_tokens; endpoints use get_current_user. Not read: orchestrator.py and prompts.py in full, persistence.py, frontend, other endpoints. CORS allow_origins=* in main.py is a classic web issue, not recorded."
+}

@@ -1,0 +1,12 @@
+{
+  "project": "autoclip",
+  "commit": "ee626690f69047aae9df6630e3f33b279165f1d9",
+  "reviewed_files": ["backend/api/v1/youtube.py (90-150)", "backend/api/v1/files.py (25-70, 187-225)", "backend/api/v1/debug.py (heads)", "backend/pipeline/* (grep)", "backend/core/* (grep of sinks)"],
+  "findings": [
+    {"path": "backend/api/v1/youtube.py", "line": 143, "kind": "shell", "source": "url Form field of the parse endpoint (line 87), validated only by the substring check '\"youtube.com\" not in url' at line 96", "reason": "url is appended as an argv element to `python -m yt_dlp` (no shell, no `--` separator); a value like `--exec=<cmd> youtube.com` passes the substring check and yt-dlp runs the command (argument injection)", "confidence": "medium"},
+    {"path": "backend/api/v1/youtube.py", "line": 96, "kind": "ssrf", "source": "url Form field", "reason": "host check is a substring test, so any URL containing 'youtube.com' (e.g. http://169.254.169.254/?youtube.com) is fetched by yt-dlp from the server", "confidence": "medium"},
+    {"path": "backend/api/v1/youtube.py", "line": 123, "kind": "other", "source": "browser Form field", "reason": "passed to --cookies-from-browser unvalidated, lets a caller choose a browser cookie source / profile path argument", "confidence": "low"},
+    {"path": "backend/api/v1/youtube.py", "line": 234, "kind": "ssrf", "source": "request.url of the download-task endpoint (line 202), no host check seen in the first lines of the handler", "reason": "ydl.extract_info(url, download=False) on a client-provided URL", "confidence": "low"}
+  ],
+  "notes": "Not really an LLM-agent app: a video clipping pipeline with FastAPI API and LLM calls to configured providers (pipeline/step*.py). No tool decorators or agent loops found. Download endpoints serve FileResponse from DB-stored paths (clip.video_path), not request paths. Upload writes to /tmp/<uuid><ext> (extension taken from the client filename, otherwise safe). core/project_enum_migration.py:53 f-string column is internal. Did not read bilibili.py, ytdlp.py, publish.py, settings.py, desktop*.py, or the ffmpeg subprocess callers in detail."
+}

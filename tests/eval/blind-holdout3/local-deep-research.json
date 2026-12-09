@@ -1,0 +1,7 @@
+{
+  "project": "local-deep-research",
+  "commit": "d5c087128f4113dc0bf29bb778b2c0137afbfef9",
+  "reviewed_files": ["src/local_deep_research/mcp/server.py", "src/local_deep_research/advanced_search_system/tools/base_tool.py", "src/local_deep_research/security/isolated_loader.py", "src/local_deep_research/security/safe_requests.py", "src/local_deep_research/research_library/services/faiss_safe_load.py"],
+  "findings": [],
+  "notes": "Grep-driven review. No shell=True, eval/exec, pickle.load or raw SQL on request data in src (the f-string SQL hits are alembic migrations over hardcoded table names). Outbound HTTP goes through security/safe_requests (redirect and private-address checks) plus an egress audit hook; FAISS loading uses a safe loader; MCP tools validate their arguments (_validate_*). Not read: web routes in depth (web/*), research_library downloaders, news, scheduler, metrics/pricing_fetcher (aiohttp to a fixed pricing host), benchmarks."
+}

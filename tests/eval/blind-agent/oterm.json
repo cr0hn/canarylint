@@ -1,0 +1,10 @@
+{
+  "project": "oterm",
+  "commit": "77335b656c425517cd2bd3eb154c1e215038ee32",
+  "reviewed_files": ["src/oterm/agent.py", "src/oterm/tools/__init__.py", "src/oterm/tools/shell.py", "src/oterm/tools/mcp/setup.py", "src/oterm/app/widgets/chat.py", "pyproject.toml"],
+  "findings": [
+    {"path": "src/oterm/tools/shell.py", "line": 4, "kind": "tool-power-no-approval", "what": "tool shell (registered as oterm.tools entry point)", "reason": "subprocess.run(command, shell=True) on a model-chosen string; no approval step (no DeferredToolRequests/requires_approval anywhere in the app), no sandbox or allowlist", "confidence": "medium"},
+    {"path": "src/oterm/tools/mcp/setup.py", "line": 59, "kind": "remote-trust", "what": "MCPToolset built from any configured url (http allowed, headers optional)", "reason": "http:// MCP URLs are accepted without TLS or auth requirement; stdio servers spawn arbitrary command from config", "confidence": "low"}
+  ],
+  "notes": "Small pydantic-ai TUI. Tools are user-selected per chat and MCP tools are filtered per selection (chat.py _resolve_tools), so excessive-tools not recorded. Did not read widgets other than chat.py, store, or provider code in depth. Agent runs use pydantic-ai defaults for request limits."
+}

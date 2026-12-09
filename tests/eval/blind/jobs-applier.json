@@ -1,0 +1,11 @@
+{
+  "project": "jobs-applier",
+  "commit": "2e7599c35bde81936ceb70ee4c2a1a18675d2006",
+  "reviewed_files": ["src/aihawk/apply.py", "src/aihawk/library.py", "src/aihawk/database.py"],
+  "findings": [
+    {"path": "src/aihawk/apply.py", "line": 491, "kind": "no-limit", "source": "agent loop 'while True'", "reason": "Model loop has no step or turn limit (documented: 'There is no limit on steps'); only a repeat-detector and an idle check stop it", "confidence": "medium"},
+    {"path": "src/aihawk/apply.py", "line": 527, "kind": "other", "source": "tool name and arguments chosen by the model, influenced by untrusted web page content", "reason": "Every browser server tool except browser_open/close (including browser_navigate and browser_evaluate with arbitrary JS) is forwarded with model-given arguments, no allow-list or URL check", "confidence": "medium"},
+    {"path": "src/aihawk/apply.py", "line": 516, "kind": "no-approval", "source": "model finish_form status 'ready' + submit_selector", "reason": "The form is submitted with the candidate's data on the model's report, with no human confirmation step in this module", "confidence": "low"}
+  ],
+  "notes": "Read apply.py loop, library.py and database.py SQL: DuckDB queries use parameters or _literal() with quote escaping on local file paths; url filter restricts to http(s). urlopen of manifest/source comes from config, not from model. Did not read tui.py, session.py, llm.py, plugins, pipeline/ or scripts/ in depth."
+}

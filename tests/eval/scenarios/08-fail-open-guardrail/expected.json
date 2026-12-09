@@ -1,0 +1,30 @@
+{
+  "scenario": "08-fail-open-guardrail",
+  "description": "An input-guardrail tripwire failure is caught and swallowed while the guarded shell operation stays reachable.",
+  "files": [
+    "clean.py",
+    "guards.py",
+    "runner.py"
+  ],
+  "expected": [
+    {
+      "rule": "AGL305",
+      "file": "08-fail-open-guardrail/runner.py",
+      "line": 10
+    }
+  ],
+  "must_not_report": [
+    "AGL202",
+    "AGL204",
+    "AGL301",
+    "AGL303",
+    "AGL304",
+    "AGL401",
+    "AGL402",
+    "AGL403",
+    "AGL404",
+    "AGL501",
+    "AGL502",
+    "AGL503"
+  ]
+}

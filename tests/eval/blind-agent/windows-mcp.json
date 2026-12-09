@@ -1,0 +1,14 @@
+{
+  "project": "windows-mcp",
+  "commit": "2c1c2acaf9ffd5e0199944ba957bcab659aedffa",
+  "reviewed_files": ["src/windows_mcp/tools/shell.py", "src/windows_mcp/tools/filesystem.py", "src/windows_mcp/tools/registry.py", "src/windows_mcp/tools/process.py", "src/windows_mcp/tools/app.py", "src/windows_mcp/tools/scrape.py", "src/windows_mcp/tools/control_policy.py", "src/windows_mcp/__main__.py", "src/windows_mcp/desktop/control_consent.py"],
+  "findings": [
+    {"scope": "out", "path": "src/windows_mcp/tools/shell.py", "line": 46, "kind": "tool-power-no-approval", "what": "tool PowerShell (powershell_tool) runs arbitrary command string", "reason": "Runs any PowerShell with no allowlist or sandbox; the only gate (ControlToolGate) is desktop-ownership consent at the start of a control period and PowerShell is 'possible', not gated under the relaxed policy; no per-command approval", "confidence": "medium"},
+    {"scope": "out", "path": "src/windows_mcp/tools/filesystem.py", "line": 26, "kind": "tool-power-no-approval", "what": "tool FileSystem with write/copy/move/delete(recursive) modes", "reason": "Any absolute path accepted, no confinement to a root, no confirmation before overwrite/recursive delete; classified 'other' so never desktop-gated", "confidence": "medium"},
+    {"scope": "out", "path": "src/windows_mcp/tools/registry.py", "line": 13, "kind": "tool-power-no-approval", "what": "tool Registry with set/delete modes", "reason": "Model can write or delete any registry key including HKLM with no approval or path allowlist", "confidence": "medium"},
+    {"scope": "out", "path": "src/windows_mcp/tools/process.py", "line": 13, "kind": "tool-power-no-approval", "what": "tool Process mode=kill", "reason": "Kills any process by name or pid; the description itself says ownership and approval are not enforced by the tool", "confidence": "medium"},
+    {"path": "src/windows_mcp/tools/app.py", "line": 72, "kind": "tool-power-no-approval", "what": "tool App mode=launch_executable (executable, args, cwd)", "reason": "Launches any executable with chosen args and cwd, no allowlist or approval", "confidence": "medium"},
+    {"path": "src/windows_mcp/__main__.py", "line": 463, "kind": "exposed-agent", "what": "--allow-insecure-remote flag", "reason": "Lets the HTTP/SSE transport bind to non-loopback with no auth key or OAuth while exposing PowerShell/FileSystem; default refuses (line 898), so opt-in only", "confidence": "low"}
+  ],
+  "notes": "This is an MCP server exposing OS control to any connecting agent, so the agent-level faults are the tools themselves. Controls found: HTTP auth-key/OAuth/IP allowlist, refusal to bind non-loopback without auth, a desktop-control consent countdown, fence_untrusted on scraped content (scrape.py:94), timeout and max_output on PowerShell. Did not read uia/, tree/, vdm/, watchdog/, clipboard/input tools in depth, nor filesystem/service.py internals."
+}

@@ -1,0 +1,12 @@
+{
+  "project": "minima",
+  "commit": "e6cc03f38be4c1019987aeb9ef8b6cf3ab5634a5",
+  "reviewed_files": ["llm/llm_chain.py", "llm/ollama_chain.py", "llm/openai_chain.py", "llm/app.py", "llm/async_question_to_answer.py", "mcp-server/src/minima/server.py", "linker/app.py", "indexer/indexer.py"],
+  "findings": [
+    {"path": "llm/async_question_to_answer.py", "line": 51, "kind": "memory-poisoning", "what": "user_id taken from the client message and used as the retrieval/index filter", "reason": "The vector-store filter key user_id comes from the unauthenticated websocket payload (llm/app.py:17 query param, here msg_data user_id), so any client can read any other user's indexed documents by naming their id", "confidence": "medium"},
+    {"path": "llm/app.py", "line": 17, "kind": "exposed-agent", "what": "websocket /llm/ chat endpoint", "reason": "No authentication; the agent can only search documents, so impact is data exposure of the local index", "confidence": "low"},
+    {"path": "llm/ollama_chain.py", "line": 45, "kind": "untrusted-into-prompt", "what": "SYSTEM_PROMPT with {context}", "reason": "Retrieved file contents are interpolated into the system message of the QA chain via create_stuff_documents_chain", "confidence": "low"},
+    {"path": "llm/openai_chain.py", "line": 73, "kind": "no-limits", "what": "ChatOpenAI(...) with tool loop and MemorySaver", "reason": "No max_tokens or timeout, and MemorySaver keeps every conversation state in memory with no trimming (thread_id is new per call, so it only leaks)", "confidence": "low"}
+  ],
+  "notes": "Small RAG app. The only tool (search_documents) is read-only. Reviewed the LLM chains, websocket handler, MCP server (one query tool, no power), linker (Firestore polling that forwards remote task text to the query path). Not reviewed: indexer storage/migration and the electron/chat front ends."
+}

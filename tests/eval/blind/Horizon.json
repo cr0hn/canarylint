@@ -1,0 +1,10 @@
+{
+  "project": "Horizon",
+  "commit": "95d29a89cb5b988e5df5e39f5a3321dc57c4d290",
+  "reviewed_files": ["src/mcp/server.py", "src/mcp/run_store.py", "src/mcp/horizon_adapter.py", "src/mcp/service.py (send_webhook)", "src/url_security.py (names and usage)", "src/orchestrator.py (file write and httpx parts)", "src/storage/manager.py (grep)"],
+  "findings": [
+    {"path": "src/mcp/horizon_adapter.py", "line": 82, "kind": "path", "source": "horizon_path and config_path arguments of every hz_* MCP tool (server.py:150 onward)", "reason": "model-chosen directory/config path is resolved with no root confinement; load_dotenv reads <horizon_path>/.env into the process environment and the config is loaded with env expansion, so the model can redirect which workspace/credentials are used", "confidence": "low"},
+    {"path": "src/mcp/server.py", "line": 346, "kind": "no-approval", "source": "hz_send_webhook tool call by the model with a free-text summary", "reason": "sends an outbound webhook notification (external side effect) with model-written content and no human confirmation step; URL itself comes from config and goes through safe_request", "confidence": "low"}
+  ],
+  "notes": "MCP server (FastMCP) over a news aggregation pipeline. run_id and summary language are validated (run_store.py is_relative_to and LANGUAGE_RE), so run-store path traversal is blocked. Webhook, WeChat and trafilatura fetches use url_security.safe_request (private-IP blocking). Scrapers fetch config-defined sources, not model values. No subprocess/eval/pickle. Not read in detail: scrapers/*, ai/client.py, ai/chatgpt_auth.py, services/email.py, setup/wizard.py."
+}

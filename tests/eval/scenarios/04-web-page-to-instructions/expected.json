@@ -1,0 +1,33 @@
+{
+  "scenario": "04-web-page-to-instructions",
+  "description": "A web page fetched at a model-chosen URL is assigned to the agent's privileged instructions.",
+  "files": [
+    "agent.py",
+    "clean_recap.py",
+    "fetcher.py"
+  ],
+  "expected": [
+    {
+      "rule": "AGL301",
+      "file": "04-web-page-to-instructions/agent.py",
+      "line": 12
+    }
+  ],
+  "must_not_report": [
+    "AGL202",
+    "AGL204",
+    "AGL303",
+    "AGL304",
+    "AGL305",
+    "AGL401",
+    "AGL402",
+    "AGL403",
+    "AGL404",
+    "AGL501",
+    "AGL502",
+    "AGL503"
+  ],
+  "label_notes": [
+    "AGL105 expected again: the whole URL passed to urlopen is a model-chosen bare value, which the rule now reports with medium confidence (owner decision, supersedes the earlier 'a bare variable destination is not reported' contract)."
+  ]
+}

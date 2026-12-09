@@ -1,0 +1,10 @@
+{
+  "project": "ghidra-mcp",
+  "commit": "41fffd6ce3fefc5832975d012ec023afc135124c",
+  "reviewed_files": ["python/bridge_mcp_ghidra/server.py", "python/bridge_mcp_ghidra/transport.py", "python/bridge_mcp_ghidra/config.py", "python/bridge_mcp_ghidra/cli.py", "python/bridge_mcp_ghidra/registry.py", "python/bridge_mcp_ghidra/static_tools.py", "python/bridge_mcp_ghidra/debugger.py", "src/main/java/com/xebyte/core/SecurityConfig.java"],
+  "findings": [
+    {"path": "python/bridge_mcp_ghidra/cli.py", "line": 642, "kind": "exposed-agent", "what": "sse / streamable-http transport bound to a non-loopback --mcp-host with GHIDRA_MCP_INBOUND_TOKEN unset", "reason": "only a log warning is emitted and the server still starts with no inbound authentication while exposing write tools (rename, patch, import); default bind is 127.0.0.1 and a bearer middleware exists when the token is set", "confidence": "low"},
+    {"path": "python/bridge_mcp_ghidra/server.py", "line": 12, "kind": "excessive-tools", "what": "FastMCP server registers the full dynamic Ghidra catalog (about 250 tools, write and destructive included) by default; lazy loading is opt-in (--lazy)", "reason": "an agent connected with defaults receives every tool group, including write tools, rather than the few it needs; annotations only hint read-only vs destructive and the bridge adds no approval", "confidence": "low"}
+  ],
+  "notes": "Bridge from MCP clients to a Ghidra plugin. Controls seen and therefore not recorded: script execution tools (run_script_inline, run_ghidra_script) are off unless GHIDRA_MCP_ALLOW_SCRIPTS=1 (SecurityConfig.java), debugger tools are off by default and refuse non-loopback URLs, tool annotations mark read-only/write/destructive, response size cap, Host/Origin allowlists. Did not read the Java plugin services, tools/ maintenance scripts, or docker/ in depth."
+}

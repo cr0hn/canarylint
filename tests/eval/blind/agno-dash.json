@@ -1,0 +1,40 @@
+{
+ "project": "agno-dash",
+ "commit": "6d86fca8e85b17349238389f5fad92d15e8f633f",
+ "reviewed_files": [
+  "dash/tools/build.py",
+  "dash/tools/introspect.py",
+  "dash/tools/save_query.py",
+  "dash/tools/update_knowledge.py",
+  "dash/team.py",
+  "dash/agents/analyst.py",
+  "app/main.py"
+ ],
+ "findings": [
+  {
+   "path": "dash/tools/build.py",
+   "line": 49,
+   "kind": "no-approval",
+   "source": "model-generated SQL via agno SQLTools on the Engineer agent",
+   "reason": "SQLTools(db_engine=eng, schema=DASH_SCHEMA) lets the model run arbitrary DDL/DML (DROP/CREATE/DELETE) on the writable engine with no human approval; scoping is only a search_path, not a permission boundary",
+   "confidence": "medium"
+  },
+  {
+   "path": "dash/team.py",
+   "line": 28,
+   "kind": "no-approval",
+   "source": "model-chosen Slack messages",
+   "reason": "SlackTools with enable_send_message and thread send given to the leader with no confirmation step (only when SLACK_TOKEN set)",
+   "confidence": "low"
+  },
+  {
+   "path": "app/main.py",
+   "line": 96,
+   "kind": "other",
+   "source": "HTTP POST /knowledge/reload",
+   "reason": "custom FastAPI endpoint outside AgentOS routes triggers a knowledge reload and returns str(e) to the caller; no auth dependency visible in the file (AgentOS authorization is not configured here)",
+   "confidence": "low"
+  }
+ ],
+ "notes": "Introspect tool interpolates schema/table into SQL f-strings but only after the names are matched against SQLAlchemy inspector lists, so no injection. Analyst uses a read-only engine (DB-level). save_query restricts to single SELECT/WITH before storing (not executed). Skipped evals/ and scripts/generate_data.py (f-string DROP of hardcoded table names)."
+}

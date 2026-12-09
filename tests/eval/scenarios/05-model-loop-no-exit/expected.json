@@ -1,0 +1,30 @@
+{
+  "scenario": "05-model-loop-no-exit",
+  "description": "A model call sits inside a while True loop with no observable bound or exit.",
+  "files": [
+    "clean_bounded.py",
+    "loop.py",
+    "runner.py"
+  ],
+  "expected": [
+    {
+      "rule": "AGL502",
+      "file": "05-model-loop-no-exit/loop.py",
+      "line": 13
+    }
+  ],
+  "must_not_report": [
+    "AGL202",
+    "AGL204",
+    "AGL301",
+    "AGL303",
+    "AGL304",
+    "AGL305",
+    "AGL401",
+    "AGL402",
+    "AGL403",
+    "AGL404",
+    "AGL501",
+    "AGL503"
+  ]
+}

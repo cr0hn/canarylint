@@ -1,0 +1,11 @@
+{
+  "project": "fastapi-langgraph-agent-production-ready-template",
+  "commit": "fe052a7c6acf692c05ca0e0a50c0ff2ffba448b7",
+  "reviewed_files": ["app/core/langgraph/tools/__init__.py","app/core/langgraph/tools/ask_human.py","app/core/langgraph/tools/duckduckgo_search.py","app/core/langgraph/graph.py","app/core/prompts/__init__.py","app/core/prompts/system.md","app/utils/graph.py","app/services/memory.py"],
+  "findings": [
+    {"path": "app/core/prompts/__init__.py", "line": 24, "kind": "untrusted-into-prompt", "what": "load_system_prompt formats username into the system prompt (user_context)", "reason": "username comes from the account and is placed in the system prompt; the register-name sanitizer only strips a few characters, not instructions", "confidence": "low"},
+    {"path": "app/core/prompts/__init__.py", "line": 25, "kind": "untrusted-into-prompt", "what": "long_term_memory (mem0 search results) formatted into system.md {long_term_memory}", "reason": "memories are extracted from earlier user messages and re-inserted into the system prompt with no delimiter or separation from instructions", "confidence": "medium"},
+    {"path": "app/services/memory.py", "line": 107, "kind": "memory-poisoning", "what": "memory.add stores the user's message text into persistent mem0/pgvector memory", "reason": "unvalidated user text becomes persistent memory later injected into the system prompt; per-user user_id filter exists, so only self-poisoning/cross-session", "confidence": "low"}
+  ],
+  "notes": "Small app. Tools are only DuckDuckGo search and an ask_human interrupt tool: no powerful tools. Output trimming (trim_messages with MAX_TOKENS), LLM total timeout, checkpointer, per-user memory filter all present. Tool loop relies on the LangGraph default recursion limit (not set explicitly); not recorded. Did not review api/v1 endpoints in depth (JWT auth present)."
+}

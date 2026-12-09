@@ -1,0 +1,9 @@
+import subprocess
+
+from autogen import ConversableAgent
+
+assistant = ConversableAgent("assistant", llm_config=False)
+
+
+def run_shell(command: str) -> str:
+    return subprocess.run(command, shell=True, capture_output=True, text=True).stdout

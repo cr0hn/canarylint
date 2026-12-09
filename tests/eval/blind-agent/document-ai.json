@@ -1,0 +1,9 @@
+{
+  "project": "document-ai",
+  "commit": "265cb9f82eacfc30f31dfbb0aaa009805846fa35",
+  "reviewed_files": ["CLAUDE.md", "eaer/adapters/online.py", "eaer/api/app.py", "eaer/verifier/semantic.py", "eaer/orchestrator/fast.py", "eaer/orchestrator/memory.py", "eaer/ingestion/figures.py"],
+  "findings": [
+    {"path": "eaer/adapters/online.py", "line": 183, "kind": "no-limits", "what": "chat/completions request body built without max_tokens", "reason": "output length is only bounded by the provider default plus a 30 s timeout; no output-token cap is set anywhere in eaer/ or modelserver/ unless an operator adds it through gen.extra", "confidence": "low"}
+  ],
+  "notes": "A tool-less RAG service (Fast/Deep/Verified modes on LangGraph), not a tool-using agent. Controls seen: bearer auth with roles and per-tenant checks on every endpoint, document authorizer fails closed with 503, retrieved evidence passed through fence()/escape(), semantic verifier degrades to unverified on low confidence or missing support ids, structured JSON output with schema, per-user session memory scoped by tenant/user, rate limiting. Did not read deep.py, engine.py, tasks.py, modelserver/ or the web/ frontend line by line; did not audit the legacy/ 2023 code."
+}

@@ -1,0 +1,9 @@
+{
+  "project": "QuantDinger",
+  "commit": "2a3a19c8d1e8ef9eaf9c6a3c0fd59b06810968d6",
+  "reviewed_files": ["mcp_server/src/quantdinger_mcp/server.py", "backend_api_python/app/services/ai_tool_registry.py", "backend_api_python/app/services/research_agent.py", "backend_api_python/app/services/copilot_agent/conversation_tools.py", "backend_api_python/app/routes/ai_chat.py", "backend_api_python/app/services/market_share.py", "backend_api_python/app/services/llm.py"],
+  "findings": [
+    {"scope": "out", "path": "mcp_server/src/quantdinger_mcp/server.py", "line": 1, "kind": "exposed-agent", "what": "FastMCP server over sse/streamable-http without MCP_AUTH_TOKEN on loopback", "reason": "when QUANTDINGER_MCP_AUTH_TOKEN is unset the HTTP transport has no auth (only refused for non-loopback hosts); tools include place_quick_order and stop_strategy, though they require confirm flags and agent token scopes", "confidence": "low"}
+  ],
+  "notes": "Mature, well-guarded design: order/stop tools require confirm_* flags plus T scope and paper-only verification; research agent has round/call/time budgets; LLM calls set max_tokens and timeouts; user-supplied evidence is told to be treated as data. Did not read all 1300 files (routes/strategy.py, indicator.py prompt composition, safe_exec sandbox only skimmed). Confirm flags are model-supplied booleans, so they are a weak approval control (not recorded)."
+}

@@ -1,0 +1,22 @@
+{
+  "hosted_tools": {
+    "WebSearchTool": ["untrusted-content"],
+    "FileSearchTool": ["private-data", "untrusted-content"]
+  },
+  "mcp_server": ["untrusted-content"],
+  "sinks": {
+    "sql": ["private-data"],
+    "filesystem": ["private-data"]
+  },
+  "origins": {
+    "secret": ["private-data"],
+    "external-content": ["untrusted-content"]
+  },
+  "exfiltration_sink": "network",
+  "exfiltration_origins": ["model-output"],
+  "name_hints": {
+    "private-data": ["read_file", "get_secret", "get_user", "customer", "database", "query_db", "inbox", "private", "internal_api", "credential"],
+    "untrusted-content": ["fetch", "browse", "scrape", "web_search", "search_web", "read_email", "read_inbox", "download", "crawl", "get_page"],
+    "exfiltration": ["send_email", "send_message", "post_", "upload", "http_post", "webhook", "create_issue", "comment", "publish"]
+  }
+}

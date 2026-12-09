@@ -1,0 +1,10 @@
+{
+  "project": "ghidra-mcp",
+  "commit": "41fffd6ce3fefc5832975d012ec023afc135124c",
+  "reviewed_files": ["python/bridge_mcp_ghidra/static_tools.py", "python/bridge_mcp_ghidra/debugger.py", "python/bridge_mcp_ghidra/validation.py", "python/bridge_mcp_ghidra/discovery.py"],
+  "findings": [
+    {"path": "python/bridge_mcp_ghidra/static_tools.py", "line": 399, "kind": "path", "source": "model-supplied file_path tool argument", "reason": "import_file forwards an arbitrary absolute path to the Ghidra plugin which reads it; no allowlist in the bridge (by-design for a reverse-engineering tool, plugin side not reviewed)", "confidence": "low"},
+    {"path": "python/bridge_mcp_ghidra/debugger.py", "line": 315, "kind": "other", "source": "model-supplied bp_id interpolated into the debugger URL path", "reason": "bp_id is placed in f\"/debugger/breakpoint/{bp_id}\" without quoting; target is loopback-only (validate_server_url), so impact is limited to path confusion", "confidence": "low"}
+  ],
+  "notes": "Bridge is a thin MCP proxy to a local Ghidra HTTP plugin; target URLs are validated loopback-only (validation.validate_server_url), no shell/eval/sql. Tools/ scripts are maintainer build tooling (subprocess with list args) and were only grepped. The Java plugin and the dynamically registered Ghidra tools (schema fetched at runtime) were not reviewed."
+}

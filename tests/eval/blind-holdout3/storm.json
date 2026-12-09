@@ -1,0 +1,12 @@
+{
+  "project": "storm",
+  "commit": "fb951af7744dab086e34962e9bc6fe878e145f83",
+  "reviewed_files": ["knowledge_storm/storm_wiki/modules/persona_generator.py", "knowledge_storm/utils.py (WebPageHelper, FileIOHelper)", "knowledge_storm/rm.py (grep of HTTP calls, partial read)", "knowledge_storm/storm_wiki/engine.py (file writes)"],
+  "findings": [
+    {"path": "knowledge_storm/storm_wiki/modules/persona_generator.py", "line": 13, "kind": "ssrf", "source": "URLs parsed out of LLM output (related_topics, lines containing http)", "reason": "requests.get(url) on a model-produced URL with no host or scheme allowlist, no timeout; the LLM sees topic text and search content", "confidence": "medium"},
+    {"path": "knowledge_storm/utils.py", "line": 676, "kind": "ssrf", "source": "URLs returned by external search engines (Bing, You, Brave, SearXNG, Serper, etc.) and fetched by WebPageHelper.download_webpage", "reason": "httpx get on attacker-influenceable result URLs with no private-address filter", "confidence": "low"},
+    {"path": "knowledge_storm/utils.py", "line": 630, "kind": "deserialize", "source": "path argument of FileIOHelper.load_pickle", "reason": "pickle.load on a file path; no caller in the library uses it, so only reachable if user code passes untrusted files", "confidence": "low"},
+    {"path": "knowledge_storm/rm.py", "line": 623, "kind": "other", "source": "query string produced by the LLM, interpolated into the Brave URL", "reason": "f-string URL without urlencode lets the model inject extra query parameters; host is fixed so impact is small", "confidence": "low"}
+  ],
+  "notes": "STORM is a research pipeline library, not a tool-using agent: no @tool, no shell, no SQL, no eval/exec found by grep over knowledge_storm. Frontend and examples not reviewed. rm.py read only around its HTTP calls. Output file names derived from topic were not confirmed to be sanitised beyond a grep."
+}

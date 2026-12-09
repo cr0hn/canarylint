@@ -1,0 +1,9 @@
+- id: agentcanary
+  name: agentcanary
+  description: Static analysis for AI agents written in Python.
+  entry: agentcanary check
+  language: python
+  types_or: [python, pyi]
+  pass_filenames: true
+  require_serial: true
+  minimum_pre_commit_version: "2.9.2"

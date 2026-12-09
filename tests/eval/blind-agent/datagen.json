@@ -1,0 +1,15 @@
+{
+  "project": "datagen",
+  "commit": "b24e72010d443d909e24584b0754bb1aea4425ff",
+  "reviewed_files": ["main.py", "src/system.py", "src/agents/base.py", "src/tools/basetool.py", "src/tools/FileEdit.py", "src/tools/factory.py", "src/tools/security.py", "src/tools/validators.py", "src/tools/internet.py", "src/core/router.py", "config/mcp.yaml", "config/agents/code_agent/config.yaml", "config/agents/search_agent/config.yaml"],
+  "findings": [
+    {"path": "src/tools/basetool.py", "line": 165, "kind": "tool-power-no-approval", "what": "tool execute_command (subprocess.run shell=True, given to code_agent)", "reason": "model-written shell command runs on the host with no approval, no sandbox and no SecurityScanner call (the scanner is only applied in execute_code)", "confidence": "high"},
+    {"path": "src/tools/basetool.py", "line": 35, "kind": "tool-power-no-approval", "what": "tool execute_code", "reason": "writes model-written Python to disk and runs it on the host; only a substring/AST blocklist guards it, timeout and memory default to None, no approval", "confidence": "high"},
+    {"path": "src/tools/FileEdit.py", "line": 66, "kind": "tool-power-no-approval", "what": "tools create_document and edit_document", "reason": "write/modify arbitrary paths: normalize_path only joins WORKING_DIRECTORY when it is not a substring of the path, no confinement, and unlike write_document these do not call PathValidator", "confidence": "medium"},
+    {"path": "src/system.py", "line": 30, "kind": "no-limits", "what": "graph.stream recursion_limit 3000", "reason": "multi-agent LangGraph loop with revision cycles allowed 3000 steps; the per-agent max_iterations in agents/base.py:254 is only applied if the agent object has that attribute, which create_agent graphs do not", "confidence": "medium"},
+    {"path": "src/agents/base.py", "line": 253, "kind": "no-limits", "what": "max_iterations set only if hasattr(agent, 'max_iterations')", "reason": "else branch is pass: the configured per-agent iteration limit is silently not applied to create_agent graphs", "confidence": "medium"},
+    {"path": "config/mcp.yaml", "line": 6, "kind": "remote-trust", "what": "MCP servers launched via npx -y without version pin (filesystem, web-search, github)", "reason": "unpinned packages fetched and executed at startup; github server receives a personal access token", "confidence": "medium"},
+    {"path": "src/tools/internet.py", "line": 40, "kind": "other", "what": "google_search / scrape_webpages tool output goes straight to agents that also hold execute_command", "reason": "web content reaches agents with shell and code execution and no approval step, so injected page text can drive commands (search_agent and code_agent are separate but share state through the workflow)", "confidence": "low"}
+  ],
+  "notes": "Read tools, factory, agent construction, router and mcp config. Did not read node.py/workflow.py/agent_config_loader.py in depth or the prompt markdown files; did not check where research-topic input is placed in prompts beyond state creation."
+}

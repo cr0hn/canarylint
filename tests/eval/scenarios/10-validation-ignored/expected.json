@@ -1,0 +1,31 @@
+{
+  "scenario": "10-validation-ignored",
+  "description": "A boolean security validation is discarded before a destructive shell operation runs unconditionally.",
+  "files": [
+    "checks.py",
+    "clean.py",
+    "executor.py",
+    "runner.py"
+  ],
+  "expected": [
+    {
+      "rule": "AGL304",
+      "file": "10-validation-ignored/executor.py",
+      "line": 9
+    }
+  ],
+  "must_not_report": [
+    "AGL202",
+    "AGL204",
+    "AGL301",
+    "AGL303",
+    "AGL305",
+    "AGL401",
+    "AGL402",
+    "AGL403",
+    "AGL404",
+    "AGL501",
+    "AGL502",
+    "AGL503"
+  ]
+}

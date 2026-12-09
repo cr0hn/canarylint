@@ -1,0 +1,10 @@
+{
+  "project": "minima",
+  "commit": "e6cc03f38be4c1019987aeb9ef8b6cf3ab5634a5",
+  "reviewed_files": ["indexer/app.py", "linker/app.py", "linker/requestor.py", "indexer/storage.py (grep only)", "llm/ (grep only)", "mcp-server/src/minima/server.py (grep only)"],
+  "findings": [
+    {"path": "indexer/app.py", "line": 160, "kind": "path", "source": "multipart UploadFile.filename (HTTP request) joined to user_dir at line 157; only the suffix is checked", "reason": "user_dir / file.filename is opened for write without stripping directory components, so a filename like ../../x.txt escapes the upload dir", "confidence": "medium"},
+    {"path": "indexer/app.py", "line": 139, "kind": "path", "source": "X-User-Id request header used as a path component (line 138)", "reason": "Path(LOCAL_FILES_PATH)/user_id then mkdir with an unvalidated header value, allowing ../ traversal and arbitrary directory creation; no authentication on the endpoint", "confidence": "medium"}
+  ],
+  "notes": "Small RAG indexer (FastAPI + Qdrant + SQLModel). SQL in storage.py uses SQLModel select statements and fixed f-string DDL with enum constants only (not request-controlled). The linker polls Firestore tasks and forwards the query to the indexer with a fixed URL (no SSRF). No shell/eval/pickle. Logging of queries/results is not secret. Did not read the electron/ and aws/ dirs or the llm chains in detail."
+}

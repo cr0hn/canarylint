@@ -1,0 +1,9 @@
+{
+  "project": "viral-clips-crew",
+  "commit": "82888d948177216949ab432031f3867b5a19a1c6",
+  "reviewed_files": ["ytdl.py","clipper.py","subtitler.py","crew.py","extracts.py","local_transcribe.py","reboot.py","app.py","utils.py"],
+  "findings": [
+    {"path": "subtitler.py", "line": 79, "kind": "other", "source": "subtitle/video file path from local CLI/folder scan", "reason": "ffmpeg run with argument list (no shell); the path is interpolated into the -vf subtitles= filter string, so filter-syntax characters in a filename could alter the filter; local CLI only, no model or HTTP control", "confidence": "low"}
+  ],
+  "notes": "Small CLI pipeline (yt-dlp, whisper, ffmpeg, CrewAI agents). CrewAI agents have no tools, allow_delegation=False, max_iter=1. No shell=True, eval, SQL, HTTP handlers or deserialization found. URL for yt-dlp comes from interactive input(), not from a model or request. reboot.py moves/clears local files by fixed directories; not deeply audited."
+}

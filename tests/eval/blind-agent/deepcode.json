@@ -1,0 +1,12 @@
+{
+  "project": "deepcode",
+  "commit": "9e327050cd7baab228b69ef82a0bb15fc3b8bf4d",
+  "reviewed_files": ["tools/code_implementation_server.py", "workflows/code_implementation_workflow.py", "workflows/agent_orchestration_engine.py", "core/harness/permissions.py", "core/mcp/presets.json", "app_server/websocket.py", "app_server/web_surface.py"],
+  "findings": [
+    {"path": "workflows/code_implementation_workflow.py", "line": 946, "kind": "tool-power-no-approval", "what": "legacy implementation workflow built with PermissionMode.FULL_AUTO, so execute_bash / execute_python / write_file run with approval_callback=None", "reason": "model-driven shell and Python run unattended; only a screen_command denylist and a write-fence sandbox (reads and network stay open, and it degrades to a bare run when no backend exists) stand in the way", "confidence": "medium"},
+    {"path": "tools/code_implementation_server.py", "line": 684, "kind": "tool-power-no-approval", "what": "mcp tool execute_python", "reason": "runs model-supplied code with open network and unrestricted reads, no approval in the MCP server itself; the sandbox degrades to a bare run when no backend is available", "confidence": "low"},
+    {"path": "workflows/agent_orchestration_engine.py", "line": 243, "kind": "untrusted-into-prompt", "what": "paper_content (downloaded paper markdown) interpolated into the planner instruction text", "reason": "full document text of an externally supplied paper is composed into the prompt of an agent that then drives code writing and shell, with no separation or marking as data", "confidence": "medium"},
+    {"path": "core/mcp/presets.json", "line": 31, "kind": "remote-trust", "what": "MCP presets launched with npx -y <pkg>@latest (playwright, context7, brave-search, postman --full, supabase)", "reason": "unpinned latest packages are fetched and executed on enable; postman is started with --full", "confidence": "low"}
+  ],
+  "notes": "Large project (about 139k lines). The new core harness is well controlled (permission engine with ask/deny, sandbox, command_guard, safe_http, authenticated websocket/web surface, max_iterations and max_tokens set). I read the legacy MCP code server and workflow path in depth, the permission engine header and the app_server auth hooks only; did not review providers/, memory.py, automation_service, goal_extension, pdf_downloader or document_segmentation_server in depth."
+}

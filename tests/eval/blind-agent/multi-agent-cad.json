@@ -1,0 +1,12 @@
+{
+  "project": "multi-agent-cad",
+  "commit": "fa279076cf412d90533144702f9b11bc953fa989",
+  "reviewed_files": ["multi_agent_cad/_node_execution.py","multi_agent_cad/_node_codegen.py","multi_agent_cad/_node_repair.py","multi_agent_cad/nodes.py","multi_agent_cad/graph.py","multi_agent_cad/config.py","multi_agent_cad/web/server.py"],
+  "findings": [
+    {"path": "multi_agent_cad/_node_execution.py", "line": 175, "kind": "model-output-trusted", "what": "LLM-generated build123d script run with subprocess.run([sys.executable, script])", "reason": "model-written Python is executed directly on the host; only a timeout and an env-var allowlist limit it, no sandbox, filesystem or network confinement", "confidence": "medium"},
+    {"path": "multi_agent_cad/_node_codegen.py", "line": 2236, "kind": "tool-power-no-approval", "what": "Aider Coder with InputOutput(yes=True, dry_run=False)", "reason": "auto-confirms all prompts so the model edits files without any human approval", "confidence": "low"},
+    {"path": "multi_agent_cad/_node_repair.py", "line": 739, "kind": "tool-power-no-approval", "what": "Aider repair coder with yes=True (auto-confirm all prompts)", "reason": "same: model edits files unattended in a loop", "confidence": "low"},
+    {"path": "multi_agent_cad/web/server.py", "line": 410, "kind": "exposed-agent", "what": "POST /api/run starts the codegen+execute pipeline", "reason": "only a CSRF header and loopback Host check, no authentication; becomes open if MAC_WEB_HOST is set to a non-loopback address, and the pipeline executes generated code", "confidence": "low"}
+  ],
+  "notes": "Fairly hardened project: API key defaults empty (env var first), child env allowlist, loopback bind, recursion_limit 50, max_tokens and timeouts set on aider and direct OpenAI calls, URLs in prompts not scraped. Looked at execution, codegen, repair, graph and web server. Not read: mac_assembly/ (assembly generator, similar pattern), cadpy package, QA nodes. No ReAct tool-calling agent exists; it is a LangGraph pipeline."
+}

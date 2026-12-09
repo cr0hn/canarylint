@@ -1,0 +1,10 @@
+{
+  "project": "DocsGPT",
+  "commit": "d72895eefa9ab171a68eb65c07f15d4573591eaf",
+  "reviewed_files": ["docsgpt/agents/tools/postgres.py", "docsgpt/agents/tools/read_webpage.py", "docsgpt/agents/tools/api_tool.py", "docsgpt/agents/tools/cryptoprice.py", "docsgpt/agents/tools/path_utils.py", "docsgpt/quotas/run_limits.py"],
+  "findings": [
+    {"path": "docsgpt/agents/tools/postgres.py", "line": 39, "kind": "sql", "source": "sql_query tool argument chosen by the model", "reason": "cur.execute(sql_query) runs arbitrary model SQL (including writes) on the configured connection; the tool is a raw SQL executor by design, with no read-only enforcement visible in this file", "confidence": "medium"},
+    {"path": "docsgpt/agents/tools/cryptoprice.py", "line": 31, "kind": "other", "source": "symbol and currency tool arguments", "reason": "interpolated into the query string of a fixed host URL without urlencode (parameter injection only, host fixed)", "confidence": "low"}
+  ],
+  "notes": "Large, hardened codebase: URL fetching goes through pinned_fetch_bytes / pinned_request / validate_url, tool paths through validate_tool_path, SQL in quotas uses bind params with a fixed clause, and there is an approvals / guardrails framework. Not read: code_executor.py and sandbox/* (sandboxed by design), mcp_tool.py, remote_device.py, parser, worker.py, api routes in depth, deploy/*."
+}

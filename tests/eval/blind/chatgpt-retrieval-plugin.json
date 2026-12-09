@@ -1,0 +1,14 @@
+{
+  "project": "chatgpt-retrieval-plugin",
+  "commit": "b28ddce58474441da332d4e15c6dd60ddaa953ab",
+  "reviewed_files": ["server/main.py","services/file.py","datastore/providers/postgres_datastore.py","datastore/providers/pgvector_datastore.py","datastore/providers/analyticdb_datastore.py","datastore/providers/milvus_datastore.py","datastore/providers/redis_datastore.py (filter parts)","datastore/providers/mongodb_atlas_datastore.py (filter parts)"],
+  "findings": [
+    {"path":"datastore/providers/postgres_datastore.py","line":117,"kind":"sql","source":"DocumentMetadataFilter.document_id/source_id/author/start_date/end_date from the /delete HTTP body","reason":"filter values are f-string interpolated into a DELETE statement (lines 117-131) with no parameterization (SQL injection, destructive)","confidence":"high"},
+    {"path":"datastore/providers/milvus_datastore.py","line":603,"kind":"other","source":"DocumentMetadataFilter string fields from /query and /delete HTTP body","reason":"filter expression built by string concatenation ('(' + field + ' == \"' + value + '\")') with no escaping: expression injection in Milvus query/delete","confidence":"medium"},
+    {"path":"datastore/providers/milvus_datastore.py","line":519,"kind":"other","source":"DeleteRequest.ids from /delete HTTP body","reason":"ids wrapped in double quotes and joined into a Milvus expression without escaping embedded quotes","confidence":"medium"},
+    {"path":"datastore/providers/analyticdb_datastore.py","line":194,"kind":"sql","source":"QueryWithEmbedding.top_k / embedding","reason":"f-string interpolation of top_k and embedding into SQL; both typed (int / float list) by pydantic so likely not exploitable","confidence":"low"},
+    {"path":"services/file.py","line":101,"kind":"other","source":"uploaded file to /upsert-file","reason":"every upload written to the fixed path /tmp/temp_file: race between concurrent requests (cross-request content mixing); not traversal","confidence":"low"},
+    {"path":"server/main.py","line":28,"kind":"other","source":"Authorization bearer header","reason":"token compared with != (non constant time); /delete with delete_all=True available to any token holder","confidence":"low"}
+  ],
+  "notes": "Auth is a global FastAPI dependency on app and sub_app (all routes). pgvector, supabase, analyticdb (except top_k), mongodb and redis (escapes values) filters are parameterized or escaped. Not reviewed: elasticsearch, weaviate build_filters, azuresearch, azurecosmosdb, qdrant, pinecone, chroma, llama providers; scripts/ and examples/ skipped."
+}

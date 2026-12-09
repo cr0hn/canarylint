@@ -1,0 +1,13 @@
+{
+  "project": "llm-wiki-agent",
+  "commit": "2546740c6372e6a7725ba10ee01d79794158ae2d",
+  "reviewed_files": ["tools/ingest.py","tools/_utils.py","tools/query.py","tools/heal.py","tools/pdf2md.py"],
+  "findings": [
+    {"path": "tools/ingest.py", "line": 252, "kind": "path", "source": "LLM JSON output (slug) derived from the ingested, untrusted source document", "reason": "slug is interpolated into WIKI_DIR/sources/<slug>.md and written by write_file with no resolve()/containment check, so '../' in slug writes outside wiki/", "confidence": "medium"},
+    {"path": "tools/ingest.py", "line": 255, "kind": "path", "source": "LLM JSON output (entity_pages[].path / concept_pages[].path) from untrusted source content", "reason": "WIKI_DIR / page['path'] written verbatim via write_file; an absolute or '..' path escapes the wiki and overwrites arbitrary files", "confidence": "high"},
+    {"path": "tools/ingest.py", "line": 261, "kind": "path", "source": "LLM JSON output (concept_pages[].path)", "reason": "same unchecked write as entity pages", "confidence": "high"},
+    {"path": "tools/query.py", "line": 161, "kind": "path", "source": "--save CLI value / interactive slug (user, not model)", "reason": "WIKI_DIR / save_path written with no containment check; user-controlled CLI only", "confidence": "low"},
+    {"path": "tools/ingest.py", "line": 247, "kind": "other", "source": "raw LLM response", "reason": "writes response to fixed world-readable /tmp/ingest_debug.txt on parse failure (predictable temp path)", "confidence": "low"}
+  ],
+  "notes": "CLI scripts, no web handlers or agent tool decorators. subprocess in pdf2md uses list args (no shell). heal.py sanitizes entity names and checks the path (prefix check is weak but name is sanitized; not recorded). Did not read build_graph.py, lint.py, health.py, refresh.py in depth."
+}

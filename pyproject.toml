@@ -1,0 +1,41 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "agentcanary"
+dynamic = ["version"]
+description = "Static analysis for AI agents written in Python: missing guardrails, unsafe tool usage and risky architectures, found before deployment."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Daniel Alfocea (cr0hn)", email = "daniel@danielalfocea.com" }]
+# The wheel ships a native binary and no Python code; this only limits which installers accept it.
+requires-python = ">=3.9"
+keywords = ["ai-agents", "static-analysis", "linter", "security", "llm"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Rust",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/cr0hn/agentcanary"
+Issues = "https://github.com/cr0hn/agentcanary/issues"
+Repository = "https://github.com/cr0hn/agentcanary"
+
+[tool.maturin]
+bindings = "bin"
+manifest-path = "crates/agentcanary-cli/Cargo.toml"
+strip = true
+
+# The demo apps under examples/ are vulnerable on purpose; they are scanned only when named.
+[tool.agentcanary.per-file-ignores]
+"examples/" = ["AGL"]

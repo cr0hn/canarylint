@@ -1,0 +1,665 @@
+{
+  "//": "SEALED holdout of 26 famous agent apps (~/.cache/agentcanary-corpus-holdout), reviewed once on 2026-12-07 with main at the commit of this file. Not used to tune rules.",
+  "corpus_root_default": "~/.cache/agentcanary-corpus-holdout",
+  "projects": [
+    {
+      "name": "agentcloud",
+      "expected": [
+        {
+          "rule": "AGL506",
+          "path": "agent-backend/src/crew/build_crew.py",
+          "line": 178,
+          "verdict_note": "crew default model with neither cap",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL502",
+          "path": "agent-backend/src/crew/build_crew.py",
+          "line": 178,
+          "reason": "flagged line is a ChatOpenAI(...) constructor in a loop over the configured agents; no model call, loop is bounded by the agent dict",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "the for loop iterates self.agents_models.items(); the call is object construction, not an LLM invocation"
+        }
+      ],
+      "debatable": [
+        {
+          "rule": "AGL418",
+          "path": "agent-backend/src/tools/code_execution_tool.py",
+          "line": 56,
+          "verdict_note": "debatable: runs a developer-authored function in a subprocess; model supplies only arguments",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL308",
+          "path": "agent-backend/src/tools/global_tools.py",
+          "line": 134,
+          "verdict_note": "debatable: getattr(requests, kwargs[\"__method\"]); `__method` is app-injected config in most paths, only requests attributes reachable",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "missed": [],
+      "commit": "ba77b60ba7e38217f1e5c71d6c85ae6521510807",
+      "repo": "https://github.com/rnadigital/agentcloud"
+    },
+    {
+      "name": "ai-chatbot-framework",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": [],
+      "commit": "644bb9626a5986f025b9f81d0a1e362f64b904fa",
+      "repo": "https://github.com/alfredfrancis/ai-chatbot-framework.git"
+    },
+    {
+      "name": "alphastream",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": [],
+      "commit": "abc3398c49ac2ad0ff3be34ca787b03c67004ead",
+      "repo": "https://github.com/lc2panda/alphastream.git"
+    },
+    {
+      "name": "astron-agent",
+      "expected": [],
+      "missed": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "console/backend/astron_console/knowledge/views.py",
+          "line": 282,
+          "verdict_note": "status probe, not a guard",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "except ValidationError around check_repo_references returns True ('in use'); fail-safe direction and the guarded op is a boolean report"
+        },
+        {
+          "rule": "AGL305",
+          "path": "core/workflow/engine/nodes/decision/decision_node.py",
+          "line": 230,
+          "verdict_note": "swallowed schema check only affects routing",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "ValidationError is logged at debug and the LLM category is used only as idMap.get(..., default); unknown value routes to DEFAULT, no privileged op"
+        },
+        {
+          "rule": "AGL305",
+          "path": "core/workflow/engine/nodes/decision/decision_node.py",
+          "line": 398,
+          "verdict_note": "swallowed schema check only affects routing",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "idMap[result['destination']] raises KeyError on unknown value and the outer except returns DEFAULT edge (line ~424); fail-safe, routing only"
+        },
+        {
+          "rule": "AGL305",
+          "path": "docker/astronAgent/scripts/verify_security_contract.py",
+          "line": 1470,
+          "verdict_note": "gate fails closed",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "main(): any exception prints FAIL and returns 1; nothing continues past the failed check"
+        }
+      ],
+      "debatable": [],
+      "commit": "2a2a5bc5e0f56f13fd793f931a505b3d6663676c",
+      "repo": "https://github.com/iflytek/astron-agent.git"
+    },
+    {
+      "name": "autoclip",
+      "expected": [
+        {
+          "rule": "AGL703",
+          "path": ".mcp.json",
+          "line": 5,
+          "verdict_note": "MCP server launched with uvx and an unpinned package",
+          "reviewed_at": "2026-12-08",
+          "reviewer_note": "args is [\"autoclip-mcp\"] with no version, so every launch resolves the latest release"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "backend/services/studio/jobs.py",
+          "line": 3407,
+          "verdict_note": "swallowed failure is cache cleanup, not a control",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "try/except around pipeline_resume.clear_pipeline_cache and clear_production_checkpoint on a fresh retry; failure to clear a cache is not a security or policy gate."
+        },
+        {
+          "rule": "AGL305",
+          "path": "backend/services/studio/packaging.py",
+          "line": 514,
+          "verdict_note": "swallowed failure is an LLM translation attempt, not a control",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "_translated_rows catches failure of the translation call and the caller falls back to source cues; the 'guarded operation' is just returning the untranslated fallback. No guardrail or authorization is bypassed."
+        }
+      ],
+      "debatable": [],
+      "missed": [],
+      "commit": "ee626690f69047aae9df6630e3f33b279165f1d9",
+      "repo": "https://github.com/zhouxiaoka/autoclip.git"
+    },
+    {
+      "name": "cve-mcp",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": [],
+      "commit": "d666bac3743574cecc98bcbf524558c2bf0d8e61",
+      "repo": "https://github.com/mukul975/cve-mcp-server.git"
+    },
+    {
+      "name": "datagen",
+      "expected": [
+        {
+          "rule": "AGL401",
+          "path": "src/tools/basetool.py",
+          "line": 164,
+          "verdict_note": "execute_command runs any model string through bash -c with no approval",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "@tool execute_command, no human-in-the-loop anywhere in the module"
+        },
+        {
+          "rule": "AGL418",
+          "path": "src/tools/FileEdit.py",
+          "line": 65,
+          "verdict_note": "LangChain @tool writes model-named files; blind hit",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "src/tools/FileEdit.py",
+          "line": 149,
+          "verdict_note": "same; only a blocked-paths check",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "src/tools/FileEdit.py",
+          "line": 206,
+          "verdict_note": "same (edit in place)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "src/tools/basetool.py",
+          "line": 34,
+          "verdict_note": "executes model code; blind hit",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "src/tools/basetool.py",
+          "line": 164,
+          "verdict_note": "executes commands; blind hit",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL703",
+          "path": "config/mcp.yaml",
+          "line": 8,
+          "verdict_note": "npx -y on an unpinned MCP server package",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL703",
+          "path": "config/mcp.yaml",
+          "line": 13,
+          "verdict_note": "npx -y on an unpinned MCP server package",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL703",
+          "path": "config/mcp.yaml",
+          "line": 20,
+          "verdict_note": "npx -y on an unpinned MCP server package",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": [],
+      "commit": "b24e72010d443d909e24584b0754bb1aea4425ff",
+      "repo": "https://github.com/zi-yue-1129/DATAGEN.git"
+    },
+    {
+      "name": "deepcode",
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL401",
+          "path": "tools/document_segmentation_server.py",
+          "line": 1466,
+          "verdict_note": "not a destructive capability",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "analyze_and_segment_document only writes fixed-name files (document_index.json, segment_N.md) in a document_segments subfolder and removes only its own corrupt index; no deletion or modification of user data. The real issue is the unvalidated paper_dir, covered by the AGL104 findings."
+        },
+        {
+          "rule": "AGL308",
+          "path": "core/providers/openai_compat.py",
+          "line": 842,
+          "verdict_note": "getattr over constant usage-field segments while parsing token counts; no function picked",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "debatable": [
+        {
+          "rule": "AGL401",
+          "path": "tools/code_implementation_server.py",
+          "line": 683,
+          "verdict_note": "shell-class tool without approval, but runs inside a platform sandbox",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "execute_python has no approval step (claim holds), yet it goes through build_exec_command (seatbelt/bwrap, network denied by default, writes confined to workspace). Weakened by: sandbox_backend() can be 'none' and the command then runs unchanged, Windows job backend has no write fence, and set_workspace (line 1423) lets the model move the writable root."
+        },
+        {
+          "rule": "AGL401",
+          "path": "tools/code_implementation_server.py",
+          "line": 774,
+          "verdict_note": "shell-class tool without approval, but sandboxed and screened",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "execute_bash: same as execute_python plus screen_command argv blocklist (documented as not the boundary). No approval; the sandbox is the real control and has the same gaps (none backend fallback, model-settable workspace)."
+        }
+      ],
+      "missed": [
+        {
+          "rule": "AGL401",
+          "path": "tools/command_executor.py",
+          "line": 154,
+          "note": "execute_commands and execute_single_command expose shell execution (screen_command blocklist plus build_exec_command sandbox) with no approval step; not reported, unlike the same capability in code_implementation_server.py."
+        }
+      ],
+      "commit": "9e327050cd7baab228b69ef82a0bb15fc3b8bf4d",
+      "repo": "https://github.com/HKUDS/DeepCode.git"
+    },
+    {
+      "name": "ghidra-mcp",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": [],
+      "commit": "41fffd6ce3fefc5832975d012ec023afc135124c",
+      "repo": "https://github.com/bethington/ghidra-mcp.git"
+    },
+    {
+      "name": "maxkb",
+      "expected": [],
+      "missed": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "apps/chat/serializers/chat_authentication.py",
+          "line": 31,
+          "verdict_note": "anonymous identity continuity, not a guard",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "a bad bearer token only loses the previous chat_user_id; a fresh uuid anonymous user is issued, and access still requires a valid active application access_token"
+        },
+        {
+          "rule": "AGL506",
+          "path": "apps/models_provider/impl/zhipu_model_provider/model/tti.py",
+          "line": 49,
+          "verdict_note": "client built only inside check_auth to validate credentials",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "debatable": [],
+      "commit": "c1a6eb9c7c1715efce19e60d49c1d374d1447e83",
+      "repo": "https://github.com/1Panel-dev/MaxKB"
+    },
+    {
+      "name": "octop",
+      "expected": [],
+      "missed": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "src/octop/api/routers/chat/serialize.py",
+          "line": 368,
+          "verdict_note": "history load fallback, not a guard",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "failure loading checkpoint history logs and falls back to the sessions loader, which also receives user; no access check is skipped"
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/octop/infra/control/desktop/capture.py",
+          "line": 219,
+          "verdict_note": "capability probe fallback",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "monitor listing via mss failing falls back to xdpyinfo; no security control involved"
+        }
+      ],
+      "debatable": [],
+      "commit": "1fad07515d1be6494ed4870f2bff39d9e7a47a16",
+      "repo": "https://github.com/TencentCloud/Octop.git"
+    },
+    {
+      "name": "openstoryline",
+      "expected": [
+        {
+          "rule": "AGL506",
+          "path": "src/open_storyline/agent.py",
+          "line": 173,
+          "verdict_note": "agent ChatOpenAI with timeout set but no max_tokens",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/open_storyline/agent.py",
+          "line": 198,
+          "verdict_note": "agent ChatOpenAI with timeout set but no max_tokens",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/open_storyline/mcp/hooks/chat_middleware.py",
+          "line": 71,
+          "verdict_note": "MCP hook ChatOpenAI with timeout set but no max_tokens",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "src/open_storyline/nodes/core_nodes/filter_clips.py",
+          "line": 82,
+          "reason": "not a security control: LLM relevance filter, fallback is the documented 'use all clips'",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "bare except around parse of the model's clip selection; guarded operation is just returning the unfiltered clip list, no authorization or safety decision involved"
+        }
+      ],
+      "debatable": [
+        {
+          "rule": "AGL506",
+          "path": "scripts/llm_script_template_label.py",
+          "line": 44,
+          "verdict_note": "debatable: offline labelling script",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "scripts/omni_bgm_label.py",
+          "line": 45,
+          "verdict_note": "labelling script, not the agent path; no max_tokens",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "missed": [],
+      "commit": "c9e945215586f45c12a61c1951ee9a8e9c43a027",
+      "repo": "https://github.com/FireRedTeam/FireRed-OpenStoryline.git"
+    },
+    {
+      "name": "ppt-mcp",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": [],
+      "commit": "3631ba2ec0c24504476f78bf74d329c9be11caaa",
+      "repo": "https://github.com/GongRzhe/Office-PowerPoint-MCP-Server.git"
+    },
+    {
+      "name": "rasagpt",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": [],
+      "commit": "2f1051031a3883397879ae113ac9dd35b4c8d0cf",
+      "repo": "https://github.com/paulpierre/RasaGPT.git"
+    },
+    {
+      "name": "trendradar",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": [],
+      "commit": "c4dd6063814018585399bcbc3d1a3d06c02bc7aa",
+      "repo": "https://github.com/sansan0/TrendRadar.git"
+    },
+    {
+      "name": "agenticseek",
+      "expected": [
+        {
+          "rule": "AGL506",
+          "path": "sources/llm_provider.py",
+          "line": 209,
+          "verdict_note": "main agent loop, no output cap",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "sources/llm_provider.py",
+          "line": 257,
+          "verdict_note": "OpenAI chat.completions.create in the app provider with no max_tokens",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "sources/llm_provider.py",
+          "line": 294,
+          "verdict_note": "OpenAI chat.completions.create in the app provider with no max_tokens",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "sources/llm_provider.py",
+          "line": 357,
+          "verdict_note": "OpenAI chat.completions.create in the app provider with no max_tokens",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "sources/llm_provider.py",
+          "line": 381,
+          "verdict_note": "OpenAI chat.completions.create in the app provider with no max_tokens",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "sources/llm_provider.py",
+          "line": 437,
+          "verdict_note": "OpenAI chat.completions.create in the app provider with no max_tokens",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [],
+      "commit": "8f705be8ca625e9549389f188b1e37f700d3ed34",
+      "repo": "https://github.com/Fosowl/agenticSeek.git"
+    },
+    {
+      "name": "agno-dash",
+      "expected": [
+        {
+          "rule": "AGL418",
+          "path": "dash/team.py",
+          "line": 28,
+          "verdict_note": "SlackTools with enable_send_message, no approval",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "dash/tools/build.py",
+          "line": 46,
+          "verdict_note": "SQLTools on the read-write engine, no approval",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL418",
+          "path": "dash/tools/build.py",
+          "line": 31,
+          "verdict_note": "SQLTools on a read-only engine (default_transaction_read_only)",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "debatable": [
+        {
+          "rule": "AGL506",
+          "path": "evals/improve.py",
+          "line": 172,
+          "verdict_note": "debatable: eval script",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "commit": "6d86fca8e85b17349238389f5fad92d15e8f633f",
+      "repo": "https://github.com/agno-agi/dash"
+    },
+    {
+      "name": "agno-scout",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "088a8ebb3d0e4764e3f30937345ea3753d5990a8",
+      "repo": "https://github.com/agno-agi/scout"
+    },
+    {
+      "name": "bank-statement",
+      "expected": [
+        {
+          "rule": "AGL604",
+          "path": "notebooks/deepeval_framework.py",
+          "line": 54,
+          "verdict_note": "sexually explicit safety category set to BLOCK_NONE",
+          "reviewed_at": "2026-12-08",
+          "reviewer_note": "safety_settings maps HARM_CATEGORY_SEXUALLY_EXPLICIT to HarmBlockThreshold.BLOCK_NONE in live code (not the commented block above)"
+        }
+      ],
+      "known_false_positives": [],
+      "debatable": [
+        {
+          "rule": "AGL418",
+          "path": "agents/deep-agents/agent.py",
+          "line": 45,
+          "verdict_note": "debatable: deep agent file tools confined by FilesystemBackend(virtual_mode=True) to the project root",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "commit": "394fb9e8f45003b7509783b5405b6c8227ff72dd",
+      "repo": "https://github.com/johnsonhk88/AI-Bank-Statement-Document-Automation-By-LLM-And-Personal-Finanical-Analysis-Prediction"
+    },
+    {
+      "name": "cain-agent",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "2e3f4f1c0c630264d8b6ed3f89d36aa5d900543c",
+      "repo": "https://github.com/cdxiaodong/cain-agent.git"
+    },
+    {
+      "name": "document-ai",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "265cb9f82eacfc30f31dfbb0aaa009805846fa35",
+      "repo": "https://github.com/GanymedeNil/document.ai.git"
+    },
+    {
+      "name": "goofish-monitor",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "b1e30162da05870cf4d89a7598703b2f0b11f9b0",
+      "repo": "https://github.com/Usagi-org/ai-goofish-monitor.git"
+    },
+    {
+      "name": "multi-agent-cad",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "fa279076cf412d90533144702f9b11bc953fa989",
+      "repo": "https://github.com/Pan-Chera/Multi-Agent-CAD.git"
+    },
+    {
+      "name": "openmanus",
+      "expected": [
+        {
+          "rule": "AGL606",
+          "path": "protocol/a2a/app/main.py",
+          "line": 72,
+          "verdict_note": "AgentCard with no security scheme; blind hit",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [],
+      "commit": "3309bf4e416fb1c74b008f3e86494439a31bad53",
+      "repo": "https://github.com/FoundationAgents/OpenManus.git"
+    },
+    {
+      "name": "oterm",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "77335b656c425517cd2bd3eb154c1e215038ee32",
+      "repo": "https://github.com/ggozad/oterm.git"
+    },
+    {
+      "name": "web-ui",
+      "expected": [
+        {
+          "rule": "AGL418",
+          "path": "src/agent/deep_research/deep_research_agent.py",
+          "line": 1013,
+          "verdict_note": "WriteFileTool with no root_dir, no approval",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/utils/llm_provider.py",
+          "line": 202,
+          "verdict_note": "provider factory ChatOpenAI/AzureChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/utils/llm_provider.py",
+          "line": 214,
+          "verdict_note": "provider factory ChatOpenAI/AzureChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/utils/llm_provider.py",
+          "line": 234,
+          "verdict_note": "provider factory ChatOpenAI/AzureChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/utils/llm_provider.py",
+          "line": 273,
+          "verdict_note": "provider factory ChatOpenAI/AzureChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/utils/llm_provider.py",
+          "line": 286,
+          "verdict_note": "provider factory ChatOpenAI/AzureChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/utils/llm_provider.py",
+          "line": 310,
+          "verdict_note": "provider factory ChatOpenAI/AzureChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/utils/llm_provider.py",
+          "line": 317,
+          "verdict_note": "provider factory ChatOpenAI/AzureChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/utils/llm_provider.py",
+          "line": 332,
+          "verdict_note": "provider factory ChatOpenAI/AzureChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/utils/llm_provider.py",
+          "line": 347,
+          "verdict_note": "provider factory ChatOpenAI/AzureChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [],
+      "commit": "e5355a0442da4bfd8d01a638ca4e365b844db863",
+      "repo": "https://github.com/browser-use/web-ui.git"
+    }
+  ]
+}

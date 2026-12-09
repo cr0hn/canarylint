@@ -1,0 +1,10 @@
+{
+  "project": "mistral-vibe",
+  "commit": "0634fdb8368ad71b1f52597c2ad82339f5163d87",
+  "reviewed_files": ["vibe/core/utils/shell.py","vibe/core/tools/builtins/bash.py","vibe/core/tools/builtins/web_fetch.py","vibe/core/tools/builtins/write_file.py","vibe/core/tools/builtins/edit.py","vibe/core/tools/builtins/read_file.py","vibe/core/config/vibe_schema.py","harness/runtimes/python/python/mistralai_vibe_local_harness/vibe/_sandbox.py","harness/runtimes/python/python/mistralai_vibe_local_harness/vibe/_foreign_hooks.py"],
+  "findings": [
+    {"path": "vibe/core/utils/shell.py", "line": 54, "kind": "shell", "source": "model-supplied command of the bash tool", "reason": "create_subprocess_shell on a model string; mitigated by default ToolPermission.ASK, a read-only allowlist and shell permission analysis, but --yolo/bypass_tool_permissions removes approval (opt-in)", "confidence": "low"},
+    {"path": "vibe/core/tools/builtins/web_fetch.py", "line": 38, "kind": "ssrf", "source": "model-supplied url argument", "reason": "no private/loopback address filtering after redirects; protected only by per-origin ASK permission", "confidence": "low"}
+  ],
+  "notes": "Coding-agent CLI with extensive permission model; file tools resolve per-path permission via resolve_file_tool_permission (ASK by default for write/edit). The exec() in _sandbox.py runs a helper whose SHA-256 digest is verified first; foreign hooks run commands from user config, not model input. Did not read app_server (HTTP/ws auth), plugins, git worktree, the 27k-line unified harness adapter, or the MCP/connector code."
+}

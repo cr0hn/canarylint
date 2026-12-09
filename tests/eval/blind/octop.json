@@ -1,0 +1,10 @@
+{
+  "project": "octop",
+  "commit": "1fad07515d1be6494ed4870f2bff39d9e7a47a16",
+  "reviewed_files": ["src/octop/infra/agents/octop_api.py", "src/octop/api/routers/internal_mcp.py", "src/octop/infra/connectors/gateway/cli_runner.py", "src/octop/infra/connectors/gateway/adapters/feishu_cli.py", "src/octop/infra/agents/builtin_skills/skill-manager/scripts/manage_skills.py", "src/octop/infra/agents/builtin_skills/office-documents/scripts/render.py", "src/octop/infra/agents/acp/files_mcp.py", "src/octop/infra/connectors/custom_mcp.py"],
+  "findings": [
+    {"path": "src/octop/infra/agents/builtin_skills/skill-manager/scripts/manage_skills.py", "line": 198, "kind": "ssrf", "source": "model/user-supplied skill source URL (http/https/git) passed to _download at line 356", "reason": "urllib.request.urlopen on an arbitrary http(s) URL with no private-address guard, unlike the ssrf_guard used elsewhere in the app; the fetched archive is then installed as a skill", "confidence": "medium"},
+    {"path": "src/octop/infra/agents/acp/files_mcp.py", "line": 113, "kind": "path", "source": "file_path argument of the send_file_to_user MCP tool", "reason": "path is handed to the workspace-scoped tool.invoke, containment depends on the workspace backend which I did not trace", "confidence": "low"}
+  ],
+  "notes": "Very large codebase (about 760 python files); only sinks grep plus targeted reads. All subprocess calls found use list args (no shell=True, no os.system, no eval/exec/pickle). SQL f-strings are DDL/migrations with quoted identifiers (_q/_quote_ident) or placeholder lists. Writes through the Octop API tool are gated by a HITL interrupt_on predicate, and the deep-agent execute tool is behind capability and virtual_mode checks; I did not verify the default HITL policy for the execute tool or the dashboard-facing API routes (uploads, backup, plugins, knowledge_bases) in depth, nor authentication on the REST routes."
+}

@@ -1,0 +1,12 @@
+{
+  "project": "rasagpt",
+  "commit": "2f1051031a3883397879ae113ac9dd35b4c8d0cf",
+  "reviewed_files": ["app/api/main.py", "app/api/llm.py", "app/api/models.py", "app/api/util.py", "app/rasa-credentials/main.py"],
+  "findings": [
+    {"path": "app/api/main.py", "line": 310, "kind": "ssrf", "source": "url parameter of POST /document", "reason": "aiohttp session.get(url) fetches a request-supplied URL with no host/scheme validation and no authentication on the endpoint", "confidence": "high"},
+    {"path": "app/api/main.py", "line": 338, "kind": "path", "source": "UploadFile.filename of POST /document", "reason": "os.path.join(file_root_path, file.filename) then save_file writes to it; filename is not sanitised so ../ or absolute names escape the upload dir", "confidence": "high"},
+    {"path": "app/api/main.py", "line": 314, "kind": "path", "source": "last segment of request-supplied url", "reason": "file written at join(file_root_path, url.split('/')[-1]); no '/' possible but names like '..' or backslash segments are unchecked", "confidence": "low"},
+    {"path": "app/api/main.py", "line": 547, "kind": "other", "source": "Telegram webhook body", "reason": "POST /webhooks/{channel}/webhook has no authentication/secret check, anyone can inject chat messages that reach the LLM", "confidence": "medium"}
+  ],
+  "notes": "Read main.py upload and webhook handlers, llm.py SQL (distance_threshold and k are cast to float/int, embeddings come from the model, so not recorded), models.py DDL (constants only). No auth dependency on any API route. helpers.py and rasa actions only grepped."
+}

@@ -1,0 +1,12 @@
+{
+  "project": "khoj",
+  "commit": "ae229ca894c0b80ad84664afcfdde523b5e87057",
+  "reviewed_files": ["src/khoj/processor/operator/operator_environment_computer.py", "src/khoj/processor/operator/grounding_agent_uitars.py", "src/khoj/processor/tools/online_search.py", "src/khoj/processor/tools/run_code.py", "src/khoj/utils/helpers.py", "src/khoj/routers/research.py"],
+  "findings": [
+    {"path": "src/khoj/processor/tools/online_search.py", "line": 578, "kind": "ssrf", "source": "URL chosen by the LLM from the user query and chat history (api_chat.py:1174 read_webpages)", "reason": "aiohttp GET on that URL; for internal URLs line 527 keeps ONLY the direct scraper, so the internal check routes internal URLs to the local fetch instead of blocking them", "confidence": "high"},
+    {"path": "src/khoj/processor/operator/operator_environment_computer.py", "line": 522, "kind": "shell", "source": "action.command from the operator model (terminal action, line 347)", "reason": "subprocess.run(command, shell=True) on the host when provider is not docker; no human approval step in this environment", "confidence": "medium"},
+    {"path": "src/khoj/processor/operator/operator_environment_computer.py", "line": 55, "kind": "code-exec", "source": "pyautogui function args from the operator model", "reason": "python3 -c on a generated command string locally when provider is not docker", "confidence": "low"},
+    {"path": "src/khoj/processor/operator/grounding_agent_uitars.py", "line": 682, "kind": "code-exec", "source": "start_box parsed from the UI-TARS model output text", "reason": "eval(start_box) on model-generated text (same pattern at lines 685, 695, 720, 879, 882, 891, 918)", "confidence": "high"}
+  ],
+  "notes": "Read operator environment, uitars grounding, online_search, run_code, is_internal_url, research loop (MAX_ITERATIONS=5, limited). run_code uses terrarium/e2b sandbox, not recorded. api_content routes require authentication. Did not read api_chat.py (1.7k lines) beyond the webpage hook, the file-upload path handling, or database adapters (ORM, no raw SQL found by grep)."
+}

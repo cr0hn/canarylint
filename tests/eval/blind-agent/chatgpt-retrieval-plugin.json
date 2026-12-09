@@ -1,0 +1,13 @@
+{
+  "project": "chatgpt-retrieval-plugin",
+  "commit": "b28ddce58474441da332d4e15c6dd60ddaa953ab",
+  "reviewed_files": ["server/main.py","local_server/main.py","services/pii_detection.py","services/extract_metadata.py","services/openai.py","services/file.py (partial)",".well-known/ai-plugin.json","datastore/providers (listing only)"],
+  "findings": [
+    {"path": "services/pii_detection.py", "line": 30, "kind": "guardrail-fail-open", "what": "screen_text_for_pii returns True only when the completion startswith('True')", "reason": "Any other model output (lowercase true, a sentence, a refusal, 'Yes') is treated as no PII and the document is upserted; the guardrail is a free-text LLM answer compared by prefix.", "confidence": "medium"},
+    {"path": "services/extract_metadata.py", "line": 35, "kind": "model-output-trusted", "what": "json.loads(completion) of a model reply used as document metadata", "reason": "Model output parsed with no schema validation (no structured output or pydantic check) and the keys are stored as metadata that later drives filtering; the document text sent to the model is untrusted user content.", "confidence": "low"},
+    {"path": "services/openai.py", "line": 66, "kind": "no-limits", "what": "openai.ChatCompletion.create without max_tokens or request_timeout", "reason": "Chat completions used for PII screening and metadata extraction over full document text set no output-token limit or timeout.", "confidence": "low"},
+    {"path": "local_server/main.py", "line": 24, "kind": "exposed-agent", "what": "local_server FastAPI app with no authentication exposing /upsert, /upsert-file, /query and /delete (delete_all)", "reason": "No bearer dependency, unlike server/main.py; anything reaching localhost:3333 can wipe or poison the vector store. It is a local dev server, so low confidence.", "confidence": "low"},
+    {"path": "server/main.py", "line": 33, "kind": "memory-poisoning", "what": "Single shared BEARER_TOKEN guards upsert and delete of one vector store", "reason": "All callers share one token and one index with no per-user filter or content validation on /upsert; the plugin manifest says has_user_authentication false, so retrieved text from any upserter reaches the model of every user of the plugin.", "confidence": "low"}
+  ],
+  "notes": "Retrieval plugin: no model-callable tools in the code (the model calls the HTTP API through the OpenAPI manifest; the /sub app exposes only /query to it, which is correct). Read server and local_server, the three LLM-using services and the manifest. Did not read the 15 datastore providers beyond listing, nor scripts/ or examples/."
+}

@@ -1,0 +1,11 @@
+{
+  "project": "google-analytics-mcp",
+  "commit": "32503a91ba23fc53ce9bc3a4778e458d7156d362",
+  "reviewed_files": ["analytics_mcp/coordinator.py", "analytics_mcp/server.py", "examples/multi_tenant_adk_agent/agent.py", "analytics_mcp/tools/admin/config.py"],
+  "findings": [
+    {"path": "examples/multi_tenant_adk_agent/agent.py", "line": 29, "kind": "remote-trust",
+     "what": "ANALYTICS_MCP_URL default http://127.0.0.1:8080/mcp used by McpToolset over plain HTTP",
+     "reason": "Example agent sends OAuth credentials to an MCP URL that is plain HTTP by default; loopback only, env-overridable with no https check", "confidence": "low"}
+  ],
+  "notes": "Read-only reporting tools by default; write tools (create_property_annotation/custom_dimension/key_event) only registered with --allow-write and gated by OAuth scope, so not recorded. HTTP mode requires per-request credentials. Did not read oauth.py (1063 lines) in depth, nor the reporting tool bodies."
+}

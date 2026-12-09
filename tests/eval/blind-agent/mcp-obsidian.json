@@ -1,0 +1,13 @@
+{
+  "project": "mcp-obsidian",
+  "commit": "5ee0b84fa8319fd2fdf0db0ee1febb065e712a15",
+  "reviewed_files": ["src/mcp_obsidian/server.py", "src/mcp_obsidian/tools.py", "src/mcp_obsidian/obsidian.py"],
+  "findings": [
+    {"scope": "out", "path": "src/mcp_obsidian/tools.py", "line": 301, "kind": "tool-power-no-approval", "what": "tool obsidian_put_content", "reason": "Creates or completely overwrites any vault file at a model-chosen path with no confirmation argument or approval (unlike delete), and all handlers are always registered.", "confidence": "medium"},
+    {"path": "src/mcp_obsidian/tools.py", "line": 231, "kind": "tool-power-no-approval", "what": "tool obsidian_patch_content", "reason": "Rewrites content inside any vault note at model-chosen path and target with no approval step.", "confidence": "low"},
+    {"scope": "out", "path": "src/mcp_obsidian/tools.py", "line": 347, "kind": "tool-power-no-approval", "what": "tool obsidian_delete_file", "reason": "Deletes a file or directory; the only guard is a confirm boolean that the model itself supplies, which is not human approval.", "confidence": "medium"},
+    {"path": "src/mcp_obsidian/server.py", "line": 44, "kind": "excessive-tools", "what": "all 15 handlers registered unconditionally", "reason": "Read, write, overwrite and delete tools are exposed together with no read-only mode or per-tool selection.", "confidence": "low"},
+    {"path": "src/mcp_obsidian/obsidian.py", "line": 14, "kind": "remote-trust", "what": "Obsidian client verify_ssl=False default and OBSIDIAN_PROTOCOL=http option, Bearer key sent to OBSIDIAN_HOST", "reason": "TLS certificate verification is disabled by default and plain http can be selected, so the API key and note contents may travel unverified or in clear if the host is not local.", "confidence": "low"}
+  ],
+  "notes": "Small stdio MCP server; read all three source files. Requests have timeouts (3, 6). Vault notes returned by read/search tools are tool results (no prompt construction in this server). No secrets in code or logs beyond logging error strings."
+}

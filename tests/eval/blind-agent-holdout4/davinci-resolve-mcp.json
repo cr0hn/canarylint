@@ -1,0 +1,9 @@
+{
+  "project": "davinci-resolve-mcp",
+  "commit": "7544360cbae1aa161264955dbab2b755dfd1b432",
+  "reviewed_files": ["src/server.py (grep + script_plugin, _script_install_source, FastMCP construction)", "src/utils/destructive_hook.py (registry, strict defaults)"],
+  "findings": [
+    {"scope": "out", "path": "src/server.py", "line": 36576, "kind": "tool-power-no-approval", "what": "script_plugin install writes model-supplied Lua/Python source into Resolve's Scripts dir, which Resolve later runs", "reason": "arbitrary code authoring by the model; mitigated by the destructive_hook registry (script_plugin install is a gated destructive action) and by removal of execute/run_inline, so only recorded as low", "confidence": "low"}
+  ],
+  "notes": "Server is a local MCP tool server for DaVinci Resolve with a destructive-op gate, safe mode, loopback-only dashboard (127.0.0.1 enforced), and removed code-execution actions. Subprocess calls use fixed argv lists. Reviewed by targeted grep, not line by line (37k-line server.py). No LLM client, no prompts, no memory, no secrets found."
+}

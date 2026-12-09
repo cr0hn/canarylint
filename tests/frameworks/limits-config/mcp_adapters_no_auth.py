@@ -1,0 +1,5 @@
+from langchain_mcp_adapters.client import MultiServerMCPClient
+
+client = MultiServerMCPClient(
+    {"tools": {"url": "https://tools.example.com/mcp", "transport": "streamable_http"}}
+)

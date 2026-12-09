@@ -1,0 +1,11 @@
+{
+  "project": "cain-agent",
+  "commit": "2e3f4f1c0c630264d8b6ed3f89d36aa5d900543c",
+  "reviewed_files": ["src/cain_agent/executor.py","src/cain_agent/pi_executor.py","src/cain_agent/cli.py","src/cain_agent/scope.py","src/cain_agent/handlers.py","src/cain_agent/validator.py","src/cain_agent/multi_agent/manager.py","src/cain_agent/multi_agent/auto_prompt.py","src/cain_agent/multi_agent/orchestration.py","src/cain_agent/toolchain/executor.py"],
+  "findings": [
+    {"path": "src/cain_agent/cli.py", "line": 43, "kind": "tool-power-no-approval", "what": "DEFAULT_ALLOWED_TOOLS includes Bash for the discovery agent", "reason": "The agent gets an unrestricted shell; ScopeGuardHook only denies network targets outside scope, and purely local commands are explicitly allowed (scope.py ~600), with no sandbox or human approval.", "confidence": "low"},
+    {"path": "src/cain_agent/cli.py", "line": 151, "kind": "no-limits", "what": "--total-budget default None and max_turns never set", "reason": "SDKExecutor/PiExecutor are built without max_turns and with an unlimited wall-clock budget by default; only a 300s idle timeout bounds the agent loop.", "confidence": "low"},
+    {"path": "src/cain_agent/cli.py", "line": 363, "kind": "other", "what": "_mount_scope_guard comment: pi bridge allows tool calls by default when no hook is mounted", "reason": "Scope enforcement on the pi backend depends on the hook being mounted for every executor; the code itself says a missed mount means tool calls pass unchecked.", "confidence": "low"}
+  ],
+  "notes": "Defensive pentest agent with notable controls: validation agent has zero tools and wraps finding data in UNTRUSTED_DATA markers; test prompt wraps recon output the same way; Scope guard hook default-denies unrecognised network targets; toolchain executor has a read-only registry guard and scope check; reprompt loop is bounded by max_attempts. Did not review cloud/* adapters line by line, bench/, exploits/, skills markdown or the node pi bridge."
+}

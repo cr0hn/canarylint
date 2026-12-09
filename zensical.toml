@@ -1,0 +1,80 @@
+# Documentation site. Build: `make docs` (uvx zensical build). Light theme only, by design.
+[project]
+site_name = "agentcanary"
+site_description = "Static analysis for AI agents written in Python."
+docs_dir = "docs"
+site_dir = "site"
+use_directory_urls = false
+extra_css = ["stylesheets/extra.css"]
+exclude_docs = """
+development/*
+!development/README.md
+!development/engine-architecture.md
+!development/verification.md
+!development/competitors-2026-12-09.md
+!development/rule-precision-2026-12-09.md
+!development/holdout4-results-2026-12-09.md
+!development/assets/
+!development/custom-rules-*.md
+"""
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = [
+    "getting-started.md",
+    { "Command line" = "cli.md" },
+    { "Configuration" = "configuration.md" },
+  ] },
+  { "Rules" = [
+    "rules/index.md",
+    "rules/AGL107.md",
+    "rules/AGL201.md", "rules/AGL202.md", "rules/AGL204.md", "rules/AGL205.md", "rules/AGL206.md",
+    "rules/AGL301.md", "rules/AGL303.md", "rules/AGL304.md", "rules/AGL305.md",
+    "rules/AGL306.md",
+    "rules/AGL401.md", "rules/AGL402.md", "rules/AGL403.md", "rules/AGL404.md", "rules/AGL405.md",
+    "rules/AGL406.md", "rules/AGL407.md", "rules/AGL408.md", "rules/AGL409.md",
+    "rules/AGL412.md", "rules/AGL413.md", "rules/AGL414.md", "rules/AGL415.md",
+    "rules/AGL416.md", "rules/AGL417.md",
+    "rules/AGL501.md", "rules/AGL502.md", "rules/AGL503.md", "rules/AGL505.md",
+    "rules/AGL506.md", "rules/AGL507.md",
+    "rules/AGL604.md", "rules/AGL605.md", "rules/AGL606.md", "rules/AGL607.md",
+  ] },
+  { "Frameworks" = [
+    { "Agent frameworks: research" = "frameworks/research-agent-frameworks.md" },
+    { "Direct SDK use: research" = "frameworks/research-direct-sdk.md" },
+    { "Anthropic: research" = "frameworks/research-anthropic.md" },
+    { "Anthropic: coverage" = "frameworks/coverage-anthropic.md" },
+    { "MCP: research" = "frameworks/research-mcp.md" },
+    { "MCP: model" = "frameworks/model-mcp.md" },
+    { "NVIDIA: research" = "frameworks/research-nvidia.md" },
+    { "NVIDIA: coverage" = "frameworks/coverage-nvidia.md" },
+    { "OpenAI: model" = "frameworks/model-openai.md" },
+    { "LangChain: model" = "frameworks/model-langchain.md" },
+    { "LlamaIndex: model" = "frameworks/model-llamaindex.md" },
+    { "CrewAI: model" = "frameworks/model-crewai.md" },
+    { "Pydantic AI: model" = "frameworks/model-pydantic-ai.md" },
+    { "AutoGen and Semantic Kernel: model" = "frameworks/model-autogen-sk.md" },
+  ] },
+  { "Evaluation" = [
+    { "Method and summary" = "evaluation/README.md" },
+    { "Findings" = "evaluation/findings.md" },
+    { "By framework" = "evaluation/frameworks.md" },
+    { "By rule" = "evaluation/rules.md" },
+  ] },
+  { "Development" = [
+    { "Engine architecture" = "development/engine-architecture.md" },
+    { "Verification" = "development/verification.md" },
+    { "Measurement: rule precision" = "development/rule-precision-2026-12-09.md" },
+    { "Measurement: holdout" = "development/holdout4-results-2026-12-09.md" },
+    { "Measurement: other tools" = "development/competitors-2026-12-09.md" },
+    { "Custom rules: format" = "development/custom-rules-format.md" },
+    { "Custom rules: queries" = "development/custom-rules-query.md" },
+    { "Custom rules: Cypher" = "development/custom-rules-cypher.md" },
+  ] },
+]
+
+# One light palette, no toggle. No dark scheme is defined anywhere.
+[project.theme.palette]
+scheme = "default"
+
+[project.theme]
+features = ["navigation.top", "navigation.sections", "search.highlight"]

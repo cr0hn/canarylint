@@ -1,0 +1,12 @@
+{
+  "project": "mobile-use",
+  "commit": "ef059d67a748e85d9e150f9ef4dedd7b47915925",
+  "reviewed_files": ["minitap/mobile_use/graph/graph.py", "minitap/mobile_use/tools/index.py", "minitap/mobile_use/tools/mobile/open_link.py", "minitap/mobile_use/agents/cortex/cortex.py", "minitap/mobile_use/agents/executor/executor.py", "minitap/mobile_use/services/llm.py"],
+  "findings": [
+    {"path": "minitap/mobile_use/tools/mobile/open_link.py", "line": 17, "kind": "tool-power-no-approval", "what": "tool open_link", "reason": "The model can open any URL or deep link on the device; the executor binds it with every other tool and no confirmation, allowlist or URL scheme restriction exists in the tool.", "confidence": "low"},
+    {"path": "minitap/mobile_use/tools/mobile/focus_and_input_text.py", "line": 44, "kind": "tool-power-no-approval", "what": "tool focus_and_input_text (with tap, swipe, launch_app, press_key)", "reason": "The model drives the whole phone (typing, tapping, launching any installed app) with no human approval step; the only optional control is an app lock set by the caller, so by default it can send messages or confirm purchases while the screen content it reads is untrusted.", "confidence": "medium"},
+    {"path": "minitap/mobile_use/agents/cortex/cortex.py", "line": 87, "kind": "untrusted-into-prompt", "what": "UI hierarchy JSON appended as HumanMessage to the agent that decides the actions", "reason": "Text of arbitrary on-screen apps and web pages reaches the decision model with no separation or marking as untrusted, and the same agent drives powerful device tools.", "confidence": "low"},
+    {"path": "minitap/mobile_use/services/llm.py", "line": 143, "kind": "no-limits", "what": "get_anthropic_llm timeout=None; get_google_llm max_tokens=None; get_openai_llm without timeout or max_tokens", "reason": "Model clients are built with the timeout disabled or no output-token cap.", "confidence": "low"}
+  ],
+  "notes": "Read graph wiring, tool registry, open_link, cortex and executor agents and LLM factory. The loop is bounded (recursion_limit = task.request.max_steps, default RECURSION_LIMIT) so no loop finding. Tools are device-control only (tap, swipe, text, launch, stop app, notes memory, video recording); no shell or file tools. Cloud device clients, ADB/WDA/idb controllers, telemetry and the other tool files (swipe, long_press, notes memory, video) were not read in detail. The notes memory is per task, not reviewed for poisoning."
+}

@@ -1,0 +1,12 @@
+{
+  "project": "maxkb",
+  "commit": "c1a6eb9c7c1715efce19e60d49c1d374d1447e83",
+  "reviewed_files": ["apps/application/flow/tools.py","apps/application/flow/backend/sandbox_shell.py","apps/application/flow/backend/sandbox_mcp.py","apps/application/flow/step_node/ai_chat_step_node/impl/base_chat_node.py","apps/application/flow/step_node/mcp_node/impl/base_mcp_node.py","apps/application/flow/workflow_manage.py","apps/common/mcp/config.py","apps/common/utils/tool_code.py"],
+  "findings": [
+    {"path": "apps/application/flow/tools.py", "line": 518, "kind": "tool-power-no-approval", "what": "create_deep_agent with SandboxShellBackend (shell execute tool) and interrupt_on write_file/read_file/edit_file all False", "reason": "model gets shell and file-edit tools in a per-chat temp dir with approval explicitly disabled; mitigated only by the sandbox.so/gosu wrapper, which is skipped when SANDBOX=0", "confidence": "medium"},
+    {"path": "apps/application/flow/backend/sandbox_shell.py", "line": 297, "kind": "guardrail-fail-open", "what": "execute() wraps commands in the sandbox only if _enable_sandbox", "reason": "config SANDBOX=0 runs model-issued shell commands directly as the server user, with no other confinement", "confidence": "low"},
+    {"path": "apps/application/flow/step_node/ai_chat_step_node/impl/base_chat_node.py", "line": 236, "kind": "untrusted-into-prompt", "what": "system = workflow_manage.generate_prompt(system)", "reason": "system prompt is a template rendered with workflow context (user question, form data, retrieved document text, other node output), so untrusted values can land in the system message when the builder references them", "confidence": "low"},
+    {"path": "apps/application/flow/tools.py", "line": 449, "kind": "remote-trust", "what": "skills zip loaded and extracted into the agent working dir; MCP servers from user JSON", "reason": "validate_mcp_servers only checks transport is sse/streamable_http and url non-empty; no auth, pinning or host allowlist for remote MCP servers", "confidence": "low"}
+  ],
+  "notes": "Platform (workflow builder) with many node types; only the agent/tool paths were read. Controls found: tool authorization via filter_authorized_ids/validate_authorized_tool_ids, recursion_limit 100 default, stdio MCP rejected, history trimming via dialogue_number, custom tool code run under sandbox user. Not read: knowledge ingestion and retrieval filters (memory-poisoning/cross-user not assessed), chat/application auth endpoints, model providers, trigger, ~1000 other files."
+}

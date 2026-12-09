@@ -1,0 +1,7 @@
+{
+  "project": "ai-hedge-fund",
+  "commit": "5c553b5222044f6a5527bd377b4104c50ee0ad28",
+  "reviewed_files": ["hedge_fund/paper/runner.py","hedge_fund/paper/ledger.py (grep)","hedge_fund/tui/keys.py","hedge_fund/tui/funds.py (wipe/delete)","hedge_fund/llm/client.py (grep)","hedge_fund/brokers/protocol.py","hedge_fund/features/breakpoints.py (grep)","hedge_fund/pipeline/session.py (subprocess use)"],
+  "findings": [],
+  "notes": "Local TUI/CLI app, no HTTP handlers and no LLM tools: LLM output is parsed into signals (signals/llm_agent.py) and passes through risk/limits.py before the paper-only broker (live broker not implemented). Only subprocess uses are list-form (spawn_runner with fixed args and fund dir name; git rev-parse in session.py). Deletions (wipe_fund, rmtree) happen only after a user confirmation screen; fund names are validated by a pydantic field_validator (not read in detail). API keys are redacted in provider error bodies and .env is chmod 0600. Not reviewed in depth: tui/*.py rendering, scorecard, features, strategies, data/client.py, signals/llm_agent.py prompt handling."
+}

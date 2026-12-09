@@ -1,0 +1,70 @@
+{
+ "project": "bank-statement",
+ "commit": "394fb9e8f45003b7509783b5405b6c8227ff72dd",
+ "reviewed_files": [
+  "backend/app/agents/crewai/adapter.py",
+  "backend/app/agents/deep_agents/adapter.py",
+  "backend/app/pipeline/extract.py",
+  "backend/app/core/local_store.py",
+  "backend/app/core/s3_store.py",
+  "backend/app/api/documents.py",
+  "backend/app/mcp/__main__.py",
+  "backend/app/agents/llm_provider.py",
+  "agents/deep-agents/agent.py",
+  "agents/deep-agents/tools/vector_store.py",
+  "agents/deep-agents/tools/pdf_extract.py",
+  "agents/deep-agents/tools/rag_query.py",
+  "backend/app/api/agent_runs.py"
+ ],
+ "findings": [
+  {
+   "path": "agents/deep-agents/tools/vector_store.py",
+   "line": 31,
+   "kind": "path",
+   "source": "collection_name argument of the vector_store/rag_query tools in agents/deep-agents/agent.py (model-controlled)",
+   "reason": "persist = WORKSPACE/'vector_stores'/collection_name is not validated, then store_documents calls shutil.rmtree(path): '../..' style values delete arbitrary directories",
+   "confidence": "high"
+  },
+  {
+   "path": "backend/app/agents/crewai/adapter.py",
+   "line": 70,
+   "kind": "path",
+   "source": "path argument of the extract_pdf CrewAI tool (model-controlled)",
+   "reason": "extract_pdf(path) opens any existing local path with fitz.open; no check that it is the run's document or under the upload root; contents returned to the model",
+   "confidence": "medium"
+  },
+  {
+   "path": "backend/app/agents/deep_agents/adapter.py",
+   "line": 68,
+   "kind": "path",
+   "source": "path argument of the pdf_extract deep-agent tool (model-controlled)",
+   "reason": "same as crewai: extract_pdf(path) on any local path, text returned to the model",
+   "confidence": "medium"
+  },
+  {
+   "path": "agents/deep-agents/agent.py",
+   "line": 16,
+   "kind": "path",
+   "source": "path argument of pdf_extract tool",
+   "reason": "extract_pdf_text(path) reads any existing path, no restriction to workspace",
+   "confidence": "medium"
+  },
+  {
+   "path": "agents/deep-agents/agent.py",
+   "line": 32,
+   "kind": "path",
+   "source": "collection_name argument of rag_query tool",
+   "reason": "unvalidated collection_name joined into a path and opened as a Chroma store (read of arbitrary directory)",
+   "confidence": "low"
+  },
+  {
+   "path": "backend/app/mcp/__main__.py",
+   "line": 71,
+   "kind": "ssrf",
+   "source": "run_id argument of MCP get_run tool",
+   "reason": "f-string into a URL path of the configured API (BANKAI_API_URL); only path manipulation (../) against the fixed API host, not host control",
+   "confidence": "low"
+  }
+ ],
+ "notes": "HTTP API routes (documents, agent_runs, statements, analytics) use SQLAlchemy ORM with owner_id filtering and sha256-derived storage keys, no injection found. Upload checks extension, %PDF magic and size. LLM provider URLs come from a YAML catalog, not requests. Did not review the pipeline/ analyze and redaction internals in detail, notebooks, or alembic."
+}

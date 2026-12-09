@@ -1,0 +1,51 @@
+# Framework spec layer: Pydantic AI.
+# One of spec/frameworks/*.yaml, embedded after spec/python.yaml in the order fixed by
+# `EMBEDDED_FILES` in crates/agentcanary-core/src/spec.rs and merged as one embedded layer
+# (docs/development/engine-architecture.md, section 3). Entry ids are unique across all files.
+
+types:
+  - ctor: pydantic_ai.Agent
+    type: pydantic_ai.Agent
+  # FunctionToolset exists from 0.5.0; a class absent from older code is never written there.
+  # It shares the decorator shape of Agent (`tool`, `tool_plain`), so it binds the same type.
+  - ctor: pydantic_ai.toolsets.FunctionToolset
+    type: pydantic_ai.Agent
+  - ctor: pydantic_ai.FunctionToolset
+    type: pydantic_ai.Agent
+
+sources:
+  - id: pydantic-ai.agent.run
+    call: [agent.run, agent.run_sync, agent.run_stream]
+    origin: model-output
+    model_call: true
+
+sinks:
+  # MCPServerStdio spawns `command`; the V1 classes exist from 0.0.55 and are an ImportError in 2.x
+  # (docs/frameworks/model-pydantic-ai.md, sections 1 and 5). The app installs either distribution.
+  - id: pydantic-ai.mcp-stdio-command
+    call: pydantic_ai.mcp.MCPServerStdio
+    kind: shell
+    arg: { pos: 0, kw: command }
+    package: pydantic-ai
+    versions: '>=0.0.55,<2.0.0'
+  - id: pydantic-ai-slim.mcp-stdio-command
+    call: pydantic_ai.mcp.MCPServerStdio
+    kind: shell
+    arg: { pos: 0, kw: command }
+    package: pydantic-ai-slim
+    versions: '>=0.0.55,<2.0.0'
+
+adapter_paths:
+  pydantic-ai.run: [pydantic_ai.Agent.run, pydantic_ai.Agent.run_sync, pydantic_ai.Agent.run_stream]
+  pydantic-ai.tools:
+    - pydantic_ai.Agent.tool
+    - pydantic_ai.Agent.tool_plain
+  pydantic-ai.mcp-local: [pydantic_ai.mcp.MCPServerStdio]
+  pydantic-ai.mcp-remote:
+    - pydantic_ai.mcp.MCPServerSSE
+    - pydantic_ai.mcp.MCPServerHTTP
+    - pydantic_ai.mcp.MCPServerStreamableHTTP
+  pydantic-ai.mcp-hosted:
+    - pydantic_ai.native_tools.MCPServerTool
+    - pydantic_ai.builtin_tools.MCPServerTool
+  pydantic-ai.web-fetch: [pydantic_ai.common_tools.web_fetch.web_fetch_tool]

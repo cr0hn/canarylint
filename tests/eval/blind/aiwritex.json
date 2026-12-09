@@ -1,0 +1,19 @@
+{
+  "project": "aiwritex",
+  "commit": "073223a6c046ca8e2d5421986f8fafdaf29f59e5",
+  "reviewed_files": ["src/ai_write_x/web/app.py","src/ai_write_x/web/api/articles.py","src/ai_write_x/web/api/templates.py","src/ai_write_x/web/api/config.py","src/ai_write_x/web/api/generate.py","src/ai_write_x/utils/utils.py (open_url)","src/ai_write_x/tools/custom_tool.py","src/ai_write_x/tools/wx_publisher.py (excerpt)","src/ai_write_x/tools/search_template.py (excerpt)","src/ai_write_x/core/agent_factory.py"],
+  "findings": [
+    {"path":"src/ai_write_x/web/api/articles.py","line":76,"kind":"path","source":"path query parameter of GET /content (HTTP)","reason":"Path(path).read_text() on any caller-supplied path, no base-dir check and no authentication","confidence":"high"},
+    {"path":"src/ai_write_x/web/api/articles.py","line":87,"kind":"path","source":"path query parameter + body content of PUT /content (HTTP)","reason":"arbitrary file overwrite: Path(path).write_text(update.content) with no containment","confidence":"high"},
+    {"path":"src/ai_write_x/web/api/articles.py","line":109,"kind":"path","source":"article_path URL path of DELETE /{article_path:path} (HTTP)","reason":"arbitrary file delete: Path(article_path).unlink() with no containment","confidence":"high"},
+    {"path":"src/ai_write_x/web/api/articles.py","line":98,"kind":"path","source":"path query parameter of GET /preview (HTTP)","reason":"reads any file and returns it as HTMLResponse (also XSS via CSP allowing unsafe-inline)","confidence":"high"},
+    {"path":"src/ai_write_x/web/api/templates.py","line":188,"kind":"path","source":"template_path URL path (HTTP)","reason":"GET content/preview, PUT content (line 200) and DELETE (line 222) all use Path(template_path) with no base-dir check","confidence":"high"},
+    {"path":"src/ai_write_x/web/api/templates.py","line":119,"kind":"path","source":"category_name URL segment + force flag (HTTP)","reason":"shutil.rmtree(template_dir / category_name); name taken from URL without validation (.. cannot appear in a single segment but encoded/absolute-like names are unchecked) and force skips the guard","confidence":"low"},
+    {"path":"src/ai_write_x/web/api/templates.py","line":238,"kind":"path","source":"template.category and template.name from POST body (HTTP)","reason":"file written at template_dir/category/name.html without rejecting ../ in category or name","confidence":"high"},
+    {"path":"src/ai_write_x/web/api/config.py","line":28,"kind":"secret-log","source":"GET /api/config/ with no auth","reason":"returns the api/img_api/wechat config sections, which hold API keys and wechat appsecret, to any HTTP caller","confidence":"medium"},
+    {"path":"src/ai_write_x/utils/utils.py","line":305,"kind":"shell","source":"url field of POST /open-url (HTTP)","reason":"on Windows subprocess.run(['start','',path], shell=True) opens any existing local path chosen by the caller (can launch executables); only os.path.exists is checked","confidence":"medium"},
+    {"path":"src/ai_write_x/tools/search_template.py","line":499,"kind":"ssrf","source":"urls tool argument of AIForgeSearchTool (LLM/user controlled)","reason":"requests.get on arbitrary URLs without scheme/host allowlist","confidence":"low"},
+    {"path":"src/ai_write_x/web/api/articles.py","line":407,"kind":"path","source":"upload filename suffix (HTTP)","reason":"uuid name used but suffix comes from client filename with no extension allowlist; uploads any file type to image dir","confidence":"low"}
+  ],
+  "notes": "FastAPI app bound to 127.0.0.1:8000 with no authentication and no CORS middleware (only GZip), so exposure is local/CSRF-from-browser, not network. Reviewed CrewAI tools (ReadTemplateTool, AIForgeSearchTool); agent defaults allow_delegation=False, max_rpm=100. Not reviewed: config/config.py (2115 lines), content_parser, unified_workflow, wx_publisher beyond grep, dimensional_engine, remaining generate.py websocket body."
+}

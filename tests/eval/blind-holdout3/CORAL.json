@@ -1,0 +1,11 @@
+{
+  "project": "CORAL",
+  "commit": "0123dfb939b35228cf2c1fde224cd0561e727408",
+  "reviewed_files": ["coral/workspace/repo.py", "coral/grader/subprocess_grader.py", "coral/grader/task_grader.py", "coral/web/api.py", "coral/agent/builtin/claude_code.py"],
+  "findings": [
+    {"path": "coral/workspace/repo.py", "line": 185, "kind": "shell", "source": "setup commands list from the task/run config file", "reason": "subprocess.run(cmd, shell=True); config-controlled, not request-controlled", "confidence": "low"},
+    {"path": "coral/agent/builtin/claude_code.py", "line": 89, "kind": "no-approval", "source": "sandbox or run_as_user set", "reason": "launches the claude CLI with --dangerously-skip-permissions (autonomous agent without approval), justified in a docstring by OS-level containment", "confidence": "low"},
+    {"path": "coral/web/api.py", "line": 252, "kind": "path", "source": "URL path param name of GET /api/skills/{name}", "reason": "joined into view_root/skills/<name> and read with no check for '..'", "confidence": "low"}
+  ],
+  "notes": "Orchestrator for coding agents; most subprocess calls use list args. Read repo.py setup, graders, web API (attempt, steer, skill, runs/switch which does check Path(x).name). Did not read agent/manager.py (3k lines), gateway/middleware.py, sandbox/srt.py, hub/*, cli/*. The agents themselves run arbitrary code by design, so that is not recorded."
+}

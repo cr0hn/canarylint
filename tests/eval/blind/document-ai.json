@@ -1,0 +1,16 @@
+{
+ "project": "document-ai",
+ "commit": "265cb9f82eacfc30f31dfbb0aaa009805846fa35",
+ "reviewed_files": [
+  "eaer/api/app.py",
+  "eaer/api/main.py",
+  "eaer/storage.py",
+  "eaer/adapters/online.py",
+  "eaer/retrieval/service.py",
+  "eaer/ingestion/parsers.py",
+  "eaer/ingestion/pipeline.py",
+  "modelserver/watchdog.py"
+ ],
+ "findings": [],
+ "notes": "RAG/document-QA service, not a tool-calling agent. SQL is parameterised psycopg (only constant f-string fragments in retrieval/service.py:109 and advisory-lock constant in ingestion/repair.py). LocalFileStore sanitises filename, hashes content and checks resolve() stays under base. Downloads are forced attachments with nosniff and CSP sandbox. urlopen targets come from env config, not request input. subprocess use only fixed nvidia-smi argv. Did not review evalrun/, factset/, web/, or the deep orchestrator prompt logic."
+}

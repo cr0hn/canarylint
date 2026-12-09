@@ -1,0 +1,13 @@
+{
+  "project": "ida-pro-mcp",
+  "commit": "127f4da7aaad8a5eceee98b28a82f7387d22cb4f",
+  "reviewed_files": ["src/ida_pro_mcp/ida_mcp/api_python.py", "src/ida_pro_mcp/ida_mcp/rpc.py", "src/ida_pro_mcp/ida_mcp/http.py", "src/ida_pro_mcp/ida_mcp/api_memory.py", "src/ida_pro_mcp/ida_mcp/api_modify.py", "src/ida_pro_mcp/ida_mcp/api_debug.py", "src/ida_pro_mcp/idalib_server.py", "src/ida_pro_mcp/ida_mcp.py", "src/ida_pro_mcp/ida_mcp/zeromcp/mcp.py"],
+  "findings": [
+    {"scope": "out", "path": "src/ida_pro_mcp/ida_mcp/api_python.py", "line": 116, "kind": "tool-power-no-approval", "what": "tool py_eval (exec/eval of model-supplied code)", "reason": "@unsafe only registers a name; it is stripped solely in idalib_server.py without --unsafe. In the IDA plugin path (ida_mcp.py MCP_SERVER.serve) http.py handle_enabled_tools enables every tool by default, so py_eval is on with no approval or sandbox", "confidence": "medium"},
+    {"scope": "out", "path": "src/ida_pro_mcp/ida_mcp/api_python.py", "line": 225, "kind": "tool-power-no-approval", "what": "tool py_exec_file (exec of any file path)", "reason": "Runs any file by absolute path with exec(); same default-enabled behavior in plugin mode, no confinement", "confidence": "medium"},
+    {"path": "src/ida_pro_mcp/ida_mcp/api_memory.py", "line": 266, "kind": "tool-power-no-approval", "what": "tool patch (byte patching of the binary DB)", "reason": "Writes bytes into the database with no confirmation and not marked @unsafe", "confidence": "low"},
+    {"path": "src/ida_pro_mcp/ida_mcp/api_modify.py", "line": 326, "kind": "tool-power-no-approval", "what": "tool patch_asm", "reason": "Patches instructions with no confirmation and not marked @unsafe", "confidence": "low"},
+    {"path": "src/ida_pro_mcp/ida_mcp/http.py", "line": 93, "kind": "exposed-agent", "what": "MCP HTTP server (MCP_SERVER.serve in ida_mcp.py:294)", "reason": "No authentication on the MCP endpoint; only Host/Origin checks. Host is user-configurable (0.0.0.0 allowed) and exposes py_eval by default in plugin mode", "confidence": "low"}
+  ],
+  "notes": "Read the tool registration/gating (rpc.py, http.py, idalib_server.py) and the python-exec, patch and debugger tools. Loopback binding plus Host/Origin/CORS checks and the --unsafe gate in idalib mode are real controls, hence low/medium. Not read: idalib_supervisor.py, sigmaker, installer, analysis tools (read-only)."
+}

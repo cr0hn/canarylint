@@ -1,0 +1,10 @@
+{
+  "project": "OpenOSINT",
+  "commit": "dd75bf3c39a4c9c9dd16f357ea9032b34af16e2c",
+  "reviewed_files": ["openosint/agent.py", "openosint/tool_policy.py", "openosint/mcp_server.py (grep)", "openosint/web_server.py (grep)", "cloud/main.py (grep)"],
+  "findings": [
+    {"path": "openosint/agent.py", "line": 911, "kind": "no-limits", "what": "ollama client.chat call in the agent loop", "reason": "no options/num_predict output cap and no client timeout; the loop is only bounded by the tool-call budget", "confidence": "low"},
+    {"path": "openosint/agent.py", "line": 780, "kind": "no-limits", "what": "AnthropicAgent._run self.history", "reason": "session history (including tool results) is appended on every turn and resent whole with no trimming or summarisation", "confidence": "low"}
+  ],
+  "notes": "Tools are OSINT lookups gated by tool_policy (passive by default, per-request tool-call budget, web restricted mode, base_url allowlist), so tool-power was not flagged. Read agent.py loops and tool_policy.py; only grepped mcp_server.py, web_server.py, cloud/. Did not read cloud/routes or graph modules in depth."
+}

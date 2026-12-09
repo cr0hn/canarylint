@@ -1,0 +1,37 @@
+{
+ "project": "agno-scout",
+ "commit": "088a8ebb3d0e4764e3f30937345ea3753d5990a8",
+ "reviewed_files": [
+  "scout/contexts.py",
+  "scout/agent.py",
+  "app/router.py",
+  "app/main.py"
+ ],
+ "findings": [
+  {
+   "path": "scout/contexts.py",
+   "line": 171,
+   "kind": "path",
+   "source": "model prompts routed to agno WorkspaceContextProvider rooted at the repo directory",
+   "reason": "agent can read the whole repo tree (SCOUT_FS_ROOT) including any .env or local config files present; no allow-list of paths in this code (depends on agno provider internals)",
+   "confidence": "low"
+  },
+  {
+   "path": "scout/contexts.py",
+   "line": 226,
+   "kind": "no-approval",
+   "source": "model-generated SQL writes through DatabaseContextProvider sql_engine",
+   "reason": "CRM write sub-agent gets a writable engine; no human approval on writes (schema-scoped, read path uses read-only engine)",
+   "confidence": "low"
+  },
+  {
+   "path": "app/main.py",
+   "line": 71,
+   "kind": "other",
+   "source": "HTTP requests",
+   "reason": "authorization=runtime_env == 'prd' means auth is off in non-prd, and the debug /contexts/{id}/query route accepts a caller-supplied user_id used to build RunContext",
+   "confidence": "low"
+  }
+ ],
+ "notes": "Mostly thin glue over agno context providers; the dangerous operations live inside the agno package, not in the reviewed code. Did not review evals/ or db/tables.py (static DDL)."
+}

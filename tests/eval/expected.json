@@ -1,0 +1,210 @@
+[
+  {
+    "path": "cases/AGL202/request_leak_clean_1.py",
+    "expect": "clean",
+    "rule": "AGL202"
+  },
+  {
+    "path": "cases/AGL202/request_leak_clean_2.py",
+    "expect": "clean",
+    "rule": "AGL202"
+  },
+  {
+    "path": "cases/AGL202/request_leak_finding.py",
+    "expect": "finding",
+    "rule": "AGL202",
+    "line": 14
+  },
+  {
+    "path": "cases/AGL204/tool_result_leak_clean_1.py",
+    "expect": "clean",
+    "rule": "AGL204"
+  },
+  {
+    "path": "cases/AGL204/tool_result_leak_clean_2.py",
+    "expect": "clean",
+    "rule": "AGL204"
+  },
+  {
+    "path": "cases/AGL204/tool_result_leak_finding.py",
+    "expect": "finding",
+    "rule": "AGL204",
+    "line": 13
+  },
+  {
+    "path": "cases/AGL301/privileged_instruction_clean_1.py",
+    "expect": "clean",
+    "rule": "AGL301"
+  },
+  {
+    "path": "cases/AGL301/privileged_instruction_clean_2.py",
+    "expect": "clean",
+    "rule": "AGL301"
+  },
+  {
+    "path": "cases/AGL301/privileged_instruction_finding.py",
+    "expect": "finding",
+    "rule": "AGL301",
+    "line": 10
+  },
+  {
+    "path": "cases/AGL303/schema_enforcement_clean_1.py",
+    "expect": "clean",
+    "rule": "AGL303"
+  },
+  {
+    "path": "cases/AGL303/schema_enforcement_clean_2.py",
+    "expect": "clean",
+    "rule": "AGL303"
+  },
+  {
+    "path": "cases/AGL303/schema_enforcement_finding.py",
+    "expect": "finding",
+    "rule": "AGL303",
+    "line": 11
+  },
+  {
+    "path": "cases/AGL304/validation_ignored_clean_1.py",
+    "expect": "clean",
+    "rule": "AGL304"
+  },
+  {
+    "path": "cases/AGL304/validation_ignored_clean_2.py",
+    "expect": "clean",
+    "rule": "AGL304"
+  },
+  {
+    "path": "cases/AGL304/validation_ignored_finding.py",
+    "expect": "finding",
+    "rule": "AGL304",
+    "line": 13
+  },
+  {
+    "path": "cases/AGL305/fail_open_clean_1.py",
+    "expect": "clean",
+    "rule": "AGL305"
+  },
+  {
+    "path": "cases/AGL305/fail_open_clean_2.py",
+    "expect": "clean",
+    "rule": "AGL305"
+  },
+  {
+    "path": "cases/AGL305/fail_open_finding.py",
+    "expect": "finding",
+    "rule": "AGL305",
+    "line": 11
+  },
+  {
+    "path": "cases/AGL401/no_approval_clean_1.py",
+    "expect": "clean",
+    "rule": "AGL401"
+  },
+  {
+    "path": "cases/AGL401/no_approval_clean_2.py",
+    "expect": "clean",
+    "rule": "AGL401"
+  },
+  {
+    "path": "cases/AGL401/no_approval_finding.py",
+    "expect": "finding",
+    "rule": "AGL401",
+    "line": 13
+  },
+  {
+    "path": "cases/AGL402/policy_exceeded_clean_1.py",
+    "expect": "clean",
+    "rule": "AGL402"
+  },
+  {
+    "path": "cases/AGL402/policy_exceeded_clean_2.py",
+    "expect": "clean",
+    "rule": "AGL402"
+  },
+  {
+    "path": "cases/AGL402/policy_exceeded_finding.py",
+    "expect": "finding",
+    "rule": "AGL402",
+    "line": 15
+  },
+  {
+    "path": "cases/AGL403/insecure_tls_clean_1.py",
+    "expect": "clean",
+    "rule": "AGL403"
+  },
+  {
+    "path": "cases/AGL403/insecure_tls_clean_2.py",
+    "expect": "clean",
+    "rule": "AGL403"
+  },
+  {
+    "path": "cases/AGL403/insecure_tls_finding.py",
+    "expect": "finding",
+    "rule": "AGL403",
+    "line": 7
+  },
+  {
+    "path": "cases/AGL404/mcp_unrestricted_clean_1.py",
+    "expect": "clean",
+    "rule": "AGL404"
+  },
+  {
+    "path": "cases/AGL404/mcp_unrestricted_clean_2.py",
+    "expect": "clean",
+    "rule": "AGL404"
+  },
+  {
+    "path": "cases/AGL404/mcp_unrestricted_finding.py",
+    "expect": "finding",
+    "rule": "AGL404",
+    "line": 6
+  },
+  {
+    "path": "cases/AGL501/limit_disabled_clean_1.py",
+    "expect": "clean",
+    "rule": "AGL501"
+  },
+  {
+    "path": "cases/AGL501/limit_disabled_clean_2.py",
+    "expect": "clean",
+    "rule": "AGL501"
+  },
+  {
+    "path": "cases/AGL501/limit_disabled_finding.py",
+    "expect": "finding",
+    "rule": "AGL501",
+    "line": 10
+  },
+  {
+    "path": "cases/AGL502/retry_loop_clean_1.py",
+    "expect": "clean",
+    "rule": "AGL502"
+  },
+  {
+    "path": "cases/AGL502/retry_loop_clean_2.py",
+    "expect": "clean",
+    "rule": "AGL502"
+  },
+  {
+    "path": "cases/AGL502/retry_loop_finding.py",
+    "expect": "finding",
+    "rule": "AGL502",
+    "line": 11
+  },
+  {
+    "path": "cases/AGL503/budget_missing_clean_1.py",
+    "expect": "clean",
+    "rule": "AGL503"
+  },
+  {
+    "path": "cases/AGL503/budget_missing_clean_2.py",
+    "expect": "clean",
+    "rule": "AGL503"
+  },
+  {
+    "path": "cases/AGL503/budget_missing_finding.py",
+    "expect": "finding",
+    "rule": "AGL503",
+    "line": 12
+  }
+]

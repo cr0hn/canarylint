@@ -1,0 +1,11 @@
+{
+  "project": "MultiAgentPPT",
+  "commit": "1819f0708f1494ed61cbeb4ab29a041378d5694b",
+  "reviewed_files": ["backend/save_ppt/main_api.py", "backend/save_ppt/ppt_generator.py", "backend/hostAgentAPI/utils/agent_card.py", "backend/hostAgentAPI/service/server/server.py", "backend/hostAgentAPI/service/server/adk_host_manager.py"],
+  "findings": [
+    {"path": "backend/save_ppt/ppt_generator.py", "line": 640, "kind": "ssrf", "source": "sections[].rootImage.url from POST /generate-ppt body", "reason": "requests.get on a client URL; the only check (line 628) is startswith http/https, so internal hosts are reachable", "confidence": "high"},
+    {"path": "backend/hostAgentAPI/utils/agent_card.py", "line": 10, "kind": "ssrf", "source": "params of POST /agent/register (server.py:199)", "reason": "requests.get to a client-supplied address with no allow-list; response is parsed as an AgentCard and the agent is then called", "confidence": "high"},
+    {"path": "backend/save_ppt/main_api.py", "line": 35, "kind": "other", "source": "CORS allow_origins=* with credentials, no auth on any endpoint", "reason": "unauthenticated generation API with wildcard CORS and static serving of output dir", "confidence": "low"}
+  ],
+  "notes": "Read the PPT saver API and the host agent registration path. Did not read the ADK agents, prompts, bing/weixin search tools (they call fixed hosts with LLM-provided query) or the MCP research server in depth. No shell/eval/pickle found by grep."
+}

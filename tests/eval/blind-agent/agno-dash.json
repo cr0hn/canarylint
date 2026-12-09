@@ -1,0 +1,14 @@
+{
+  "project": "agno-dash",
+  "commit": "6d86fca8e85b17349238389f5fad92d15e8f633f",
+  "reviewed_files": ["dash/agents/analyst.py","dash/agents/engineer.py","dash/team.py","dash/settings.py","dash/tools/build.py","dash/tools/save_query.py","dash/tools/update_knowledge.py","dash/tools/introspect.py","db/session.py","app/main.py","dash/instructions.py (grep only)"],
+  "findings": [
+    {"path": "dash/tools/build.py", "line": 46, "kind": "tool-power-no-approval", "what": "Engineer agent SQLTools(db_engine=eng, schema=DASH_SCHEMA): model can run arbitrary DDL/DML", "reason": "Full write SQL with no human approval; only guard is a regex on statements targeting 'public.' (db/session.py:38,60) that does not cover e.g. DROP SCHEMA, GRANT, COPY, or role/search_path changes, and the DB role is the same one that owns public data", "confidence": "high"},
+    {"path": "dash/team.py", "line": 27, "kind": "tool-power-no-approval", "what": "SlackTools with enable_send_message/send_message_thread on the team leader", "reason": "Model can post to any Slack channel the bot can reach on its own, no confirmation; also exposes search_messages and user info", "confidence": "medium"},
+    {"path": "dash/tools/update_knowledge.py", "line": 32, "kind": "memory-poisoning", "what": "update_knowledge tool inserts model-written content into shared dash_knowledge vector store", "reason": "Content derived from user prompts/query results is stored unvalidated in a knowledge base read by all users and by the Analyst; no per-user filter", "confidence": "medium"},
+    {"path": "dash/settings.py", "line": 33, "kind": "memory-poisoning", "what": "LearningMachine with LearnedKnowledgeConfig(mode=AGENTIC) on a single shared dash_learnings store", "reason": "Agent decides what to persist as 'learnings' injected into every agent's context (add_learnings_to_context=True), shared across users with no validation or per-user scoping", "confidence": "low"},
+    {"path": "dash/tools/save_query.py", "line": 65, "kind": "memory-poisoning", "what": "save_validated_query writes model-supplied SQL into shared knowledge", "reason": "Only checks starts-with select/with and no ';'; saved query is later retrieved as trusted guidance for all users", "confidence": "low"},
+    {"path": "dash/team.py", "line": 42, "kind": "delegation", "what": "Team in coordinate mode with Engineer member holding full-DDL SQLTools", "reason": "Leader model delegates to Engineer based on user text; no approval gate on delegation to the agent with write power", "confidence": "low"}
+  ],
+  "notes": "Read all of dash/, app/main.py, db/session.py fully. Analyst uses a read-only engine enforced by Postgres default_transaction_read_only (not recorded as a fault). AgentOS authorization is on by default (prd). Did not read scripts/, evals/, docs/."
+}

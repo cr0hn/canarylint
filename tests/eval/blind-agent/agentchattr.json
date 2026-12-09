@@ -1,0 +1,12 @@
+{
+  "project": "agentchattr",
+  "commit": "d6f5ed537c6ff10257c78015ddc8ea8a9479e9a9",
+  "reviewed_files": ["app.py", "mcp_bridge.py", "mcp_proxy.py", "wrapper.py", "wrapper_api.py", "router.py", "run.py", "config.toml"],
+  "findings": [
+    {"path": "wrapper.py", "line": 66, "kind": "tool-power-no-approval", "what": "MCP settings entries written with \"trust\": True (and setdefault trust True at line 281 for every merged project MCP server)", "reason": "Disables per-call approval in Gemini/Qwen-style CLIs for the chat server and for all other project MCP servers copied into the settings", "confidence": "medium"},
+    {"path": "mcp_bridge.py", "line": 262, "kind": "other", "what": "chat_send image_path tool arg", "reason": "Model-supplied absolute path is copied into the web-served uploads dir; only the file extension is checked, no confinement to a workspace", "confidence": "low"},
+    {"path": "wrapper_api.py", "line": 230, "kind": "no-limits", "what": "call_model payload has no max_tokens", "reason": "Output length unbounded for local/API agents (timeout 120s and 20-message context cap exist)", "confidence": "low"},
+    {"path": "wrapper_api.py", "line": 258, "kind": "untrusted-into-prompt", "what": "my_role appended to the system prompt", "reason": "Role string set through /api/roles by chat participants is concatenated into the system message", "confidence": "low"}
+  ],
+  "notes": "Hub that routes chat to external agent CLIs (claude, codex, ...) in tmux plus an OpenAI-compatible API wrapper. Controls seen and not recorded: session token middleware, per-agent bearer token identity stamping, loopback bind by default with --allow-network gate, hop-count loop guard in router.py. Agent CLIs are launched without permission-bypass flags in the code I read. Did not read registry.py, archive.py, session_engine.py, schedules.py, wrapper_unix/windows in full."
+}

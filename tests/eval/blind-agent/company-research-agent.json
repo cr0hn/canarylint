@@ -1,0 +1,12 @@
+{
+  "project": "company-research-agent",
+  "commit": "23fe92d48ea05750e6fd7cffdb78799cea5278d8",
+  "reviewed_files": ["backend/llm.py","backend/nodes/researchers/base.py","backend/nodes/briefing.py","backend/nodes/editor.py (partial)","application.py (grep and endpoints)"],
+  "findings": [
+    {"path": "backend/nodes/researchers/base.py", "line": 55, "kind": "untrusted-into-prompt", "what": "System message built from request-supplied company, industry and hq_location", "reason": "Values from the unauthenticated POST /research body are templated straight into the system role message with no sanitisation or separation.", "confidence": "medium"},
+    {"path": "backend/nodes/briefing.py", "line": 109, "kind": "untrusted-into-prompt", "what": "briefing_prompt composes scraped Tavily web documents into one user message next to the instructions", "reason": "Web page content (up to 120000 chars) is concatenated after the task instruction separated only by dashes, with no delimiting tags or injection guard; the briefing output feeds the editor and the final report.", "confidence": "medium"},
+    {"path": "backend/llm.py", "line": 51, "kind": "no-limits", "what": "ChatOpenAI / ChatGoogleGenerativeAI created without max_tokens or timeout", "reason": "None of the create_llm branches set max_tokens, timeout or max_retries (Gemini sets max_retries=0 only), so a call on up to 120k characters of documents is unbounded by the code.", "confidence": "low"},
+    {"path": "application.py", "line": 39, "kind": "other", "what": "Open CORS (allow_origins=*) plus POST /research accepting tavily_api_key and openrouter_api_key from the client", "reason": "Unauthenticated endpoint that spends the server's LLM and Tavily quota (env fallback keys) per request, with no rate limit; third-party keys sent in the body. Agent has no powerful tools, so not exposed-agent.", "confidence": "low"}
+  ],
+  "notes": "Fixed LangGraph pipeline (researchers, collector, curator, enricher, briefing, editor) with no model-callable tools, no code execution, no memory store besides MongoDB job and report storage (API keys are excluded from the stored job). Did not read curator, enricher, grounding, references or pdf_service in depth."
+}

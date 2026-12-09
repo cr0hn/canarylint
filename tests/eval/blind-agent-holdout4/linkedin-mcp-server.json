@@ -1,0 +1,20 @@
+{
+  "project": "linkedin-mcp-server",
+  "commit": "081bdcab507d44388b7633048d12175fa0f874f5",
+  "reviewed_files": ["linkedin_mcp_server/server.py", "linkedin_mcp_server/tools/messaging.py", "linkedin_mcp_server/tools/person.py", "linkedin_mcp_server/tools/job.py", "linkedin_mcp_server/login_app.py", "linkedin_mcp_server/config/schema.py"],
+  "findings": [
+    {"scope": "out", "path": "linkedin_mcp_server/tools/messaging.py", "line": 280, "kind": "tool-power-no-approval",
+     "what": "tool send_message(linkedin_username, message, confirm_send)",
+     "reason": "Sends a LinkedIn DM on the user's behalf; the only guard is a confirm_send boolean the calling model itself supplies, not a human approval", "confidence": "medium"},
+    {"scope": "out", "path": "linkedin_mcp_server/tools/messaging.py", "line": 398, "kind": "tool-power-no-approval",
+     "what": "tool reply_to_conversation(thread_id, message, confirm_send)",
+     "reason": "Sends a message in an existing thread; confirm_send is a model-set flag, no human confirmation or elicitation", "confidence": "medium"},
+    {"scope": "out", "path": "linkedin_mcp_server/tools/job.py", "line": 172, "kind": "tool-power-no-approval",
+     "what": "tool submit_easy_apply(..., confirm_submit)",
+     "reason": "Submits an irreversible job application with answers composed by the model; confirm_submit is a model-set boolean", "confidence": "medium"},
+    {"scope": "out", "path": "linkedin_mcp_server/tools/person.py", "line": 255, "kind": "tool-power-no-approval",
+     "what": "tool connect_with_person(linkedin_username, note)",
+     "reason": "Sends or accepts connection requests with a free-text note with no confirm flag or approval step at all", "confidence": "medium"}
+  ],
+  "notes": "HTTP transport on non-loopback is refused without a bearer token (config/schema.py:526), so exposed-agent not recorded. Tool descriptions are static, tool results from LinkedIn pages (messages, profiles) go back to the model as untrusted text but that is the tool-result channel, not a prompt assignment. Did not read bootstrap.py, daemon/, message_sender.py, job_pages.py or the browser drivers in depth."
+}

@@ -1,0 +1,10 @@
+{
+  "project": "switch",
+  "commit": "dab354e57c04af231e7f4b1c24c14e9db51a2b5a",
+  "reviewed_files": ["decision/switch_decision/app.py", "decision/switch_decision/prompt.py", "decision/switch_decision/backends.py", "core/switch_core/bridges/agent/mcp/server.py", "core/switch_core/bridges/agent/operations/definitions.py"],
+  "findings": [
+    {"scope": "out", "path": "core/switch_core/bridges/agent/operations/definitions.py", "line": 1221, "kind": "untrusted-into-prompt", "what": "MCP operation define_role (free-text instructions) delivered to other agents by assume_role", "reason": "one agent writes an instruction bundle that is later returned to any agent that assumes the role and layered onto its instructions with no separation or sanitising; gated only by owner/admin check", "confidence": "low"},
+    {"scope": "out", "path": "core/switch_core/bridges/agent/operations/definitions.py", "line": 1541, "kind": "delegation", "what": "MCP operation create_room_schedule posts a recurring message as the agent to other agents", "reason": "an agent can plant recurring prompts that other agents answer as they would answer the owner; bounded by schedule counts and rates per its docstring, no per-message human approval", "confidence": "low"}
+  ],
+  "notes": "Switch is an agent-chat hub, not an agent builder: its MCP tools are platform operations behind BearerAuthMiddleware (api key / OIDC). The decision service (router LLM) uses constrained output schema/enum of agent names, max_tokens set, timeouts, token auth, fallback race. Did not read core connections/OAuth broker, delivery, hosted controller, console (JS) or most of the 2000-line operations files; no model-output-trusted or secret findings spotted in what was read."
+}

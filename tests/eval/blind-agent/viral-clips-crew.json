@@ -1,0 +1,10 @@
+{
+  "project": "viral-clips-crew",
+  "commit": "82888d948177216949ab432031f3867b5a19a1c6",
+  "reviewed_files": ["crew.py", "extracts.py", "app.py", "clipper.py"],
+  "findings": [
+    {"path": "crew.py", "line": 127, "kind": "untrusted-into-prompt", "what": "Task description f-string embedding extracts[0] and the full .srt file (also tasks at lines 195 and 264)", "reason": "Transcript text derived from an arbitrary YouTube video and an LLM extract are interpolated into CrewAI Task descriptions with only XML-ish tags as separation; no sanitisation", "confidence": "low"},
+    {"path": "extracts.py", "line": 52, "kind": "untrusted-into-prompt", "what": "prompt f-string embedding the whole video transcript", "reason": "Third-party video transcript is placed in the user prompt next to the instructions with only <transcript> tags; the output is schema-constrained, so impact is limited", "confidence": "low"}
+  ],
+  "notes": "Small batch pipeline (whisper -> OpenAI -> CrewAI subtitlers -> ffmpeg). No tools given to agents, allow_delegation=False, max_iter=1, max_rpm=1. extracts.py uses strict json_schema structured output; clipper.py only uses regex-validated timestamps from model output, so no model-output-trusted. Did not read ytdl.py, subtitler.py (subprocess with local paths), local_transcribe.py, reboot.py in depth."
+}

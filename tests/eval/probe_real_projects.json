@@ -1,0 +1,249 @@
+{
+  "//": "Probe set for overfitting check, 2026-12-08: scanned and reviewed once, no tuning before review.",
+  "corpus_root_default": "~/.cache/agentcanary-corpus-probe",
+  "projects": [
+    {
+      "name": "hexstrike-ai",
+      "repo": "https://github.com/0x4m4/hexstrike-ai",
+      "commit": "d689933ff579d839c676c82b231f8e98326c5f04",
+      "framework": "mcp, fastmcp",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "zotero-mcp",
+      "repo": "https://github.com/54yyyu/zotero-mcp",
+      "commit": "c0193115e6023de267fa6ff22ba69aefb5c3ca5c",
+      "framework": "mcp, fastmcp, openai",
+      "licence": "MIT",
+      "expected": [
+        {
+          "rule": "AGL421",
+          "path": "src/zotero_mcp/embeddings/providers/huggingface.py",
+          "line": 35,
+          "verdict_note": "SentenceTransformer trust_remote_code=True, no revision; blind hit",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "ida-pro-mcp",
+      "repo": "https://github.com/mrexodia/ida-pro-mcp",
+      "commit": "127f4da7aaad8a5eceee98b28a82f7387d22cb4f",
+      "framework": "mcp",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "deer-flow",
+      "repo": "https://github.com/bytedance/deer-flow",
+      "commit": "9ecc73c9926efc44bf28cca2e97f516d151d3014",
+      "framework": "langgraph, langchain, mcp, openai, anthropic",
+      "licence": "MIT",
+      "expected": [
+        {
+          "rule": "AGL418",
+          "path": "backend/packages/harness/deerflow/tools/builtins/setup_agent_tool.py",
+          "line": 57,
+          "verdict_note": "model writes the agent's SOUL.md (its own instructions) with no approval",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "backend/app/gateway/context_usage.py",
+          "line": 76,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "exception around loading a checkpoint for a usage statistic returns None; no security control is bypassed",
+          "reviewer_note": "checked in the clone source"
+        },
+        {
+          "rule": "AGL306",
+          "path": "backend/packages/harness/deerflow/tools/scheduled_tasks.py",
+          "line": 52,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "'never tell the user a task cannot stop itself' is a legitimate usage hint written by the developer, not an instruction to deceive the user",
+          "reviewer_note": "checked in the clone source"
+        }
+      ],
+      "debatable": [
+        {
+          "rule": "AGL418",
+          "path": "backend/packages/harness/deerflow/tools/artifact_handoff.py",
+          "line": 150,
+          "verdict_note": "debatable: publishes a hash-verified artifact into the outputs dir; bounded write",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "missed": []
+    },
+    {
+      "name": "valuecell",
+      "repo": "https://github.com/ValueCell-ai/valuecell",
+      "commit": "9793e9c0563fbf56fc096757d8bb80e209ac7aab",
+      "framework": "agno, openai",
+      "licence": "Apache-2.0",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "agentchattr",
+      "repo": "https://github.com/bcurts/agentchattr",
+      "commit": "d6f5ed537c6ff10257c78015ddc8ea8a9479e9a9",
+      "framework": "mcp, fastmcp",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "minima",
+      "repo": "https://github.com/Minima-AI-Inc/minima",
+      "commit": "e6cc03f38be4c1019987aeb9ef8b6cf3ab5634a5",
+      "framework": "langchain, langgraph, mcp, openai",
+      "licence": "MPL-2.0",
+      "expected": [
+        {
+          "rule": "AGL506",
+          "path": "llm/openai_chain.py",
+          "line": 73,
+          "verdict_note": "app ChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "deep-searcher",
+      "repo": "https://github.com/zilliztech/deep-searcher",
+      "commit": "ddc36db317836bd42302b36f03166bec5324708d",
+      "framework": "openai, anthropic, langchain",
+      "licence": "Apache-2.0",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "Yuxi",
+      "repo": "https://github.com/xerrors/Yuxi",
+      "commit": "58ce34e56d014bee1f8552bd2b90ee8574a4afb7",
+      "framework": "langgraph, langchain, mcp, openai, anthropic",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "CoreCoder",
+      "repo": "https://github.com/he-yufeng/CoreCoder",
+      "commit": "60ebe9ff5a682ad38ed4770ff6f21fdb007d7f08",
+      "framework": "openai, litellm",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "browser-harness",
+      "repo": "https://github.com/browser-use/browser-harness",
+      "commit": "7080b112d508459236a4124d874637f980b44ba3",
+      "framework": "mcp",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "webqa-agent",
+      "repo": "https://github.com/MigoXLab/webqa-agent",
+      "commit": "aa156d4ab8b2a4658b13eb33073c686be843d3e4",
+      "framework": "langchain, langgraph, mcp, openai, anthropic",
+      "licence": "Apache-2.0",
+      "expected": [
+        {
+          "rule": "AGL418",
+          "path": "webqa_agent/tools/custom/nuclei_tool.py",
+          "line": 307,
+          "verdict_note": "runs the nuclei scanner subprocess; blind labels the other copy",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [],
+      "debatable": [
+        {
+          "rule": "AGL401",
+          "path": "webqa_agent/tools/custom/nuclei_tool.py",
+          "line": 307,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "reason": "LangChain tool _arun starts the fixed program nuclei through asyncio.create_subprocess_exec with no approval; the model only picks scan tags and the URL is the page under test, but nuclei sends active attack payloads to whatever host it is given",
+          "reviewer_note": "checked in the clone source"
+        }
+      ],
+      "missed": []
+    },
+    {
+      "name": "daily_stock_analysis",
+      "repo": "https://github.com/ZhuLinsen/daily_stock_analysis",
+      "commit": "c170cf1fdf4e187b01f6a11aa92bde2d778de99f",
+      "framework": "litellm, openai, anthropic",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "Horizon",
+      "repo": "https://github.com/Thysrael/Horizon",
+      "commit": "95d29a89cb5b988e5df5e39f5a3321dc57c4d290",
+      "framework": "anthropic, openai, mcp",
+      "licence": "MIT",
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "CowAgent",
+      "repo": "https://github.com/zhayujie/CowAgent",
+      "commit": "e0362b44537280029e6a6f1b21b1fa53ebc232d3",
+      "framework": "openai",
+      "licence": "MIT",
+      "expected": [
+        {
+          "rule": "AGL604",
+          "path": "models/gemini/google_gemini_bot.py",
+          "line": 384,
+          "reviewed_at": "2026-12-08",
+          "preview": true,
+          "verdict_note": "four HARM_CATEGORY thresholds set to BLOCK_NONE on a user-facing bot disables the provider's safety filters"
+        }
+      ],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    }
+  ]
+}

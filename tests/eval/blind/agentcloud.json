@@ -1,0 +1,12 @@
+{
+  "project": "agentcloud",
+  "commit": "ba77b60ba7e38217f1e5c71d6c85ae6521510807",
+  "reviewed_files": ["agent-backend/src/tools/code_execution_tool.py", "agent-backend/src/tools/code_execution_docker_notebook_tool.py", "agent-backend/src/tools/build_request_from_api_spec.py", "agent-backend/src/tools/google_cloud_function.py", "agent-backend/src/tools/builtins/firecrawl_loader.py", "agent-backend/src/storage/local.py"],
+  "findings": [
+    {"path": "agent-backend/src/tools/code_execution_tool.py", "line": 69, "kind": "code-exec", "source": "model-supplied tool args: args.keys() are interpolated unquoted as function parameter names into the generated source (line 60-61), values are repr()'d", "reason": "subprocess.check_output(['python','-c', source]) runs on the host (no sandbox); a crafted arg key injects arbitrary Python; the tool also runs user-defined code with no approval", "confidence": "medium"},
+    {"path": "agent-backend/src/tools/code_execution_tool.py", "line": 69, "kind": "no-approval", "source": "agent tool call", "reason": "host-side Python execution tool invoked by the agent with no human approval step (only a 5s timeout)", "confidence": "low"},
+    {"path": "agent-backend/src/tools/code_execution_docker_notebook_tool.py", "line": 89, "kind": "code-exec", "source": "code string passed to jupyter_execution", "reason": "kernel.execute(code) in a local Jupyter kernel started by KernelManager (not a container despite the name); only stripping of chat tokens", "confidence": "low"},
+    {"path": "agent-backend/src/tools/build_request_from_api_spec.py", "line": 27, "kind": "ssrf", "source": "endpoint_name and query params from the tool call concatenated into the URL on top of the spec server URL", "reason": "requests.get(url) with unvalidated, unencoded params appended to the URL; host comes from the spec so only path/query injection", "confidence": "low"}
+  ],
+  "notes": "Python agent-backend only (webapp is JS). Grepped all sinks in agent-backend/src and read the tools above. Did not read the chat agent loops in detail beyond grep (max_messages limit exists in chat/agents/base.py). main.py enables langchain set_verbose(True), which can log prompts; not recorded."
+}

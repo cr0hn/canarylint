@@ -1,0 +1,16 @@
+{
+  "project": "openmanus",
+  "commit": "3309bf4e416fb1c74b008f3e86494439a31bad53",
+  "reviewed_files": ["app/agent/manus.py","app/agent/swe.py","app/agent/base.py","app/agent/toolcall.py","app/agent/mcp.py","app/tool/python_execute.py","app/tool/bash.py","app/tool/str_replace_editor.py","app/mcp/server.py","app/schema.py","protocol/a2a/app/main.py","app/prompt/manus.py"],
+  "findings": [
+    {"path": "app/tool/python_execute.py", "line": 30, "kind": "tool-power-no-approval", "what": "tool python_execute (default tool of Manus agent)", "reason": "exec() of model-supplied code in the host process (safe_globals just passes full __builtins__), no approval, sandbox or allowlist", "confidence": "high"},
+    {"path": "app/tool/bash.py", "line": 116, "kind": "tool-power-no-approval", "what": "tool bash given to SWEAgent and the MCP server", "reason": "runs arbitrary shell commands from the model via create_subprocess_shell with only a timeout; no approval or confinement", "confidence": "high"},
+    {"path": "app/tool/str_replace_editor.py", "line": 60, "kind": "tool-power-no-approval", "what": "tool str_replace_editor (Manus default, SWEAgent, MCP server)", "reason": "creates/overwrites files at any model-chosen path with no approval or workspace confinement (non-sandbox mode)", "confidence": "medium"},
+    {"scope": "out", "path": "app/mcp/server.py", "line": 31, "kind": "tool-power-no-approval", "what": "MCP server registering bash and editor tools", "reason": "exposes shell and file-edit tools to any connecting MCP client, with the http transport option and no auth mechanism", "confidence": "medium"},
+    {"path": "protocol/a2a/app/main.py", "line": 73, "kind": "exposed-agent", "what": "A2A server wrapping Manus (python_execute, editor) with AgentCard", "reason": "agent card declares no security scheme and the request handler has no authentication; host is configurable via --host", "confidence": "medium"},
+    {"path": "app/agent/manus.py", "line": 18, "kind": "remote-trust", "what": "browser-use MCP server launched with uvx browser-use --cli-mcp", "reason": "package fetched and run by uvx on startup with no version pin; it also exposes a Python execution tool (browser_exec)", "confidence": "medium"},
+    {"path": "app/agent/manus.py", "line": 79, "kind": "remote-trust", "what": "MCP servers from config connected over sse (config/mcp.example.json uses http://)", "reason": "all tools of each configured server are added to the agent with no allowlist or auth setting", "confidence": "low"},
+    {"path": "app/agent/manus.py", "line": 41, "kind": "excessive-tools", "what": "Manus agent merges every tool of every connected MCP server", "reason": "MCP tools are added wholesale to available_tools without filtering", "confidence": "low"}
+  ],
+  "notes": "Read agents, base loop (max_steps present, memory trimmed to 100 messages, so no no-limits finding), python/bash/editor tools, MCP server, A2A server. Not reviewed in depth: sandbox/daytona tools (these are container-confined), chart_visualization, search tools, flow/planning."
+}

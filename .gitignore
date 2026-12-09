@@ -1,0 +1,27 @@
+# Build output
+/target/
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local corpora and generated reports
+*.sarif
+.agentcanary-baseline.json
+
+# Editor and OS files
+.DS_Store
+/dist/
+
+# Agent worktrees
+.claude/worktrees/
+
+# Documentation site
+/site/
+/docs/assets/
+
+# Demo video
+/video/node_modules/
+/video/out/

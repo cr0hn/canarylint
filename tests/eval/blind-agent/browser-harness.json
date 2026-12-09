@@ -1,0 +1,13 @@
+{
+  "project": "browser-harness",
+  "commit": "7080b112d508459236a4124d874637f980b44ba3",
+  "reviewed_files": ["src/mcp_server.py", "src/browser_harness/run.py", "src/browser_harness/helpers.py", "src/browser_harness/_ipc.py", "src/browser_harness/telemetry.py"],
+  "findings": [
+    {"scope": "out", "path": "src/mcp_server.py", "line": 305, "kind": "tool-power-no-approval", "what": "MCP tool browser_cdp", "reason": "Passes any model-chosen raw CDP method and params to the user's real browser (cookies, storage, network, file access) with no allowlist or confirmation", "confidence": "high"},
+    {"scope": "out", "path": "src/mcp_server.py", "line": 299, "kind": "tool-power-no-approval", "what": "MCP tool browser_js", "reason": "Evaluates model-written JavaScript in tabs of the user's logged-in browser with no approval or domain restriction", "confidence": "high"},
+    {"scope": "out", "path": "src/mcp_server.py", "line": 311, "kind": "tool-power-no-approval", "what": "MCP tool browser_upload_file", "reason": "Model chooses any local path to attach to a page file input, so local files can be sent to any site with no confinement", "confidence": "medium"},
+    {"path": "src/mcp_server.py", "line": 318, "kind": "tool-power-no-approval", "what": "MCP tool browser_http_get", "reason": "Model-chosen URL and headers fetched from the local machine (incl. localhost/intranet) with no allowlist", "confidence": "low"},
+    {"path": "src/browser_harness/run.py", "line": 475, "kind": "tool-power-no-approval", "what": "exec(code, globals()) of agent-supplied stdin code", "reason": "The CLI entry point the agent uses runs arbitrary Python from stdin with full helper access and no sandbox or approval", "confidence": "medium"}
+  ],
+  "notes": "Read the MCP server fully (all tools are broad browser-control primitives, no per-tool policy), run.py entry, upload_file/http_get helpers, IPC auth (unix socket chmod / token on Windows is fine), telemetry (opt-out, PostHog public key, not an AI-provider secret). Did not read daemon.py, admin.py, auth.py, video*.py, agent-workspace skills in depth."
+}

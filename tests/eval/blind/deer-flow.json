@@ -1,0 +1,15 @@
+{
+  "project": "deer-flow",
+  "commit": "9ecc73c9926efc44bf28cca2e97f516d151d3014",
+  "reviewed_files": [
+    "backend/packages/harness/deerflow/sandbox/tools.py (bash_tool 3040-3130)",
+    "backend/packages/harness/deerflow/community/crawl4ai/tools.py",
+    "backend/packages/harness/deerflow/community/unbrowse/tools.py",
+    "backend/packages/harness/deerflow/community/jsonify/tools.py (grep)",
+    "backend/packages/harness/deerflow/extensions/manager.py (subprocess regions)",
+    "backend/app/channels/manager.py (_read_http_inbound_file)",
+    "backend/app/gateway/routers/uploads.py (grep)"
+  ],
+  "findings": [],
+  "notes": "Large, heavily hardened codebase (1274 py files); only sampled by sink grep (shell=True/os.system/eval/exec/pickle: none outside the skill scanner's own rule tables and Redis Lua eval). bash tool refuses to run on the host LocalSandbox (LOCAL_HOST_BASH_DISABLED_MESSAGE) and runs only in isolated sandbox providers; web_fetch tools in community/* call validate_public_http_url / url_safety before fetching (grep-checked for every community web_fetch provider: jina_ai, firecrawl, fastcrw, exa, tavily, infoquest, crawl4ai, unbrowse, groundroute, specstream, sofya, jsonify). subprocess uses argv lists with fixed binaries (extensions/manager.py uv, lark_cli). Not reviewed: gateway routers' authz in depth, channels adapters, skills install/archive extraction, MCP OAuth, memory backends, frontend. Absence of findings reflects sampling, not a clean bill."
+}

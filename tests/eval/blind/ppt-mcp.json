@@ -1,0 +1,11 @@
+{
+  "project": "ppt-mcp",
+  "commit": "3631ba2ec0c24504476f78bf74d329c9be11caaa",
+  "reviewed_files": ["tools/presentation_tools.py", "utils/presentation_utils.py", "utils/content_utils.py", "ppt_mcp_server.py"],
+  "findings": [
+    {"path": "utils/presentation_utils.py", "line": 72, "kind": "path", "source": "model-supplied file_path of the save_presentation tool (tools/presentation_tools.py:127)", "reason": "presentation.save(file_path) writes to any path the model chooses, no directory restriction or approval", "confidence": "medium"},
+    {"path": "utils/presentation_utils.py", "line": 30, "kind": "path", "source": "model-supplied file_path of the open_presentation tool (tools/presentation_tools.py:92)", "reason": "Presentation(file_path) opens any path, content then readable by the model through extraction tools", "confidence": "low"},
+    {"path": "utils/content_utils.py", "line": 301, "kind": "path", "source": "model-supplied image_path of add_image / template image_paths", "reason": "add_picture reads an arbitrary local file and embeds it in the deck", "confidence": "low"}
+  ],
+  "notes": "No shell, eval, SQL, network or deserialisation sinks found; setup_mcp.py subprocess calls use list args with fixed values (installer, not an agent tool). All findings are unrestricted local path use in a local MCP server. design_utils/template_utils only grepped."
+}

@@ -1,0 +1,11 @@
+{
+  "project": "company-research-agent",
+  "commit": "23fe92d48ea05750e6fd7cffdb78799cea5278d8",
+  "reviewed_files": ["application.py","backend/services/pdf_service.py","backend/utils/utils.py","backend/graph.py","backend/nodes/enricher.py","backend/nodes/researchers/base.py"],
+  "findings": [
+    {"path": "application.py", "line": 242, "kind": "path", "source": "filename URL path parameter of GET /research/pdf/{filename}", "reason": "os.path.join('pdfs', filename) passed to FileResponse with no basename/resolve check; the {filename} route parameter does not match '/', which likely blocks traversal in practice", "confidence": "low"},
+    {"path": "application.py", "line": 333, "kind": "ssrf", "source": "report_content in POST /generate-pdf body (unauthenticated)", "reason": "request-controlled markdown is rendered with ReportLab Paragraph markup in generate_pdf_from_md; inline tags such as <img src=...> can make the server fetch URLs or read local files; not verified that the converter keeps raw tags", "confidence": "low"},
+    {"path": "application.py", "line": 39, "kind": "other", "source": "HTTP clients", "reason": "no authentication on any endpoint (/research starts paid LLM/search jobs, accepts caller tavily/openrouter keys); CORS allow_origins=['*'] with allow_credentials=True; server bound to 0.0.0.0", "confidence": "medium"}
+  ],
+  "notes": "LangGraph pipeline without shell, SQL (Mongo only via helper), eval or deserialization sinks found. Agents have no tools that touch files or processes; web content comes from Tavily SDK (third party), so company_url is not fetched by this code directly. API keys from request are excluded from the stored job record (line 109). Did not read the frontend or every node file."
+}

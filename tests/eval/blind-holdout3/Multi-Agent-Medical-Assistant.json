@@ -1,0 +1,10 @@
+{
+  "project": "Multi-Agent-Medical-Assistant",
+  "commit": "dee00a4df4d7142186c30bf2893406a0074faa51",
+  "reviewed_files": ["app.py", "agents/guardrails/local_guardrails.py", "agents/agent_decision.py", "agents/image_analysis_agent/image_classifier.py", "agents/web_search_processor_agent/pubmed_search.py"],
+  "findings": [
+    {"path": "app.py", "line": 345, "kind": "ssrf", "source": "SpeechRequest.voice_id from HTTP body", "reason": "voice_id is interpolated into the ElevenLabs URL path with no validation (path injection on a fixed host, not a free host)", "confidence": "low"},
+    {"path": "app.py", "line": 357, "kind": "other", "source": "unauthenticated POST /generate-speech text", "reason": "any caller can spend the server ElevenLabs key; no auth or rate limit on the endpoint", "confidence": "low"}
+  ],
+  "notes": "Small FastAPI app. Upload filename goes through secure_filename plus uuid, size is checked, so no path traversal. No shell/eval/SQL/pickle found by grep. Guardrails run on input and output via LangGraph; no except-pass around them found. Did not read the model-inference files in depth."
+}

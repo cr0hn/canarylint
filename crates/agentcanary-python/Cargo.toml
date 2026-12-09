@@ -1,0 +1,25 @@
+[package]
+name = "agentcanary-python"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "PLACEHOLDER"
+
+[lints]
+workspace = true
+
+[dependencies]
+agentcanary-core = { version = "0.1.0", path = "../agentcanary-core" }
+serde = { workspace = true }
+stacker = "0.1"
+ruff_python_ast = "=0.0.23"
+ruff_python_parser = { version = "=0.0.23", features = ["stacker"] }
+ruff_source_file = "=0.0.23"
+ruff_text_size = "=0.0.23"
+
+[dev-dependencies]
+serde_json = { workspace = true }
+proptest = "1"

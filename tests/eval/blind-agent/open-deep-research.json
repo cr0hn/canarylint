@@ -1,0 +1,11 @@
+{
+  "project": "open-deep-research",
+  "commit": "1b7d2e80db9faa586165c60e09096dbbfd483a64",
+  "reviewed_files": ["src/open_deep_research/deep_researcher.py", "src/open_deep_research/utils.py", "src/open_deep_research/configuration.py", "src/security/auth.py"],
+  "findings": [
+    {"path": "src/open_deep_research/deep_researcher.py", "line": 642, "kind": "untrusted-into-prompt", "what": "final_report_generation_prompt.format(findings=...)", "reason": "Findings compiled from Tavily web pages and MCP tool outputs are formatted into the single instruction message for the final report model with no delimiting or separation from the instructions.", "confidence": "low"},
+    {"path": "src/open_deep_research/deep_researcher.py", "line": 400, "kind": "untrusted-into-prompt", "what": "research_system_prompt.format(mcp_prompt=configurable.mcp_prompt)", "reason": "mcp_prompt comes from runtime configurable (caller supplied) and is placed straight into the researcher system prompt.", "confidence": "low"},
+    {"path": "src/open_deep_research/utils.py", "line": 482, "kind": "remote-trust", "what": "load_mcp_tools server_url from configurable mcp_config.url", "reason": "The MCP server URL is taken from request-time configuration with no scheme check or allowlist (plain http accepted) and the Bearer token is sent to it; auth_required is optional so it may connect with no auth.", "confidence": "medium"}
+  ],
+  "notes": "Reviewed the current graph (clarify, brief, supervisor, researcher, compress, final report), Tavily search tool, MCP loader, configuration and Supabase auth handlers. Iteration limits (max_researcher_iterations, max_react_tool_calls, max_concurrent_research_units) and max_tokens are configured, thread auth with owner filter exists. Only the Tavily search and think tools exist besides configured MCP tools (filtered by an explicit tools list). The legacy/ package was only grepped (no exec/subprocess, tools are search/reflection), not read in full."
+}

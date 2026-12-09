@@ -1,0 +1,2 @@
+[mcp]
+allowed-commands = ["/usr/local/bin/filesystem-server", "/usr/local/bin/docs-server"]

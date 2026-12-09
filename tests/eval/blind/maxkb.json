@@ -1,0 +1,10 @@
+{
+  "project": "maxkb",
+  "commit": "c1a6eb9c7c1715efce19e60d49c1d374d1447e83",
+  "reviewed_files": ["apps/tools/serializers/tool.py", "apps/common/utils/tool_code.py", "apps/common/mcp/config.py", "apps/common/utils/fork.py", "apps/common/utils/provider_request.py", "apps/common/init/init_template.py", "apps/chat/serializers/chat_embed_serializers.py"],
+  "findings": [
+    {"path": "apps/common/utils/tool_code.py", "line": 26, "kind": "code-exec", "source": "user-authored tool code (Tool.code) executed through ToolExecutor.exec_code", "reason": "tools are arbitrary Python by design; containment is the sandbox user plus sandbox.so, and SANDBOX=0 in config disables it, leaving code running as the app user", "confidence": "low"},
+    {"path": "apps/tools/serializers/tool.py", "line": 1320, "kind": "deserialize", "source": "bytes downloaded from a URL checked against ALLOWED_DOWNLOAD_HOSTS", "reason": "pickle load via RestrictedUnpickler with a class allowlist (and allow_redirects=False), so likely not exploitable; recorded only because pickle is used on remote content", "confidence": "low"}
+  ],
+  "notes": "Mature Django app, about 1000 python files; checked sinks by grep and read the main risky paths. Download URLs go through validate_trusted_url, MCP configs are restricted to sse/streamable_http (no stdio command), jinja uses SandboxedEnvironment, model endpoints use an address-validating transport, web crawling goes through a sandboxed requests helper with WEB_SOURCE_ALLOWED_NETWORKS, the Pylint endpoint uses list args. Not reviewed: application/flow step nodes in depth (tool_node, mcp_node), knowledge file upload/download path handling, chat/views auth, SQL in knowledge search (common/db). The Django Template in chat_embed_serializers renders a static embed.js, not user input."
+}

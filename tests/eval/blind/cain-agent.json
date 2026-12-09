@@ -1,0 +1,49 @@
+{
+ "project": "cain-agent",
+ "commit": "2e3f4f1c0c630264d8b6ed3f89d36aa5d900543c",
+ "reviewed_files": [
+  "src/cain_agent/toolchain/executor.py",
+  "src/cain_agent/toolchain/readonly_guard.py",
+  "src/cain_agent/toolchain/registry.py",
+  "src/cain_agent/executor.py",
+  "src/cain_agent/pi_executor.py",
+  "src/cain_agent/scope.py",
+  "src/cain_agent/cli.py",
+  "src/cain_agent/handlers.py"
+ ],
+ "findings": [
+  {
+   "path": "src/cain_agent/toolchain/executor.py",
+   "line": 98,
+   "kind": "other",
+   "source": "target argument of ToolExecutor.execute",
+   "reason": "_check_scope is a stub that always returns True, so the scope check at line 46 never denies; targets outside authorization are executed",
+   "confidence": "high"
+  },
+  {
+   "path": "src/cain_agent/toolchain/executor.py",
+   "line": 59,
+   "kind": "shell",
+   "source": "args list passed to ToolExecutor.execute (solver/model-chosen)",
+   "reason": "subprocess.run([binary]+args) with no shell, but the only filter is ReadonlyGuard regex; curl flags like -o/--output/-T/-XPOST (glued) or nmap --script are not blocked, so the 'read-only' claim is bypassable",
+   "confidence": "low"
+  },
+  {
+   "path": "src/cain_agent/cli.py",
+   "line": 43,
+   "kind": "no-approval",
+   "source": "agent (LLM) Bash tool use",
+   "reason": "DEFAULT_ALLOWED_TOOLS grants Bash with no human approval; only the PreToolUse ScopeGuardHook (scope.py:581) restricts network targets, and purely local commands are explicitly passed through (scope.py:604)",
+   "confidence": "medium"
+  },
+  {
+   "path": "src/cain_agent/scope.py",
+   "line": 604,
+   "kind": "other",
+   "source": "model-issued Bash command",
+   "reason": "commands classified as local-only skip all checks (return {}), so local destructive or file-writing shell commands are allowed by the guard",
+   "confidence": "medium"
+  }
+ ],
+ "notes": "Security-assessment agent; Bash use is by design and gated by a scope hook that is default-deny for network targets. cloud/ (aws/aliyun/tencent/k8s read-only collectors) and multi_agent solver internals were not read in depth (solver is placeholder); report/redact/workspace not audited for path traversal beyond handlers.py artifact writes, which use fixed filenames."
+}

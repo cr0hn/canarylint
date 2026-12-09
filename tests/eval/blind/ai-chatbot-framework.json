@@ -1,0 +1,10 @@
+{
+  "project": "ai-chatbot-framework",
+  "commit": "644bb9626a5986f025b9f81d0a1e362f64b904fa",
+  "reviewed_files": ["backend/acf/workspace.py", "backend/acf/api/routes.py", "backend/acf/agent/tools.py", "backend/acf/sandbox.py", "backend/acf/skills.py", "backend/acf/db.py", "backend/acf/netguard.py (grep)", "backend/acf/docker_proxy.py (header)"],
+  "findings": [
+    {"path": "backend/acf/sandbox.py", "line": 347, "kind": "shell", "source": "model-chosen `command` of the built-in bash tool (agent/tools.py:232)", "reason": "LocalSandbox runs `sh -c command` directly on the host (no container) when the local sandbox adapter is selected; default adapters docker/kubernetes isolate it", "confidence": "low"},
+    {"path": "backend/acf/agent/tools.py", "line": 232, "kind": "no-approval", "source": "model tool call", "reason": "bash tool executes shell commands in the user's sandbox with no human approval gate (sandbox is the only control; by design)", "confidence": "low"}
+  ],
+  "notes": "Mature code. File routes go through workspace.resolve (resolve() + parent check, so symlinks and .. are handled): no traversal found. db.py:607/616 f-string SQL uses constant SECRET_COLUMNS, not tainted. HTTP clients for user URLs go through netguard. Did not read oauth.py, mcp_client.py, home.py, admin.py, acp.py in depth."
+}

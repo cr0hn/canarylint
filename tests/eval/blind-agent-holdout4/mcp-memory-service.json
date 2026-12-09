@@ -1,0 +1,11 @@
+{
+  "project": "mcp-memory-service",
+  "commit": "d83b5cd2e21f6cf70a4549fe769b1c2107f72c2d",
+  "reviewed_files": ["src/mcp_memory_service/mcp_server.py (partial)", "src/mcp_memory_service/harvest/harvester.py (partial)", "src/mcp_memory_service/harvest/auto_capture.py (partial)", "src/mcp_memory_service/harvest/classifier.py (partial)", "src/mcp_memory_service/quality/ai_evaluator.py (partial)", "src/mcp_memory_service/web/dependencies.py (grep)"],
+  "findings": [
+    {"path": "src/mcp_memory_service/harvest/auto_capture.py", "line": 92, "kind": "memory-poisoning", "what": "AutoCapture._store_candidate stores text extracted from live conversation into persistent memory", "reason": "assistant/tool/transcript text is pattern-extracted and stored with only a confidence threshold; no content validation, so injected content persists and is later retrieved into agent context", "confidence": "low"},
+    {"path": "src/mcp_memory_service/harvest/harvester.py", "line": 263, "kind": "memory-poisoning", "what": "harvest_and_store stores LLM-classified transcript candidates via memory_service.store_memory", "reason": "session transcript content (including tool output) goes to persistent memory automatically when dry_run is off, with no validation or approval", "confidence": "low"},
+    {"path": "src/mcp_memory_service/harvest/classifier.py", "line": 291, "kind": "untrusted-into-prompt", "what": "CLASSIFY_PROMPT_TEMPLATE.format with transcript text and context messages", "reason": "untrusted transcript text is composed into the classifier prompt with no delimiting; output only gates memory storage", "confidence": "low"}
+  ],
+  "notes": "This is an MCP server (tool provider), not an agent loop. Network binds are guarded (loopback assertion, MCP_API_KEY/OAuth required, anonymous access off by default) so no exposed-agent or remote-trust finding. Tools store_memory/delete_memory are annotated, memory-only, no shell or filesystem power. Did not read consolidation, web/api routes or ingestion loaders in depth; no per-user isolation review beyond grep."
+}

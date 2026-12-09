@@ -1,0 +1,11 @@
+{
+  "project": "arxiv-mcp-server",
+  "commit": "aeb82ecf0e3d6e44d6d1b0341aaef35be5d19df1",
+  "reviewed_files": ["src/arxiv_mcp_server/server.py","src/arxiv_mcp_server/config.py","src/arxiv_mcp_server/prompts/handlers.py","src/arxiv_mcp_server/tools/alerts.py","src/arxiv_mcp_server/tools/semantic_search.py","src/arxiv_mcp_server/tools/download.py","src/arxiv_mcp_server/tools/export_citations.py"],
+  "findings": [
+    {"path":"src/arxiv_mcp_server/server.py","line":242,"kind":"exposed-agent","what":"streamable HTTP transport mounts the MCP app at /mcp with only DNS-rebinding host/origin checks","reason":"no authentication on the HTTP transport; anyone who can reach HOST:PORT can call download_paper (writes files to storage), watch_topic and the other tools; default HOST is 127.0.0.1 and tools are low-power","confidence":"low"},
+    {"path":"src/arxiv_mcp_server/tools/semantic_search.py","line":159,"kind":"remote-trust","what":"SentenceTransformer(\"sentence-transformers/all-MiniLM-L6-v2\") downloaded from the Hub at runtime","reason":"model pulled by name with no revision pin or hash; no trust_remote_code","confidence":"low"},
+    {"path":"src/arxiv_mcp_server/prompts/handlers.py","line":61,"kind":"untrusted-into-prompt","what":"prompt handlers interpolate client arguments (paper_id, paper_ids, topic, domain) into the returned prompt text via f-strings","reason":"argument values are placed in the prompt with no validation or delimiting, although they come from the MCP client user","confidence":"low"}
+  ],
+  "notes": "MCP server (stdio default). Tools are arXiv search/download/read/citation/alerts, all low-power: downloads write only under STORAGE_PATH, watches write one JSON file, no shell or code execution, no secrets in prompts. Paper text returned by read_paper is untrusted content by nature (not recorded as server fault). Not read: latex*, citation_graph, paper_outline, content, resources."
+}

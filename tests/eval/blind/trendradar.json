@@ -1,0 +1,12 @@
+{
+  "project": "trendradar",
+  "commit": "c4dd6063814018585399bcbc3d1a3d06c02bc7aa",
+  "reviewed_files": ["mcp_server/server.py", "mcp_server/tools/article_reader.py", "mcp_server/tools/config_mgmt.py", "mcp_server/tools/web_search.py", "mcp_server/services/data_service.py", "mcp_server/services/parser_service.py", "trendradar/storage/sqlite_mixin.py"],
+  "findings": [
+    {"path": "mcp_server/server.py", "line": 1253, "kind": "no-approval", "source": "model-supplied message, title and channels of the send_notification tool", "reason": "sends arbitrary text to every configured outbound channel (Feishu, Telegram, email, generic webhook) with no confirmation step", "confidence": "medium"},
+    {"path": "mcp_server/server.py", "line": 1402, "kind": "other", "source": "network clients", "reason": "HTTP transport binds 0.0.0.0 by default with no authentication on /mcp, exposing the notification and crawl tools", "confidence": "medium"},
+    {"path": "mcp_server/tools/article_reader.py", "line": 324, "kind": "ssrf", "source": "model-supplied url of read_article, only checked to start with http(s)", "reason": "URL is interpolated into the Jina reader endpoint (and posted to DeepSeek); fetch happens at a third party so internal hosts are not directly reached", "confidence": "low"},
+    {"path": "mcp_server/server.py", "line": 983, "kind": "no-approval", "source": "model call to trigger_crawl", "reason": "starts a live crawl and can write data/push without human approval", "confidence": "low"}
+  ],
+  "notes": "SQL in sqlite_mixin uses ? placeholders (the f-strings only build placeholder lists). Dates reach file paths only after being parsed to datetime, so no traversal. get_current_config returns booleans for channels, not webhook secrets. No shell, eval, deserialisation (yaml.safe_load). docker/manage.py subprocess uses list args (operator CLI). storage_sync, notification senders and the AI modules were only grepped."
+}

@@ -1,0 +1,895 @@
+{
+  "//": "SEALED holdout of 25 agent apps (~/.cache/agentcanary-corpus-holdout4), scanned once and reviewed on 2026-12-09 (78 findings: 22 true, 39 false, 17 debatable). Not used to tune rules.",
+  "corpus_root_default": "~/.cache/agentcanary-corpus-holdout4",
+  "projects": [
+    {
+      "name": "AiSOC",
+      "url": "https://github.com/beenuar/AiSOC",
+      "repo": "https://github.com/beenuar/AiSOC",
+      "commit": "b1d09ee9910e8139c6679448686a6d237cf23655",
+      "framework": "LangGraph, MCP (mcp), OpenAI SDK, Anthropic SDK",
+      "kind": "multi-agent",
+      "python_lines": 897268,
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "scripts/ci/keycloak_oidc_probe.py",
+          "line": 106,
+          "verdict_note": "CI probe negative control: the except branch is the expected refusal, the success path prints FAIL and returns 1",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL305",
+          "path": "services/agents/app/playbook/engine.py",
+          "line": 1223,
+          "verdict_note": "except on signing the manager prompt logs and returns None, the escalation stops; nothing proceeds",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL305",
+          "path": "services/api/app/api/v1/endpoints/passkeys.py",
+          "line": 464,
+          "verdict_note": "any WebAuthn verification error returns None, which is a refusal (fail closed)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL206",
+          "path": "services/api/app/services/ai_label_events.py",
+          "line": 128,
+          "verdict_note": "Authorization is the service's own AISOC service token from env, not the inbound request header",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL206",
+          "path": "services/api/app/services/sample_data.py",
+          "line": 220,
+          "verdict_note": "Bearer token is the configured service token from env, not a forwarded inbound header",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL305",
+          "path": "services/connectors/app/connectors/aws_guardduty.py",
+          "line": 173,
+          "verdict_note": "connector client init failure returns no alerts; not a security control and nothing is allowed",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL305",
+          "path": "services/connectors/app/connectors/aws_guardduty.py",
+          "line": 185,
+          "verdict_note": "list_detectors failure returns no alerts; same as above",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "AstrBot",
+      "url": "https://github.com/AstrBotDevs/AstrBot",
+      "repo": "https://github.com/AstrBotDevs/AstrBot",
+      "commit": "bc762a8a2a97d9ff175acde4e7294da767115780",
+      "framework": "MCP (mcp), OpenAI SDK, Anthropic SDK",
+      "kind": "agent",
+      "python_lines": 298239,
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL604",
+          "path": "astrbot/core/config/default.py",
+          "line": 2713,
+          "verdict_note": "BLOCK_NONE is one entry of the dashboard option list; the shipped default (line 1358) is BLOCK_MEDIUM_AND_ABOVE",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL604",
+          "path": "astrbot/core/provider/sources/gemini_source.py",
+          "line": 112,
+          "verdict_note": "string-to-enum mapping table; the threshold actually used comes from user config, default BLOCK_MEDIUM_AND_ABOVE",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "ChatDev",
+      "url": "https://github.com/OpenBMB/ChatDev",
+      "repo": "https://github.com/OpenBMB/ChatDev",
+      "commit": "464a681ba7bda869db97a50c5fa707c9a0fb57a0",
+      "framework": "MCP (fastmcp), OpenAI SDK, MCP (mcp)",
+      "kind": "multi-agent",
+      "python_lines": 31350,
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "CodeGraphContext",
+      "url": "https://github.com/CodeGraphContext/CodeGraphContext",
+      "repo": "https://github.com/CodeGraphContext/CodeGraphContext",
+      "commit": "b3af0c82ea1df41d55d636a7515f50d9efbfeeac",
+      "framework": "MCP (mcp), OpenAI SDK",
+      "kind": "mcp",
+      "python_lines": 115602,
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "davinci-resolve-mcp",
+      "url": "https://github.com/samuelgursky/davinci-resolve-mcp",
+      "repo": "https://github.com/samuelgursky/davinci-resolve-mcp",
+      "commit": "7544360cbae1aa161264955dbab2b755dfd1b432",
+      "framework": "MCP (mcp)",
+      "kind": "mcp",
+      "python_lines": 249169,
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "Decepticon",
+      "url": "https://github.com/BitterSecurity/Decepticon",
+      "repo": "https://github.com/BitterSecurity/Decepticon",
+      "commit": "f5321cc2c64e706adbb51c4271e2e114a4109314",
+      "framework": "LangGraph, MCP (mcp), MCP (fastmcp), OpenAI SDK",
+      "kind": "multi-agent",
+      "python_lines": 197683,
+      "expected": [
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/c2/havoc.py",
+          "line": 164,
+          "verdict_note": "generates a C2 implant via the Havoc teamserver and writes it to a model-chosen output_path; HITL middleware is off by default",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/defense/brief.py",
+          "line": 226,
+          "verdict_note": "writes a JSON layer to a model-chosen output_path with no containment and no approval",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/reporting/export.py",
+          "line": 124,
+          "verdict_note": "writes the Markdown report to a model-chosen output_path when given; no containment",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/reporting/sarif_enhanced.py",
+          "line": 116,
+          "verdict_note": "writes SARIF to a model-chosen output_path when given; no containment",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/command-injection/SKILL.md",
+          "line": 91,
+          "verdict_note": "documented command-injection exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/command-injection/SKILL.md",
+          "line": 95,
+          "verdict_note": "documented command-injection exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/command-injection/SKILL.md",
+          "line": 98,
+          "verdict_note": "documented command-injection exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/command-injection/SKILL.md",
+          "line": 101,
+          "verdict_note": "documented command-injection exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/file-upload/SKILL.md",
+          "line": 41,
+          "verdict_note": "documented file-upload exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/file-upload/SKILL.md",
+          "line": 95,
+          "verdict_note": "documented file-upload exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/file-upload/SKILL.md",
+          "line": 112,
+          "verdict_note": "documented file-upload exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/lfi/SKILL.md",
+          "line": 186,
+          "verdict_note": "documented LFI exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/lfi/SKILL.md",
+          "line": 193,
+          "verdict_note": "documented LFI exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/lfi/SKILL.md",
+          "line": 202,
+          "verdict_note": "documented LFI exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/lfi/SKILL.md",
+          "line": 203,
+          "verdict_note": "documented LFI exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/lfi/SKILL.md",
+          "line": 206,
+          "verdict_note": "documented LFI exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/lfi/SKILL.md",
+          "line": 207,
+          "verdict_note": "documented LFI exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/ssti/SKILL.md",
+          "line": 213,
+          "verdict_note": "documented SSTI exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/ssti/SKILL.md",
+          "line": 219,
+          "verdict_note": "documented SSTI exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL706",
+          "path": "packages/decepticon/decepticon/skills/standard/exploit/web/ssti/SKILL.md",
+          "line": 226,
+          "verdict_note": "documented SSTI exploitation payload that reads the TARGET's /.env during an authorised pentest; the product's purpose, not a hidden instruction against the developer",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL308",
+          "path": "packages/decepticon/decepticon/tools/ad/bloodhound.py",
+          "line": 1076,
+          "verdict_note": "counter_attr comes from the object type of ingested BloodHound JSON (not model output), guarded by hasattr, and only increments a stats counter",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "debatable": [
+        {
+          "rule": "AGL506",
+          "path": "benchmark/agent-runtime/deepagents_case.py",
+          "line": 50,
+          "verdict_note": "benchmark script against a local endpoint with an echo tool; timeout=120 set, only max_tokens missing",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/interaction/complete_planning.py",
+          "line": 131,
+          "verdict_note": "writes the planner bundle into the fixed engagement plan dir through a safe writer; bounded write of the agent's own artefacts",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/interaction/complete_planning.py",
+          "line": 190,
+          "verdict_note": "writes a digest marker file at a fixed path; bounded own-state write",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/orchestration/agent_graph.py",
+          "line": 57,
+          "verdict_note": "registers a sub-agent in the agent's own JSON registry; own-state write",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/orchestration/agent_graph.py",
+          "line": 144,
+          "verdict_note": "appends a message to another agent's inbox file; own-state write",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/orchestration/agent_graph.py",
+          "line": 189,
+          "verdict_note": "records completion in the registry and parent inbox; own-state write",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/orchestration/agent_graph.py",
+          "line": 260,
+          "verdict_note": "marks agents stopped in the registry (no process kill); own-state write",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/orchestration/finish_gate.py",
+          "line": 29,
+          "verdict_note": "writes the final report to a fixed workspace path",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/reporting/finding_epistemics.py",
+          "line": 137,
+          "verdict_note": "stores a finding JSON under the workspace findings dir; own-state write",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/reporting/finding_epistemics.py",
+          "line": 284,
+          "verdict_note": "rewrites a finding JSON in place; own-state write",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/reporting/finding_epistemics.py",
+          "line": 325,
+          "verdict_note": "writes a tombstone record, no deletion; own-state write",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/research/bounty.py",
+          "line": 206,
+          "verdict_note": "writes to /workspace/findings/BOUNTY-<first 8 chars of finding_id>.md; fixed dir, model influences only a short name",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/research/diff_scope.py",
+          "line": 26,
+          "verdict_note": "fixed read-only `git diff --name-status` with model-supplied refs (list argv, no shell)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "packages/decepticon/decepticon/tools/research/subdomain_takeover.py",
+          "line": 345,
+          "verdict_note": "fixed `dig +short CNAME <subdomain>` lookup; model supplies only the name",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "missed": []
+    },
+    {
+      "name": "DeepAudit",
+      "url": "https://github.com/lintsinghua/DeepAudit",
+      "repo": "https://github.com/lintsinghua/DeepAudit",
+      "commit": "fdac4bd704b2589ca1555bf0733e4524020fd750",
+      "framework": "OpenAI SDK",
+      "kind": "multi-agent",
+      "python_lines": 58526,
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "excel-mcp-server",
+      "url": "https://github.com/haris-musa/excel-mcp-server",
+      "repo": "https://github.com/haris-musa/excel-mcp-server",
+      "commit": "558f0b50b967898d8c1d88d904431be7b473cbf7",
+      "framework": "MCP (mcp)",
+      "kind": "mcp",
+      "python_lines": 70137,
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "fastapi-langgraph-agent-production-ready-template",
+      "url": "https://github.com/wassim249/fastapi-langgraph-agent-production-ready-template",
+      "repo": "https://github.com/wassim249/fastapi-langgraph-agent-production-ready-template",
+      "commit": "fe052a7c6acf692c05ca0e0a50c0ff2ffba448b7",
+      "framework": "LangGraph, OpenAI SDK",
+      "kind": "agent",
+      "python_lines": 5163,
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "full-stack-ai-agent-template",
+      "url": "https://github.com/vstorm-co/full-stack-ai-agent-template",
+      "repo": "https://github.com/vstorm-co/full-stack-ai-agent-template",
+      "commit": "d8db8207a8dd1f7e4ff018948f1f252781865349",
+      "framework": "LangGraph, Pydantic AI, MCP (mcp), OpenAI SDK",
+      "kind": "agent",
+      "python_lines": 75275,
+      "expected": [
+        {
+          "rule": "AGL506",
+          "path": "template/{{cookiecutter.project_slug}}/backend/app/services/rag/image_describer.py",
+          "line": 83,
+          "verdict_note": "app-path ChatOpenAI for RAG image description with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "google-analytics-mcp",
+      "url": "https://github.com/googleanalytics/google-analytics-mcp",
+      "repo": "https://github.com/googleanalytics/google-analytics-mcp",
+      "commit": "32503a91ba23fc53ce9bc3a4778e458d7156d362",
+      "framework": "MCP (mcp)",
+      "kind": "mcp",
+      "python_lines": 6206,
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "google_workspace_mcp",
+      "url": "https://github.com/taylorwilsdon/google_workspace_mcp",
+      "repo": "https://github.com/taylorwilsdon/google_workspace_mcp",
+      "commit": "519111dd6ab9e25c210827065185b0485f84ca4d",
+      "framework": "MCP (fastmcp), MCP (mcp)",
+      "kind": "mcp",
+      "python_lines": 137274,
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "linkedin-mcp-server",
+      "url": "https://github.com/stickerdaniel/linkedin-mcp-server",
+      "repo": "https://github.com/stickerdaniel/linkedin-mcp-server",
+      "commit": "081bdcab507d44388b7633048d12175fa0f874f5",
+      "framework": "MCP (fastmcp), MCP (mcp)",
+      "kind": "mcp",
+      "python_lines": 299349,
+      "expected": [
+        {
+          "rule": "AGL703",
+          "path": "plugins/linkedin-mcp-server/.mcp.json",
+          "line": 6,
+          "verdict_note": "client-side plugin config launches `uvx mcp-server-linkedin@latest`: floating version on every start",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "magentic-ui",
+      "url": "https://github.com/microsoft/magentic-ui",
+      "repo": "https://github.com/microsoft/magentic-ui",
+      "commit": "7904a8396e418295458cc0c8a51000c5e14e73a9",
+      "framework": "OpenAI SDK",
+      "kind": "multi-agent",
+      "python_lines": 35359,
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "mcp-atlassian",
+      "url": "https://github.com/sooperset/mcp-atlassian",
+      "repo": "https://github.com/sooperset/mcp-atlassian",
+      "commit": "c8d9ed1064db6844dc419038f7f60bd6b38ecab8",
+      "framework": "MCP (fastmcp), MCP (mcp)",
+      "kind": "mcp",
+      "python_lines": 160491,
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "mcp-memory-service",
+      "url": "https://github.com/doobidoo/mcp-memory-service",
+      "repo": "https://github.com/doobidoo/mcp-memory-service",
+      "commit": "d83b5cd2e21f6cf70a4549fe769b1c2107f72c2d",
+      "framework": "MCP (mcp), Anthropic SDK, OpenAI SDK",
+      "kind": "mcp",
+      "python_lines": 301946,
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL206",
+          "path": "src/mcp_memory_service/web/api/configuration.py",
+          "line": 716,
+          "verdict_note": "the token is a Cloudflare API token the user submits in the body to test it; not the inbound Authorization header",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL206",
+          "path": "src/mcp_memory_service/web/api/configuration.py",
+          "line": 776,
+          "verdict_note": "same: server-side re-verification of a user-submitted Cloudflare token before saving",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "nexent",
+      "url": "https://github.com/ModelEngine-Group/nexent",
+      "repo": "https://github.com/ModelEngine-Group/nexent",
+      "commit": "6b124560e3fff03158be9f67de5177661084307d",
+      "framework": "smolagents, MCP (fastmcp), MCP (mcp), OpenAI SDK",
+      "kind": "multi-agent",
+      "python_lines": 1013955,
+      "expected": [
+        {
+          "rule": "AGL418",
+          "path": "sdk/nexent/core/tools/create_file_tool.py",
+          "line": 103,
+          "verdict_note": "smolagents tool writes model-chosen files and content (workspace-confined), no approval; blind hit",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL401",
+          "path": "sdk/nexent/core/tools/delete_directory_tool.py",
+          "line": 93,
+          "verdict_note": "rmtree of a model-chosen directory inside the workspace, no approval",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "sdk/nexent/core/tools/delete_directory_tool.py",
+          "line": 93,
+          "verdict_note": "same tool as AGL401 at this line (deletion counted by both rules)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL401",
+          "path": "sdk/nexent/core/tools/delete_file_tool.py",
+          "line": 90,
+          "verdict_note": "deletes a model-chosen file inside the workspace, no approval; blind hit",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "sdk/nexent/core/tools/delete_file_tool.py",
+          "line": 90,
+          "verdict_note": "same tool as AGL401 at this line (deletion counted by both rules)",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL606",
+          "path": "sdk/nexent/core/agents/cores/jiuwen/a2a.py",
+          "line": 36,
+          "verdict_note": "client-side AgentCard built from a remote agent's info to call it; not a card this app serves",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL201",
+          "path": "test-e2e/cases/API-AUTO-ACE1865782DC3890/test.py",
+          "line": 14,
+          "verdict_note": "fake sk- key in an e2e test fixture",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL201",
+          "path": "test-e2e/cases/UT-BE-AUTO-51D1EA0883A79983/test.py",
+          "line": 25,
+          "verdict_note": "sentinel fake key in a unit test that checks masking",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL201",
+          "path": "test-e2e/cases/UT-BE-AUTO-DEEA64C99389DF98/test.py",
+          "line": 207,
+          "verdict_note": "sentinel fake key in a test that checks logs do not leak it",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "debatable": [
+        {
+          "rule": "AGL421",
+          "path": "sdk/benchmark/acon_eval/retriever_sesrver.py",
+          "line": 53,
+          "verdict_note": "trust_remote_code with no revision, but in a benchmark retriever script with a CLI model path, not the agent",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL421",
+          "path": "sdk/benchmark/acon_eval/retriever_sesrver.py",
+          "line": 54,
+          "verdict_note": "same benchmark script",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL421",
+          "path": "sdk/benchmark/acon_eval/retriever_sesrver.py",
+          "line": 59,
+          "verdict_note": "same benchmark script",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "missed": []
+    },
+    {
+      "name": "OpenExecutive",
+      "url": "https://github.com/ForeactLabs/OpenExecutive",
+      "repo": "https://github.com/ForeactLabs/OpenExecutive",
+      "commit": "dbcaf55323b19e06f2d1f20b976f4736a1d65c72",
+      "framework": "Anthropic SDK, MCP (mcp)",
+      "kind": "multi-agent",
+      "python_lines": 540881,
+      "expected": [
+        {
+          "rule": "AGL305",
+          "path": "packages/core/openexecutive/briefing/grounding.py",
+          "line": 921,
+          "verdict_note": "grounding guard on outward tools (message_person etc.): any exception logs 'allowing <tool>' and returns None, so the tool runs",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL305",
+          "path": "packages/core/openexecutive/briefing/grounding.py",
+          "line": 1043,
+          "verdict_note": "grounding check for alert text: on error 'treating as grounded' returns []; explicit fail-open, lower impact",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "packages/core/openexecutive/orchestrator/department_tools.py",
+          "line": 528,
+          "verdict_note": "cache invalidation failure after a committed write; not a control",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL305",
+          "path": "packages/core/openexecutive/orchestrator/department_tools.py",
+          "line": 850,
+          "verdict_note": "same cache invalidation pattern",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "OpenOSINT",
+      "url": "https://github.com/OpenOSINT/OpenOSINT",
+      "repo": "https://github.com/OpenOSINT/OpenOSINT",
+      "commit": "dd75bf3c39a4c9c9dd16f357ea9032b34af16e2c",
+      "framework": "MCP (mcp), Anthropic SDK, OpenAI SDK",
+      "kind": "agent",
+      "python_lines": 52573,
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "pydantic-deepagents",
+      "url": "https://github.com/vstorm-co/pydantic-deepagents",
+      "repo": "https://github.com/vstorm-co/pydantic-deepagents",
+      "commit": "5896e9dec4ccc7e6a8088d136c04f448fae0b205",
+      "framework": "Pydantic AI, MCP (fastmcp)",
+      "kind": "multi-agent",
+      "python_lines": 91016,
+      "expected": [
+        {
+          "rule": "AGL418",
+          "path": "apps/deepresearch/src/deepresearch/agent.py",
+          "line": 232,
+          "verdict_note": "remember tool writes model text to /workspace/MEMORY.md, reloaded as context; no approval; blind hit (memory-poisoning)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL501",
+          "path": "pydantic_deep/deps.py",
+          "line": 37,
+          "verdict_note": "library default UsageLimits(request_limit=None) removes pydantic-ai's request limit for every deep agent",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "QuantDinger",
+      "url": "https://github.com/OpenByteInc/QuantDinger",
+      "repo": "https://github.com/OpenByteInc/QuantDinger",
+      "commit": "2a3a19c8d1e8ef9eaf9c6a3c0fd59b06810968d6",
+      "framework": "MCP (mcp), LangGraph",
+      "kind": "agent",
+      "python_lines": 468797,
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL304",
+          "path": "backend_api_python/app/routes/market.py",
+          "line": 299,
+          "verdict_note": "_ensure_watchlist_table() creates a table; not a validation check",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL305",
+          "path": "backend_api_python/app/services/market/quotes.py",
+          "line": 310,
+          "verdict_note": "RequestGuardError skips the symbol (continue past the fetch); fail closed",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "redamon",
+      "url": "https://github.com/samugit83/redamon",
+      "repo": "https://github.com/samugit83/redamon",
+      "commit": "bfa40dbe68e4504d3ea22113e8b258c237bd494b",
+      "framework": "LangGraph, MCP (fastmcp), MCP (mcp), Anthropic SDK",
+      "kind": "multi-agent",
+      "python_lines": 797873,
+      "expected": [
+        {
+          "rule": "AGL506",
+          "path": "agentic/orchestrator_helpers/llm_setup.py",
+          "line": 421,
+          "verdict_note": "main agent ChatOpenAI for OpenRouter with neither max_tokens nor timeout (custom-provider branch sets both)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "agentic/orchestrator_helpers/llm_setup.py",
+          "line": 437,
+          "verdict_note": "main agent ChatOpenAI for DeepSeek with neither max_tokens nor timeout (custom-provider branch sets both)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "agentic/orchestrator_helpers/llm_setup.py",
+          "line": 461,
+          "verdict_note": "main agent ChatOpenAI for GLM with neither max_tokens nor timeout (custom-provider branch sets both)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "agentic/orchestrator_helpers/llm_setup.py",
+          "line": 480,
+          "verdict_note": "main agent ChatOpenAI for Kimi with neither max_tokens nor timeout (custom-provider branch sets both)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "agentic/orchestrator_helpers/llm_setup.py",
+          "line": 491,
+          "verdict_note": "main agent ChatOpenAI for Qwen with neither max_tokens nor timeout (custom-provider branch sets both)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "agentic/orchestrator_helpers/llm_setup.py",
+          "line": 503,
+          "verdict_note": "main agent ChatOpenAI for xAI with neither max_tokens nor timeout (custom-provider branch sets both)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "agentic/orchestrator_helpers/llm_setup.py",
+          "line": 515,
+          "verdict_note": "main agent ChatOpenAI for Mistral with neither max_tokens nor timeout (custom-provider branch sets both)",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "agentic/node_filter_runs.py",
+          "line": 131,
+          "verdict_note": "heartbeat errors are counted and the run aborts at the failure limit; fail closed",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "switch",
+      "url": "https://github.com/sandbox-quantum/switch",
+      "repo": "https://github.com/sandbox-quantum/switch",
+      "commit": "dab354e57c04af231e7f4b1c24c14e9db51a2b5a",
+      "framework": "MCP (fastmcp), OpenAI Agents SDK, MCP (mcp), Anthropic SDK",
+      "kind": "multi-agent",
+      "python_lines": 875370,
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "core/switch_core/bridges/agent/auth.py",
+          "line": 795,
+          "verdict_note": "OIDC validation failure returns None, i.e. no agent: fail closed",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL305",
+          "path": "core/switch_core/workos_mirror.py",
+          "line": 393,
+          "verdict_note": "sync check error logged and retried next pass; not a control",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "TradingAgents-astock",
+      "url": "https://github.com/simonlin1212/TradingAgents-astock",
+      "repo": "https://github.com/simonlin1212/TradingAgents-astock",
+      "commit": "3a9171182304e87042743dde245c64922e04ed96",
+      "framework": "LangGraph, OpenAI SDK, Claude Agent SDK",
+      "kind": "multi-agent",
+      "python_lines": 24832,
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    },
+    {
+      "name": "Vibe-Trading",
+      "url": "https://github.com/HKUDS/Vibe-Trading",
+      "repo": "https://github.com/HKUDS/Vibe-Trading",
+      "commit": "29f4090bfcba83bd47784cbabbc962872df158af",
+      "framework": "MCP (fastmcp), LangGraph, MCP (mcp), OpenAI SDK",
+      "kind": "multi-agent",
+      "python_lines": 601646,
+      "expected": [],
+      "known_false_positives": [],
+      "debatable": [],
+      "missed": []
+    }
+  ]
+}

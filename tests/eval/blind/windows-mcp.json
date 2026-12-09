@@ -1,0 +1,12 @@
+{
+  "project": "windows-mcp",
+  "commit": "2c1c2acaf9ffd5e0199944ba957bcab659aedffa",
+  "reviewed_files": ["src/windows_mcp/tools/shell.py","src/windows_mcp/tools/filesystem.py","src/windows_mcp/tools/scrape.py","src/windows_mcp/tools/app.py","src/windows_mcp/powershell/service.py","src/windows_mcp/desktop/service.py","src/windows_mcp/infrastructure/security.py","src/windows_mcp/__main__.py"],
+  "findings": [
+    {"path": "src/windows_mcp/tools/shell.py", "line": 58, "kind": "shell", "source": "command tool argument (model-controlled) of the PowerShell MCP tool", "reason": "passed to PowerShellExecutor.execute_command (powershell -EncodedCommand) with full OS access and no allow-list or in-server human approval; the tool is exposed as an arbitrary command runner by design", "confidence": "high"},
+    {"path": "src/windows_mcp/tools/shell.py", "line": 46, "kind": "no-approval", "source": "PowerShell tool with destructiveHint=True", "reason": "destructive shell tool registered with no confirmation step (relaxed control policy); approval is left to the MCP client", "confidence": "medium"},
+    {"path": "src/windows_mcp/tools/filesystem.py", "line": 58, "kind": "path", "source": "path/destination tool arguments (model-controlled) of FileSystem tool", "reason": "_resolve_path accepts any absolute path or relative path (joined to Desktop, '..' not blocked) for read/write/copy/move/delete with recursive delete; no root confinement", "confidence": "high"},
+    {"path": "src/windows_mcp/tools/app.py", "line": 51, "kind": "shell", "source": "executable and args tool arguments (model-controlled) of the App launch mode", "reason": "any existing file is launched via Popen(shell=False) with arbitrary args and cwd; no allow-list, so it is arbitrary program execution", "confidence": "medium"}
+  ],
+  "notes": "Scrape uses safe_get with validate_url, IP pinning and per-hop redirect validation, so not recorded as SSRF. HTTP transport refuses non-loopback bind without auth key (__main__.py ~898). subprocess calls in __main__.py are installer/mkcert/schtasks helpers with fixed argument lists. Did not read the uia/ package (ctypes COM wrappers), the vdm/, tree/ or overlay modules, nor tools/input.py, registry.py, process.py, clipboard.py (Registry and Process tools are likely similar high-impact tools but not read)."
+}

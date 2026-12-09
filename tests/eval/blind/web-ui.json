@@ -1,0 +1,12 @@
+{
+  "project": "web-ui",
+  "commit": "e5355a0442da4bfd8d01a638ca4e365b844db863",
+  "reviewed_files": ["webui.py","src/agent/deep_research/deep_research_agent.py (grep + tool setup)","src/controller/custom_controller.py","src/utils/mcp_client.py","src/webui/components/deep_research_agent_tab.py","src/webui/components/agent_settings_tab.py","src/webui/webui_manager.py","src/browser/custom_browser.py"],
+  "findings": [
+    {"path": "src/agent/deep_research/deep_research_agent.py", "line": 1013, "kind": "path", "source": "LLM tool-call arguments (file_path/text) of langchain WriteFileTool/ReadFileTool/ListDirectoryTool given to the research LLM", "reason": "tools are constructed with no root_dir, so the model can read, write and list any path on the host; the safe_root_dir check at ~1114 only constrains the save_dir, not these tools", "confidence": "high"},
+    {"path": "src/utils/mcp_client.py", "line": 37, "kind": "code-exec", "source": "MCP server config JSON uploaded through the Gradio UI (mcp_file) with command/args per server", "reason": "MultiServerMCPClient spawns arbitrary stdio commands from uploaded config; Gradio UI has no auth and is launched without auth= (webui.py launch)", "confidence": "medium"},
+    {"path": "webui.py", "line": 17, "kind": "other", "source": "network exposure via --ip", "reason": "demo.launch has no auth; the UI accepts API keys, MCP command config and drives a browser with optional disable_security", "confidence": "low"},
+    {"path": "src/browser/custom_browser.py", "line": 71, "kind": "other", "source": "UI checkbox disable_security", "reason": "adds CHROME_DISABLE_SECURITY_ARGS (disables web security / same-origin) to an agent-driven browser; opt-in", "confidence": "low"}
+  ],
+  "notes": "Gradio app around browser-use. Did not read the browser_use_agent_tab flow line by line nor llm_provider beyond key handling. API keys are read from UI/env and passed to LLM clients; no logging of keys found by grep."
+}

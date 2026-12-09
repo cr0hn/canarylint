@@ -1,0 +1,10 @@
+{
+  "project": "OpenKB",
+  "commit": "ff54396e575ee6feb0113b631a34caa082b441cc",
+  "reviewed_files": ["openkb/agent/query.py","openkb/agent/tools.py","openkb/agent/skill_runner.py","openkb/agent/linter.py","openkb/skill/creator.py","openkb/skill/tools.py","openkb/skill/marketplace.py","openkb/url_ingest.py","openkb/api.py","openkb/api_helpers.py","openkb/config.py"],
+  "findings": [
+    {"path": "openkb/api_helpers.py", "line": 103, "kind": "other", "source": "any HTTP client reaching the openkb-api server", "reason": "require_bearer_token returns without checking when OPENKB_API_TOKEN is unset, so every mutating endpoint (init, add, remove, recompile, chat) is unauthenticated by default", "confidence": "medium"},
+    {"path": "openkb/config.py", "line": 637, "kind": "path", "source": "InitRequest.path from POST /api/v1/init body", "reason": "any absolute path is accepted and resolved verbatim as the directory where a KB (and an .env with api_key) is created; no allow-list", "confidence": "medium"}
+  ],
+  "notes": "Agent tools (read_file, write_file, read_skill, write_skill_file, read_output_or_skill_file) all go through resolve()+is_relative_to checks and write allow-lists (wiki/explorations, output); no shell/eval/pickle/SQL found. url_ingest.fetch_url_to_raw does urlopen on a CLI-supplied URL (user-driven, no SSRF filter, not model-controlled; not recorded). marketplace subprocess uses a list with fixed args. Did not read compiler.py (2372 lines) or cli.py in depth; only grepped them for sinks."
+}

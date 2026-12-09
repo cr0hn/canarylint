@@ -1,0 +1,14 @@
+{
+  "project": "rasagpt",
+  "commit": "2f1051031a3883397879ae113ac9dd35b4c8d0cf",
+  "reviewed_files": ["app/api/llm.py", "app/api/main.py", "app/api/util.py", "app/api/config.py"],
+  "findings": [
+    {"path": "app/api/llm.py", "line": 320, "kind": "untrusted-into-prompt", "what": "system prompt f-string embedding {context_str} (retrieved document chunks) and {organization}", "reason": "text of user-uploaded documents is interpolated directly into the system message with no delimiting or injection handling; sanitize_input only strips single quotes from the user query", "confidence": "high"},
+    {"path": "app/api/main.py", "line": 275, "kind": "memory-poisoning", "what": "POST /document upload (file or url) feeding the vector store", "reason": "uploaded or URL-fetched content is chunked, embedded and stored as Nodes with no validation, and no authentication on the endpoint", "confidence": "medium"},
+    {"path": "app/api/llm.py", "line": 356, "kind": "memory-poisoning", "what": "get_nodes_by_embedding similarity search", "reason": "match_node_* query takes only embedding, threshold and k; no project/organization/user filter, so retrieval is shared across all tenants and any uploaded doc can reach any user's prompt (project is derived afterwards from the first node)", "confidence": "high"},
+    {"path": "app/api/llm.py", "line": 206, "kind": "model-output-trusted", "what": "json.loads(retrieve_llm_response(...)) then tags/is_escalate/message used", "reason": "free-text model output parsed as JSON with only a substring check in sanitize_output (util.py); no schema validation; is_escalate is stored and returned to the channel", "confidence": "low"},
+    {"path": "app/api/main.py", "line": 488, "kind": "exposed-agent", "what": "/webhooks/{channel}/webhook and chat endpoints", "reason": "no auth dependency or middleware anywhere in main.py; the LLM-backed endpoint is open and each call spends OpenAI credits", "confidence": "medium"},
+    {"path": "app/api/llm.py", "line": 405, "kind": "no-limits", "what": "langchain OpenAI(...) call", "reason": "no request_timeout or retry bound set; max_tokens is set but there is no per-user rate limit", "confidence": "low"}
+  ],
+  "notes": "Read llm.py, util.py, upload and route layout of main.py, grep of config for secrets (none hard-coded; provider key comes from env). Did not read models.py, helpers.py, the rasa actions or rasa-credentials in full."
+}

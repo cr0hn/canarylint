@@ -1,0 +1,11 @@
+{
+  "project": "nanobot",
+  "commit": "b75e8f74946e7bb4ed79a646801b8a9b7a1a64b5",
+  "reviewed_files": ["nanobot/agent/tools/shell.py", "nanobot/agent/tools/shell_config.py", "nanobot/execution/processes.py", "nanobot/agent/tools/web.py (grep and _validate_url)", "nanobot/agent/tools/filesystem.py (grep)", "nanobot/config/schema.py (grep)", "nanobot/agent/execution_policy.py"],
+  "findings": [
+    {"path": "nanobot/execution/processes.py", "line": 95, "kind": "shell", "source": "command argument of the exec tool (agent/tools/shell.py execute), chosen by the model", "reason": "Model command string runs through create_subprocess_shell or bash -c; guarded only by a regex deny list (shell.py:193) and optional sandbox, which defaults to '' (off) and the exec tool defaults to enable=True", "confidence": "medium"},
+    {"path": "nanobot/agent/tools/shell.py", "line": 193, "kind": "other", "source": "model-supplied shell command", "reason": "Deny list is regex-based (rm -r, dd if=, mkfs...) and bypassable (e.g. python -c, find -delete, shred); not a real control without the sandbox", "confidence": "low"},
+    {"path": "nanobot/config/schema.py", "line": 458, "kind": "other", "source": "config default", "reason": "restrict_to_workspace defaults to False in the schema (set True only for newly created profiles), so file and shell tools may reach outside the workspace on existing configs", "confidence": "low"}
+  ],
+  "notes": "Large, hardened codebase (544 files). Reviewed the exec tool, its guard and sandbox launcher path, process spawning, web fetch URL validation (redirect and unsafe URL checks exist in execution/http.py, not read in full) and the filesystem tool configuration (path restriction via allowed_dir, not read in full). Not reviewed: mcp.py, channels, webui/remote_ssh.py, cron, self tool, subagents, skills marketplace, update machinery (subprocess with list argv seen only by grep)."
+}

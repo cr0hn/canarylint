@@ -1,0 +1,12 @@
+{
+  "project": "alphastream",
+  "commit": "abc3398c49ac2ad0ff3be34ca787b03c67004ead",
+  "reviewed_files": ["app/core/conversation.py", "app/core/agent_memory.py", "app/core/search_engines.py", "app/analysis/stock_qa.py", "app/web/web_server.py (route heads, 5194-5240, 6405-6420)", "app/core/tools.py (grep)"],
+  "findings": [
+    {"path": "app/core/conversation.py", "line": 276, "kind": "path", "source": "conversation_id from the JSON body of the chat POST (web_server.py:5194) passed to add_message with no validation", "reason": "os.path.join(CONVERSATION_DIR, f'{conversation_id}.json') with '../' reads an arbitrary existing .json file; _save_conversation (line 288) then rewrites it with an appended message (json.dump + os.replace)", "confidence": "medium"},
+    {"path": "app/core/conversation.py", "line": 184, "kind": "path", "source": "conversation_id from the URL of DELETE /api/conversations/<conversation_id>", "reason": "os.remove on a path built from the id; Flask's default converter rejects '/' so traversal is limited, kept for completeness", "confidence": "low"},
+    {"path": "app/core/agent_memory.py", "line": 38, "kind": "path", "source": "stock_code (request/model-supplied, e.g. web_server.py:1124, 5195)", "reason": "f'{stock_code}_history.json' joined to MEMORY_DIR without sanitising; writes (line 239) a JSON file at a traversed path if stock_code reaches save_analysis unvalidated", "confidence": "low"},
+    {"path": "app/web/web_server.py", "line": 7189, "kind": "other", "source": "deployment", "reason": "app.run(host='0.0.0.0') for a Flask app whose routes I saw no authentication on (not verified across all routes)", "confidence": "low"}
+  ],
+  "notes": "Large Flask app (web_server.py ~7000 lines) not read in full. Tools in core/tools.py (@tool) call internal data fetchers; portfolio proposal tools have an approval flow (APPROVAL_REQUIRED) so no no-approval finding. Outbound requests in search_engines.py/stock_qa.py use fixed hosts or the query only as a parameter. importlib at web_server.py:6416 takes a constant list of module names, not tainted."
+}

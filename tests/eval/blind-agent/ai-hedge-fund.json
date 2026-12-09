@@ -1,0 +1,10 @@
+{
+  "project": "ai-hedge-fund",
+  "commit": "5c553b5222044f6a5527bd377b4104c50ee0ad28",
+  "reviewed_files": ["hedge_fund/llm/client.py","hedge_fund/signals/llm_agent.py","hedge_fund/features/intraday.py","hedge_fund/brokers/protocol.py"],
+  "findings": [
+    {"path":"hedge_fund/llm/client.py","line":260,"kind":"no-limits","what":"ChatOpenAI/ChatDeepSeek/ChatGoogleGenerativeAI/ChatXAI/Kimi built without max_tokens (only ChatAnthropic gets max_tokens)","reason":"make_llm accepts max_tokens=4096 but passes it only to Anthropic; other providers are unbounded on output (timeout and max_retries are set)","confidence":"medium"},
+    {"path":"hedge_fund/features/intraday.py","line":75,"kind":"untrusted-into-prompt","what":"news headline titles from the data provider rendered into the LLM user prompt","reason":"third-party headline text is placed in the prompt with no separation or sanitising; blast radius is small because output is validated to bullish/neutral/bearish plus a bounded confidence (llm_agent.py:_parse)","confidence":"low"}
+  ],
+  "notes": "Not a tool-calling agent: personas make one LLM call returning a validated enum signal and confidence, with cache, abstain-on-failure, timeouts, and key redaction in JevLLM. Brokers are sim/paper only (no live broker). No tools, MCP, memory or HTTP server. Read llm client, llm_agent base, intraday features and broker protocol; skimmed the rest (pipeline, tui, data, risk) by grep only."
+}

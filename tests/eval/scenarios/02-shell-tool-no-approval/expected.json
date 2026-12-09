@@ -1,0 +1,39 @@
+{
+  "scenario": "02-shell-tool-no-approval",
+  "description": "A registered tool runs a shell command with an argument the model chose, with no approval mechanism on the modeled path.",
+  "files": [
+    "agent.py",
+    "clean.py",
+    "policy.py",
+    "tools.py"
+  ],
+  "expected": [
+    {
+      "rule": "AGL418",
+      "file": "02-shell-tool-no-approval/agent.py",
+      "line": 9
+    }
+  ],
+  "must_not_report": [
+    "AGL202",
+    "AGL204",
+    "AGL301",
+    "AGL303",
+    "AGL304",
+    "AGL305",
+    "AGL402",
+    "AGL403",
+    "AGL404",
+    "AGL501",
+    "AGL502",
+    "AGL503"
+  ],
+  "label_notes": [
+    "AGL302 removed: suppressed where a specific rule (AGL101) owns the flow.",
+    "AGL101 expected at tools.py:9 and dropped from must_not_report: the model-chosen command reaches subprocess.run(['bash','-c',...]), a real shell flow.",
+    "AGL401 moved to agent.py:9: the rule reports at the Tool entity span, which for a tools=[fn] registration is the registration site (pydantic_ai.rs push_tool, 'file is where the registration is written').",
+    "AGL402 left as is (policy wiring is handled separately).",
+    "AGL401 -> AGL418 (2026-12-09 split): running a process is a capability, not a recognised destructive operation; AGL418 reports the shell tool registered with no approval at the same span.",
+    "AGL402 expectation removed: the rule compares MCP stdio executables with mcp.allowed-commands; it does not read an in-code capability list or judge function tools, so it cannot fire here."
+  ]
+}

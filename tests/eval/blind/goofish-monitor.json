@@ -1,0 +1,60 @@
+{
+ "project": "goofish-monitor",
+ "commit": "b1e30162da05870cf4d89a7598703b2f0b11f9b0",
+ "reviewed_files": [
+  "src/app.py",
+  "src/api/routes/settings.py",
+  "src/api/routes/prompts.py",
+  "src/api/routes/logs.py",
+  "src/api/routes/results.py",
+  "src/api/routes/login_state.py",
+  "src/services/process_service.py",
+  "src/services/result_file_service.py",
+  "src/utils.py",
+  "src/ai_handler.py",
+  "src/infrastructure/external/notification_clients/webhook_client.py"
+ ],
+ "findings": [
+  {
+   "path": "src/api/routes/settings.py",
+   "line": 288,
+   "kind": "ssrf",
+   "source": "JSON body OPENAI_BASE_URL / PROXY_URL of POST /api/settings/ai/test",
+   "reason": "OpenAI client is built from the request-supplied base_url and, when no key is submitted, uses the stored OPENAI_API_KEY (line 295-296), so the server makes an outbound call to an arbitrary host carrying the stored secret",
+   "confidence": "high"
+  },
+  {
+   "path": "src/api/routes/settings.py",
+   "line": 150,
+   "kind": "ssrf",
+   "source": "webhook URL and channel settings in POST /api/settings/notifications/test body",
+   "reason": "request-supplied settings are merged and sent through build_notification_service; webhook_client.py:50/58 does requests.get/post to the supplied URL with supplied headers, no host allow-list",
+   "confidence": "medium"
+  },
+  {
+   "path": "src/app.py",
+   "line": 106,
+   "kind": "other",
+   "source": "any HTTP client",
+   "reason": "API routers (settings, prompts, login_state, results, tasks) are included without any auth dependency or middleware; /auth/status (app.py:144) only checks credentials and gates nothing, so config/secret/prompt writes are unauthenticated",
+   "confidence": "medium"
+  },
+  {
+   "path": "src/api/routes/prompts.py",
+   "line": 52,
+   "kind": "other",
+   "source": "PUT body content to prompts/*.txt",
+   "reason": "unauthenticated write of prompt files that become the LLM instructions for analysis (prompt injection persistence); path is contained by relative_to check so no traversal",
+   "confidence": "low"
+  },
+  {
+   "path": "src/ai_handler.py",
+   "line": 123,
+   "kind": "ssrf",
+   "source": "image URLs from scraped marketplace item data",
+   "reason": "requests.get(url) downloads attacker-influenced image URLs from listings with no host/scheme check",
+   "confidence": "low"
+  }
+ ],
+ "notes": "Not a tool-calling agent framework: a scraper plus LLM scoring service. Subprocess spawn uses create_subprocess_exec with fixed argv (task_name is an argument, not shell). Log/result/prompt file paths are sanitised or contained. SQL f-strings in sqlite_bootstrap use internal table names. Did not read scraper.py (Playwright, 1350 lines), tasks.py in depth, or the web-ui and chrome-extension."
+}

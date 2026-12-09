@@ -1,0 +1,7 @@
+{
+  "project": "chatgpt_telegram_bot",
+  "commit": "3631d6534f2c0d8b834d63c820b71aade52540e8",
+  "reviewed_files": ["bot/config.py", "bot/openai_utils.py", "bot/database.py", "bot/bot.py (grep of sinks, logging, file ops)"],
+  "findings": [],
+  "notes": "No shell, eval, SQL text (MongoDB driver via dict filters), file path from user input, outbound URL from user, or deserialization found. Secrets come from config.yml via safe_load and are not logged (logger.error logs exception text only). Access control is an allowed_telegram_usernames list. bot.py not read line by line; sink grep only. The bot has no tools, so no approval or limit findings."
+}

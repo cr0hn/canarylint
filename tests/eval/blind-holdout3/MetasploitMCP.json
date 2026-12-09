@@ -1,0 +1,15 @@
+{
+  "project": "MetasploitMCP",
+  "commit": "afc792d9ee17540f8a94349b20a3b203e6961a92",
+  "reviewed_files": ["MetasploitMCP.py"],
+  "findings": [
+    {"path": "MetasploitMCP.py", "line": 1304, "kind": "other", "source": "send_session_command tool arg 'command' (model-controlled)", "reason": "arbitrary command run on a compromised Meterpreter session via session.run_with_output with no allowlist or human approval", "confidence": "medium"},
+    {"path": "MetasploitMCP.py", "line": 1329, "kind": "no-approval", "source": "send_session_command tool arg 'command' (model-controlled)", "reason": "arbitrary shell command written to a remote shell session, no allowlist or approval gate", "confidence": "medium"},
+    {"path": "MetasploitMCP.py", "line": 237, "kind": "other", "source": "module option keys/values from run_exploit/run_auxiliary_module/run_post_module tool args", "reason": "console.write(cmd + newline) with 'set KEY VALUE' built from model option dict; keys unquoted, values only shlex-quoted when containing space/quotes, so embedded newline injects extra msfconsole commands", "confidence": "medium"},
+    {"path": "MetasploitMCP.py", "line": 645, "kind": "other", "source": "module_options dict keys and values (tool arg)", "reason": "f-string 'set {key} {val_str}' sent to msfconsole; no newline/charset validation", "confidence": "medium"},
+    {"path": "MetasploitMCP.py", "line": 628, "kind": "other", "source": "module_name tool arg", "reason": "f'use {full_module_path}' sent to console unvalidated (newline injection)", "confidence": "low"},
+    {"path": "MetasploitMCP.py", "line": 40, "kind": "secret-log", "source": "MSF_PASSWORD env var", "reason": "logger.debug logs the Metasploit RPC password in clear", "confidence": "high"},
+    {"path": "MetasploitMCP.py", "line": 991, "kind": "no-approval", "source": "run_exploit tool", "reason": "launches exploits against arbitrary hosts with no human approval", "confidence": "low"}
+  ],
+  "notes": "Read the whole single-file server by grep and targeted sections. output_filename in payload generation is sanitised with basename+regex, so not recorded as path traversal. No subprocess use despite the import. HTTP SSE transport has no authentication seen (low, not recorded)."
+}

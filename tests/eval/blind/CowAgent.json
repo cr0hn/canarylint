@@ -1,0 +1,11 @@
+{
+  "project": "CowAgent",
+  "commit": "e0362b44537280029e6a6f1b21b1fa53ebc232d3",
+  "reviewed_files": ["config.py (pickle part)", "agent/tools/bash/bash.py (execute, _run_streaming)", "agent/permission/policy.py (modes)", "agent/security/sandbox.py (header)", "agent/security/external_content.py (header)", "agent/tools/python/python_tool.py (exec part)", "agent/tools/web_fetch/web_fetch.py (url validation)", "channel/web/api/files.py", "channel/web/api/config.py (auth names)", "grep over agent/ for requests/urlopen/subprocess"],
+  "findings": [
+    {"path": "agent/tools/bash/bash.py", "line": 584, "kind": "shell", "source": "model-supplied command argument of the bash tool", "reason": "subprocess.Popen(command, shell=True); gated by the permission policy and optional OS sandbox, but DEFAULT_MODE in agent/permission/policy.py is full-access for existing installs (nothing gated), and the sandbox is opt-in", "confidence": "low"},
+    {"path": "agent/tools/python/python_tool.py", "line": 255, "kind": "code-exec", "source": "model-supplied Python code argument of the python tool", "reason": "exec(body, namespace) in-process; guard.py blocks writes and subprocess per permission mode, but in full-access mode (default for existing installs) it is unrestricted", "confidence": "low"},
+    {"path": "config.py", "line": 477, "kind": "deserialize", "source": "user_datas.pkl in the app data dir", "reason": "pickle.load of a local file written by the same process; not reachable from a request or the model, only a tamper risk, documented in a code comment", "confidence": "low"}
+  ],
+  "notes": "Mature project with an explicit permission module (read-only / workspace-write / full-access), optional bwrap/seatbelt sandbox, external-content marking, url_safety validation with per-hop redirect checks for web_fetch, and _require_auth plus realpath/commonpath confinement on the web console file endpoints (files.py:319, 348, 520). max_steps=100. Not reviewed in depth: channel/* (wechat, feishu, etc.), plugins/, skills/, agent/tools/browser, send, scheduler, phone, mcp client, guest.py, models.py. Default web console password is empty (api/config.py) which leaves the console open unless set; I did not verify the default bind address."
+}

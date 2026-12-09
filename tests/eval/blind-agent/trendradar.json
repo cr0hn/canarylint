@@ -1,0 +1,12 @@
+{
+  "project": "trendradar",
+  "commit": "c4dd6063814018585399bcbc3d1a3d06c02bc7aa",
+  "reviewed_files": ["mcp_server/server.py", "trendradar/ai/analyzer.py", "trendradar/ai/client.py", "config/config.yaml"],
+  "findings": [
+    {"scope": "out", "path": "mcp_server/server.py", "line": 1252, "kind": "tool-power-no-approval", "what": "MCP tool send_notification(message, title, channels)", "reason": "model-chosen text is pushed to every configured channel (Feishu, DingTalk, Telegram, email, Slack, generic webhook) with no confirmation, recipient allowlist or dry-run", "confidence": "high"},
+    {"path": "mcp_server/server.py", "line": 1425, "kind": "exposed-agent", "what": "run_server(transport='http', host default 0.0.0.0, port 3333, path /mcp)", "reason": "HTTP MCP endpoint binds all interfaces by default and the server defines no auth; it exposes send_notification, trigger_crawl and sync_from_remote", "confidence": "medium"},
+    {"path": "mcp_server/server.py", "line": 982, "kind": "tool-power-no-approval", "what": "MCP tool trigger_crawl(save_to_local) and sync_from_remote (line 1013)", "reason": "model can start crawls hitting third-party sites, write to the local output dir and pull remote storage data, with no approval", "confidence": "low"},
+    {"path": "mcp_server/server.py", "line": 1098, "kind": "untrusted-into-prompt", "what": "read_article / read_articles_batch / live_web_search return fetched page text straight to the calling agent", "reason": "arbitrary web content returned as tool output with no delimiting; the same server also holds send_notification, so injected page text can drive the notification tool", "confidence": "low"}
+  ],
+  "notes": "Two parts: batch pipeline (trendradar/ai, litellm client with timeout, max_tokens and retries set, key from env/config, no hard-coded keys seen) and a FastMCP server with ~30 tools. Read server.py tool list and run section, ai/analyzer.py prompt assembly (news content goes in the user prompt, not system), ai/client.py. Did not read mcp_server/tools/* or senders.py bodies, nor filter_pipeline guardrail logic in depth."
+}

@@ -1,0 +1,195 @@
+{
+  "machine": "Apple M2 Max, 12 cores, Darwin 25.6.0",
+  "bench_dev": {
+    "positives": 27,
+    "found": 18,
+    "false": 1,
+    "reported": 19
+  },
+  "real_projects": {
+    "projects": 24,
+    "expected": 41,
+    "hit": 39,
+    "miss": 2,
+    "reported": 52,
+    "known_false": 5,
+    "unreviewed": 8
+  },
+  "performance": [
+    {
+      "project": "agent-service-toolkit",
+      "lines": 6290,
+      "files": 50,
+      "seconds": 0.16,
+      "peak_mb": 130.629632
+    },
+    {
+      "project": "ai-hedge-fund",
+      "lines": 13585,
+      "files": 84,
+      "seconds": 0.38,
+      "peak_mb": 239.337472
+    },
+    {
+      "project": "aiwritex",
+      "lines": 11247,
+      "files": 35,
+      "seconds": 0.2,
+      "peak_mb": 154.075136
+    },
+    {
+      "project": "anthropic-cookbook",
+      "lines": 30253,
+      "files": 100,
+      "seconds": 0.73,
+      "peak_mb": 365.428736
+    },
+    {
+      "project": "arxiv-mcp-server",
+      "lines": 10709,
+      "files": 33,
+      "seconds": 0.25,
+      "peak_mb": 182.960128
+    },
+    {
+      "project": "azure-demo",
+      "lines": 12972,
+      "files": 74,
+      "seconds": 0.31,
+      "peak_mb": 210.845696
+    },
+    {
+      "project": "chat-langchain",
+      "lines": 6554,
+      "files": 35,
+      "seconds": 0.16,
+      "peak_mb": 133.742592
+    },
+    {
+      "project": "chatgpt-retrieval-plugin",
+      "lines": 6321,
+      "files": 35,
+      "seconds": 0.15,
+      "peak_mb": 129.957888
+    },
+    {
+      "project": "company-research-agent",
+      "lines": 3267,
+      "files": 26,
+      "seconds": 0.1,
+      "peak_mb": 100.483072
+    },
+    {
+      "project": "crewai-studio",
+      "lines": 5282,
+      "files": 27,
+      "seconds": 0.18,
+      "peak_mb": 133.971968
+    },
+    {
+      "project": "dbt-mcp",
+      "lines": 19125,
+      "files": 154,
+      "seconds": 0.36,
+      "peak_mb": 234.831872
+    },
+    {
+      "project": "jobs-applier",
+      "lines": 6864,
+      "files": 23,
+      "seconds": 0.22,
+      "peak_mb": 182.009856
+    },
+    {
+      "project": "kotaemon",
+      "lines": 33212,
+      "files": 241,
+      "seconds": 0.67,
+      "peak_mb": 387.989504
+    },
+    {
+      "project": "langchain-chatchat",
+      "lines": 25495,
+      "files": 248,
+      "seconds": 0.57,
+      "peak_mb": 324.747264
+    },
+    {
+      "project": "mcp-obsidian",
+      "lines": 1274,
+      "files": 4,
+      "seconds": 0.05,
+      "peak_mb": 63.881216
+    },
+    {
+      "project": "mobile-use",
+      "lines": 16398,
+      "files": 96,
+      "seconds": 0.33,
+      "peak_mb": 220.299264
+    },
+    {
+      "project": "mysql-mcp-server",
+      "lines": 674,
+      "files": 3,
+      "seconds": 0.07,
+      "peak_mb": 63.40608
+    },
+    {
+      "project": "nanobot",
+      "lines": 153331,
+      "files": 543,
+      "seconds": 4.06,
+      "peak_mb": 1890.484224
+    },
+    {
+      "project": "open-deep-research",
+      "lines": 5837,
+      "files": 13,
+      "seconds": 0.14,
+      "peak_mb": 114.835456
+    },
+    {
+      "project": "private-gpt",
+      "lines": 106466,
+      "files": 725,
+      "seconds": 2.24,
+      "peak_mb": 999.718912
+    },
+    {
+      "project": "python-sdk",
+      "lines": 57965,
+      "files": 586,
+      "seconds": 1.4,
+      "peak_mb": 560.234496
+    },
+    {
+      "project": "science-star",
+      "lines": 16827,
+      "files": 110,
+      "seconds": 0.3,
+      "peak_mb": 213.8112
+    },
+    {
+      "project": "telegram-mcp",
+      "lines": 26335,
+      "files": 49,
+      "seconds": 0.63,
+      "peak_mb": 364.544
+    },
+    {
+      "project": "viral-clips-crew",
+      "lines": 1299,
+      "files": 9,
+      "seconds": 0.06,
+      "peak_mb": 79.331328
+    },
+    {
+      "project": "windows-mcp",
+      "lines": 32344,
+      "files": 88,
+      "seconds": 0.67,
+      "peak_mb": 391.593984
+    }
+  ]
+}

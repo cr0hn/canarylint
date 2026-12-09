@@ -1,0 +1,20 @@
+{
+  "project": "mcp-atlassian",
+  "commit": "c8d9ed1064db6844dc419038f7f60bd6b38ecab8",
+  "reviewed_files": ["src/mcp_atlassian/servers/jira.py", "src/mcp_atlassian/servers/confluence.py", "src/mcp_atlassian/servers/main.py", "src/mcp_atlassian/utils/decorators.py", "src/mcp_atlassian/utils/io.py"],
+  "findings": [
+    {"scope": "out", "path": "src/mcp_atlassian/servers/jira.py", "line": 2808, "kind": "tool-power-no-approval",
+     "what": "tool delete_issue(issue_key)",
+     "reason": "Deletes a Jira issue with no confirmation step; the only control (READ_ONLY_MODE / ENABLED_TOOLS) is opt-in and off by default", "confidence": "medium"},
+    {"scope": "out", "path": "src/mcp_atlassian/servers/confluence.py", "line": 1231, "kind": "tool-power-no-approval",
+     "what": "tool delete_page",
+     "reason": "Deletes a Confluence page with no approval or confirm parameter; read-only mode is opt-in", "confidence": "medium"},
+    {"scope": "out", "path": "src/mcp_atlassian/servers/confluence.py", "line": 2650, "kind": "tool-power-no-approval",
+     "what": "tool delete_attachment",
+     "reason": "Deletes a Confluence attachment with no approval; read-only mode is opt-in", "confidence": "low"},
+    {"scope": "out", "path": "src/mcp_atlassian/servers/main.py", "line": 378, "kind": "excessive-tools",
+     "what": "_is_tool_enabled: all ~100 Jira and Confluence tools, write ones included, are served unless ENABLED_TOOLS/toolsets/read-only are configured",
+     "reason": "Default exposes every read and write tool (create, update, delete, bulk) to the model; filtering exists but is not applied by default", "confidence": "low"}
+  ],
+  "notes": "Good controls present: check_write_access plus tool filtering by 'write' tag in read-only mode, file reads/writes confined via validate_safe_path/open_confined, OAuth proxy hardening. Jira/Confluence content (issue text, comments) flows back as tool results only. Did not read the oauth_proxy, models, preprocessing or the bulk of the fetcher classes."
+}

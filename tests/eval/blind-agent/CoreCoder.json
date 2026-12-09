@@ -1,0 +1,12 @@
+{
+  "project": "CoreCoder",
+  "commit": "60ebe9ff5a682ad38ed4770ff6f21fdb007d7f08",
+  "reviewed_files": ["corecoder/permissions.py", "corecoder/agent.py", "corecoder/prompt.py", "corecoder/config.py", "corecoder/tools/agent.py", "corecoder/tools/bash.py", "corecoder/mcp.py", "corecoder/mcp_http.py", "corecoder/hooks.py", "corecoder/cli.py"],
+  "findings": [
+    {"path": "corecoder/permissions.py", "line": 54, "kind": "tool-power-no-approval", "what": "\"always\" grant for bash/write_file/edit_file persisted to ~/.corecoder/permissions.json", "reason": "One click grants a whole tool (including bash) permanently across sessions, with no per-command scope; bash only has a denylist warning", "confidence": "low"},
+    {"path": "corecoder/tools/agent.py", "line": 89, "kind": "excessive-tools", "what": "coder sub-agent copies every parent tool (bash, write_file, edit_file, MCP tools)", "reason": "Sub-agent gets the full tool set by default; research mode is opt-in; consent layer is shared, which limits the damage", "confidence": "low"},
+    {"path": "corecoder/prompt.py", "line": 23, "kind": "untrusted-into-prompt", "what": "tool descriptions interpolated into the system prompt", "reason": "MCP tool descriptions come from external servers (mcp.py/mcp_http.py) and land in the system prompt unfiltered", "confidence": "low"},
+    {"path": "corecoder/mcp_http.py", "line": 26, "kind": "remote-trust", "what": "HTTP MCP client accepts plain http:// URLs with static headers", "reason": "Scheme check allows http and https; no TLS requirement, no pinning, for remote MCP servers whose tools join the agent", "confidence": "low"}
+  ],
+  "notes": "Small coding agent with a real consent layer: mutating tools (bash, edit, write, agent, MCP) ask by default, refused when non-interactive, plan mode blocks mutations even with --yes, max_rounds 50 (20 for sub-agents), max_tokens 4096, context trimming, sub-agents share permission and hooks. --yes (allow_all) is explicit opt-in, not recorded. Did not read llm.py retry details, session.py, checkpoints.py, context.py, other tools in full."
+}

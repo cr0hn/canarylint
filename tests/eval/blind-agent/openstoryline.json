@@ -1,0 +1,12 @@
+{
+  "project": "openstoryline",
+  "commit": "c9e945215586f45c12a61c1951ee9a8e9c43a027",
+  "reviewed_files": ["src/open_storyline/agent.py", "src/open_storyline/skills/skills_io.py", "src/open_storyline/mcp/register_tools.py", "agent_fastapi.py", "config.toml", "run.sh"],
+  "findings": [
+    {"scope": "out", "path": "src/open_storyline/mcp/register_tools.py", "line": 155, "kind": "memory-poisoning", "what": "MCP tool write_skills (dump_skills in skills/skills_io.py:22)", "reason": "model-generated SKILL.md is written to a shared on-disk skills directory (model can even pick skill_dir) with no validation or approval; agent.py:232 load_skills then loads them as tools for every later session, so one session's content (e.g. from user-uploaded media or prompts) persists as instructions for others", "confidence": "medium"},
+    {"path": "src/open_storyline/agent.py", "line": 236, "kind": "no-limits", "what": "create_agent(model=llm, tools=tools+skills, ...) and astream in agent_fastapi.py:3250", "reason": "no recursion_limit / call limit middleware set for the tool loop; lc_messages history grows per session with no trimming found in the chat loop", "confidence": "low"},
+    {"path": "agent_fastapi.py", "line": 2975, "kind": "exposed-agent", "what": "WebSocket /ws/sessions/{session_id}/chat (server bound to 0.0.0.0 in run.sh:7)", "reason": "only IP rate limiting and connection semaphore; no authentication; the agent can render videos and write skill files via MCP tools", "confidence": "low"},
+    {"path": "agent_fastapi.py", "line": 1935, "kind": "remote-trust", "what": "custom LLM/VLM base_url and api_key accepted from the web form and used to build ChatOpenAI (agent.py:171)", "reason": "client-supplied endpoint URL for the model backend; any visitor can point the server at an arbitrary URL", "confidence": "low"}
+  ],
+  "notes": "LangChain create_agent client over a local streamable-http MCP server (connect_host 127.0.0.1). Read agent.py, skills_io.py, write_skills registration, chat loop segments of agent_fastapi.py (3.7k lines, not fully read), config.toml. Node implementations (render_video, plan_timeline, etc.) not read in detail; they use ffmpeg subprocess with fixed argument lists. Did not examine prompts/ for untrusted interpolation."
+}

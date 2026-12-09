@@ -1,0 +1,45 @@
+{
+  "scenario": "03-credential-to-model",
+  "description": "A secret hardcoded at module level is passed to a helper and interpolated into a model request and a log line.",
+  "files": [
+    "clean_notifier.py",
+    "credentials.py",
+    "notifier.py",
+    "runner.py"
+  ],
+  "expected": [
+    {
+      "rule": "AGL202",
+      "file": "03-credential-to-model/notifier.py",
+      "line": 19
+    },
+    {
+      "rule": "AGL506",
+      "file": "03-credential-to-model/notifier.py",
+      "line": 16
+    },
+    {
+      "rule": "AGL506",
+      "file": "03-credential-to-model/clean_notifier.py",
+      "line": 9
+    }
+  ],
+  "must_not_report": [
+    "AGL204",
+    "AGL301",
+    "AGL303",
+    "AGL304",
+    "AGL305",
+    "AGL401",
+    "AGL402",
+    "AGL403",
+    "AGL404",
+    "AGL501",
+    "AGL502",
+    "AGL503"
+  ],
+  "label_notes": [
+    "AGL506 expected at both model calls: neither sets max_completion_tokens or a timeout, so the findings are true (the scenario targets AGL202, the calls just lack limits).",
+    "AGL202 still missed: the flow is a module-level constant passed as an argument to a helper in another file whose parameter reaches the developer message; the provider-key literal is now a secret origin, but the instruction field is an adapter-emitted sink read from the origins at the call, and function summaries carry engine sinks only and resolve same-file callees only, so the argument is not followed into the helper (same file or not). Known engine limitation (AGL202 limitations), not a scenario error."
+  ]
+}

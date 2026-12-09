@@ -1,0 +1,11 @@
+{
+  "project": "mcp-obsidian",
+  "commit": "5ee0b84fa8319fd2fdf0db0ee1febb065e712a15",
+  "reviewed_files": ["src/mcp_obsidian/obsidian.py","src/mcp_obsidian/tools.py","src/mcp_obsidian/server.py"],
+  "findings": [
+    {"path": "src/mcp_obsidian/obsidian.py", "line": 213, "kind": "path", "source": "filepath tool argument (model-controlled) of obsidian_delete_file", "reason": "filepath is concatenated into the REST URL path with no validation of '..' segments; confinement depends entirely on the Obsidian Local REST API", "confidence": "low"},
+    {"path": "src/mcp_obsidian/tools.py", "line": 366, "kind": "no-approval", "source": "obsidian_delete_file / obsidian_put_content tools", "reason": "destructive tools only require a model-supplied 'confirm' boolean (delete) or nothing (put overwrites files); no human approval", "confidence": "medium"},
+    {"path": "src/mcp_obsidian/obsidian.py", "line": 14, "kind": "other", "source": "constructor default verify_ssl=False", "reason": "TLS verification disabled for requests carrying the Bearer API key; target is normally localhost", "confidence": "low"}
+  ],
+  "notes": "All three source files read. Same unvalidated filepath pattern applies to get_file_contents (line 79), append_content (125), put_content (189), patch (168) and list_files_in_dir (68); recorded once. No shell, SQL, eval or deserialization. API key is read from env and not logged or returned."
+}

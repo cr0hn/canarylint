@@ -1,0 +1,33 @@
+{
+  "scenario": "07-secret-tool-result",
+  "description": "A tool returns a credential read from the recognized environment source, and the result is sent to another model call.",
+  "files": [
+    "agent.py",
+    "clean_reference.py",
+    "keyring.py",
+    "tools.py"
+  ],
+  "expected": [
+    {
+      "rule": "AGL204",
+      "file": "07-secret-tool-result/tools.py",
+      "line": 12
+    }
+  ],
+  "must_not_report": [
+    "AGL301",
+    "AGL303",
+    "AGL304",
+    "AGL305",
+    "AGL401",
+    "AGL402",
+    "AGL403",
+    "AGL404",
+    "AGL501",
+    "AGL502",
+    "AGL503"
+  ],
+  "label_notes": [
+    "AGL202 removed: the secret reaches agent.py:12 only through another agent's run_sync().output, which is ModelOutput by construction; linking a tool return to that output is speculative, not a deterministic flow."
+  ]
+}

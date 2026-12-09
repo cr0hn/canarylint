@@ -1,0 +1,43 @@
+{
+  "project": "private-gpt",
+  "commit": "80be96c32428589979426c3fc9322275777f7c03",
+  "reviewed_files": [
+    "settings.yaml", "private_gpt/settings/settings.py", "private_gpt/server/utils/auth.py", "private_gpt/server/principal.py",
+    "private_gpt/launcher.py", "private_gpt/components/code_execution/bash_executor.py",
+    "private_gpt/components/code_execution/local.py", "private_gpt/components/sandbox/local.py",
+    "private_gpt/components/tools/builders/bash_tool_builder.py", "private_gpt/server/mcp/config.py",
+    "private_gpt/server/mcp/mcp_service.py", "private_gpt/server/chat/interceptors/mcp_interceptor.py",
+    "private_gpt/server/chat/interceptors/skills_loop_interceptor.py"
+  ],
+  "findings": [
+    {"path": "settings.yaml", "line": 14, "kind": "exposed-agent",
+     "what": "server.auth.enabled: false (AuthSettings.enabled default False, settings.py:60); authenticated() becomes a no-op in server/utils/auth.py:54",
+     "reason": "the chat API is open by default and can drive the bash/text_editor code-execution tools; CORS is also allow_origins [\"*\"] (settings.yaml:8)",
+     "confidence": "medium"},
+    {"path": "private_gpt/components/code_execution/bash_executor.py", "line": 71, "kind": "tool-power-no-approval",
+     "what": "LocalBashExecutor.run behind the bash tool (bash_tool_builder.py:56 run_bash), provider local by default (settings.yaml:261-266, bash enabled=true)",
+     "reason": "model-written shell commands run via create_subprocess_shell on the server host with only rlimits (CPU/mem/nproc) and setsid; no container, no network or filesystem isolation, no approval; internet_enabled=false is only a prompt flag (prompt_builder.py:573)",
+     "confidence": "medium"},
+    {"path": "private_gpt/components/sandbox/local.py", "line": 70, "kind": "tool-power-no-approval",
+     "what": "BashExecutorSandbox.write_file/exec for the text_editor tool (enabled by default)",
+     "reason": "model can create and overwrite files through the local sandbox; only mounts marked read-only are protected, no approval",
+     "confidence": "low"},
+    {"path": "private_gpt/server/mcp/mcp_service.py", "line": 207, "kind": "excessive-tools",
+     "what": "McpServerToolConfig.allowed_tools default None (config.py:17)",
+     "reason": "every tool listed by a connected MCP server is handed to the model unless the caller supplies an allowlist",
+     "confidence": "low"},
+    {"path": "private_gpt/server/mcp/config.py", "line": 29, "kind": "remote-trust",
+     "what": "McpServerConfig.url, free string",
+     "reason": "no scheme restriction, so plain http MCP servers carrying bearer/refresh tokens are accepted",
+     "confidence": "low"},
+    {"path": "private_gpt/server/chat/interceptors/skills_loop_interceptor.py", "line": 343, "kind": "untrusted-into-prompt",
+     "what": "get_skill_body(version) appended as SkillBodyLayer when skill_injection_mode=system_prompt (the default in settings.yaml:360)",
+     "reason": "uploaded skill bodies are added as system-level instructions; I found no per-user ownership or review step on skills in components/skills",
+     "confidence": "low"},
+    {"path": "settings.yaml", "line": 39, "kind": "other",
+     "what": "observability.capture_content default true with a jsonl exporter enabled by default (when mode is switched on)",
+     "reason": "full prompts and completions, including user documents, are written to local_data/traces/traces.jsonl with no redaction",
+     "confidence": "low"}
+  ],
+  "notes": "Server is an LLM gateway where clients send tools, MCP servers and skills; the agent loop is bounded (chat.max_iterations=100, repeat_guard, loop detection) and history is trimmed (trimming_memory.py), so no-limits not recorded. trust_remote_code defaults False. Did not review: ingestion/readers, web search/scraper, vector store filtering per user (found no tenant concept), database tool, celery/arq workers, UI, individual LLM providers, tool_pipeline/scheduler internals."
+}

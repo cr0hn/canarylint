@@ -1,0 +1,7 @@
+{
+  "project": "telegram-mcp",
+  "commit": "8ed6487cb0c10694600be71d946ac83272d62f7e",
+  "reviewed_files": ["telegram_mcp/event_webhooks.py","telegram_mcp/video.py","telegram_mcp/audit.py","telegram_mcp/tools/media.py","telegram_mcp/tools/profile.py","telegram_mcp/runtime.py"],
+  "findings": [],
+  "notes": "Large (26k lines) hardened MCP server; only the sinks found by grep were read, not every tool. File tools (send_file, upload) resolve paths through _resolve_readable_file_path against allowed roots; webhook delivery requires HTTPS:443, resolves and pins to global IPs only (SSRF checked); ffmpeg runs via create_subprocess_exec without a shell; audit log records ids/outcome, not secrets; tools carry destructiveHint/readOnlyHint annotations and a read-only exposed-tools mode exists. Approval is delegated to the MCP client (no in-server confirmation), not recorded as a finding. Not reviewed: messages.py, groups.py, chats.py, folders.py, contacts.py, transcription.py bodies, session_string_generator.py, migrate_session.py."
+}

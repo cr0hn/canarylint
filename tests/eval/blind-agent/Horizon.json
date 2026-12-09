@@ -1,0 +1,11 @@
+{
+  "project": "Horizon",
+  "commit": "95d29a89cb5b988e5df5e39f5a3321dc57c4d290",
+  "reviewed_files": ["src/processing/tools.py", "src/ai/enricher.py", "src/ai/prompting/analysis.py", "src/ai/prompting/enrichment.py", "src/ai/prompting/common.py", "src/ai/client.py", "src/mcp/server.py", "src/mcp/service.py", "src/mcp/horizon_adapter.py"],
+  "findings": [
+    {"path": "src/mcp/server.py", "line": 349, "kind": "tool-power-no-approval", "what": "MCP tool hz_send_webhook", "reason": "Model-callable tool sends an outbound webhook (message) with model-chosen summary text to the configured endpoint, no confirmation", "confidence": "low"},
+    {"path": "src/mcp/server.py", "line": 150, "kind": "other", "what": "MCP tools take horizon_path/config_path from the caller", "reason": "The model picks the directory from which .env and mcp.secrets.json are loaded into the process environment (horizon_adapter.load_environment) and which config is used; no confinement shown", "confidence": "low"},
+    {"path": "src/ai/prompting/enrichment.py", "line": 168, "kind": "untrusted-into-prompt", "what": "item_context(): scraped title, author, URL, content and comments", "reason": "Fetched web content is concatenated into the user prompt (not the system prompt) with an UNTRUSTED_INPUT_RULE in the system prompt; only a soft mitigation, and the same text drives tool planning (web_search queries)", "confidence": "low"}
+  ],
+  "notes": "Horizon is a news aggregator with a fixed LLM pipeline, not an autonomous agent. Enrichment tool registry is an explicit allowlist (web_search, history_search) with per-block allowed tools, MAX_TOOL_REQUESTS cap and pydantic ToolPlan validation, so no tool-power finding there. Scraped content goes in the user message, system prompts are profile files. MCP server is stdio only. Did not read scrapers, services/email|wechat, storage or the profiles/skills directories in depth."
+}

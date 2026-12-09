@@ -1,0 +1,10 @@
+{
+  "project": "pr-agent",
+  "commit": "c5af43a14fc9830574e37edce3b7a85a31d68555",
+  "reviewed_files": ["pr_agent/git_providers/gerrit_provider.py", "pr_agent/git_providers/git_provider.py (clone)", "pr_agent/git_providers/bitbucket_server_provider.py (clone)", "pr_agent/servers/gerrit_server.py", "pr_agent/algo/output_sinks.py (validation helper)", "pr_agent/algo/prompt_fragments.py (grep)", "pr_agent/algo/cli_args.py (grep)"],
+  "findings": [
+    {"path": "pr_agent/git_providers/gerrit_provider.py", "line": 112, "kind": "other", "source": "refspec/project from the authenticated Gerrit webhook body (Item.refspec, Item.project)", "reason": "refspec is passed as a positional argument to git fetch with no '--' separator or leading-dash check, so an option-looking value is parsed by git; the route requires configured basic auth, so only an authorised caller reaches it", "confidence": "low"},
+    {"path": "pr_agent/git_providers/git_provider.py", "line": 598, "kind": "other", "source": "repo_url taken from the git provider / PR URL", "reason": "git clone argv list (no shell) without '--' before the URL; option injection only if a leading-dash URL can reach it", "confidence": "low"}
+  ],
+  "notes": "Mature, hardened codebase. All subprocess calls use argv lists with timeouts and credentials passed via GIT_CONFIG env. Jinja rendering uses SandboxedEnvironment everywhere found by grep. yaml uses a safe loader. Webhook servers reject unauthenticated requests (gerrit, gitea, github, bitbucket JWT). Outbound sink URLs require https and disable redirects. CLI/comment config overrides are filtered via forbidden_cli_args (not audited in depth). I did not read the 60k lines line by line; coverage is grep of dangerous sinks plus the server auth paths of gerrit; gitlab, github_app, azure and bitbucket servers were only grep-checked."
+}

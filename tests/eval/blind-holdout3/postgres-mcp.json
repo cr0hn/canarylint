@@ -1,0 +1,11 @@
+{
+  "project": "postgres-mcp",
+  "commit": "03c9b31684c178dff0a4139811626411083cebf6",
+  "reviewed_files": ["src/postgres_mcp/server.py", "src/postgres_mcp/explain/explain_plan.py", "src/postgres_mcp/sql/sql_driver.py (grep)", "src/postgres_mcp/top_queries/top_queries_calc.py (grep)"],
+  "findings": [
+    {"path": "src/postgres_mcp/server.py", "line": 425, "kind": "sql", "source": "execute_sql tool arg 'sql' (model-controlled)", "reason": "model SQL executed verbatim; in default UNRESTRICTED mode there is no read-only check and the tool is registered destructiveHint only, no approval", "confidence": "high"},
+    {"path": "src/postgres_mcp/explain/explain_plan.py", "line": 163, "kind": "sql", "source": "explain_query tool arg 'sql' (model-controlled)", "reason": "f'EXPLAIN (...) {query}' executed; with analyze=True the statement is really run, so a DML/DDL string is executed in unrestricted mode (restricted mode goes through SafeSqlDriver)", "confidence": "medium"},
+    {"path": "src/postgres_mcp/explain/explain_plan.py", "line": 220, "kind": "sql", "source": "explain_query tool arg 'sql' with hypothetical_indexes", "reason": "f-string concatenates hypopg setup statements and EXPLAIN plus raw query text in one multi-statement string; stacked statements pass through in unrestricted mode", "confidence": "medium"}
+  ],
+  "notes": "Metadata tools (list_objects, get_object_details) use SafeSqlDriver.execute_param_query with bound/quoted params, not recorded. Restricted mode uses SafeSqlDriver with an AST allowlist (safe_sql.py, not audited in depth). Index/health/top_queries tools build SQL from constants and ints; not found tainted. Hypothetical index definitions are passed through param_sql_to_query as literals, not recorded."
+}

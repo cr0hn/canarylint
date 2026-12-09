@@ -1,0 +1,9 @@
+{
+  "project": "redamon",
+  "commit": "bfa40dbe68e4504d3ea22113e8b258c237bd494b",
+  "reviewed_files": ["agentic/project_settings.py", "agentic/decision_check.py", "agentic/mcp_registry.py", "agentic/mcp_toolset_guard.py", "agentic/api.py", "agentic/orchestrator.py", "agentic/tools.py"],
+  "findings": [
+    {"path": "agentic/mcp_registry.py", "line": 134, "kind": "remote-trust", "what": "user-configured stdio MCP server command (npx/uvx/pip launched)", "reason": "the stdio command and args are free-form with no version pin or hash requirement, so a floating package can be pulled and run next to the agent; env is scrubbed with env -i which limits but does not pin", "confidence": "low"}
+  ],
+  "notes": "Offensive-security agent that is powerful by design, but the code is heavily guarded: DANGEROUS_TOOLS (kali_shell, execute_code, metasploit, hydra...) require human confirmation (REQUIRE_TOOL_CONFIRMATION default True, re-authorized via decision_check fail-closed), approval gates for exploitation phases, MAX_ITERATIONS=100 and per-member 10, RoE gate, per-call timeouts, endpoint auth via llm_guard dependencies, CORS scoped. Not recorded: tool confirmation and approval can be switched off per project (documented setting, default on). Did not review webapp (TypeScript), recon/ scanners, agentic/prompts, skills, tradecraft internals, or memory code in depth; untrusted scan output reaching prompts is partly handled by prompt_safety.py which I did not read."
+}

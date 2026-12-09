@@ -1,0 +1,12 @@
+{
+  "project": "fara",
+  "commit": "a675d6d61c41c47ae87bacefeab22caad18e3e84",
+  "reviewed_files": ["src/fara/fara_7b/fara_agent.py","src/fara/fara_7b/browser/playwright_controller.py","src/fara/fara_7b/browser/browser_bb.py","src/fara/environments/playwright/environment.py","src/fara/agents/fara/fara15_agent.py","src/fara/run_fara.py"],
+  "findings": [
+    {"path": "src/fara/fara_7b/fara_agent.py", "line": 471, "kind": "ssrf", "source": "model-generated visit_url action argument (influenced by page content)", "reason": "any http(s)/file:// URL is passed to page.goto with no host or scheme filtering, so the model can open file:// or internal addresses and read them back via screenshots", "confidence": "medium"},
+    {"path": "src/fara/agents/fara/fara15_agent.py", "line": 789, "kind": "ssrf", "source": "model-generated visit_url action argument", "reason": "same unrestricted file:// / http(s) navigation in the 1.5 agent", "confidence": "low"},
+    {"path": "src/fara/fara_7b/fara_agent.py", "line": 365, "kind": "no-approval", "source": "model-driven browser actions (type, click, visit_url) in the 7b agent loop", "reason": "the 7b agent has no critical-point or human-approval check (only max_rounds, default 10); run_fara.py enables critical_points only for the 1.5 agent", "confidence": "low"},
+    {"path": "src/fara/fara_7b/browser/playwright_controller.py", "line": 357, "kind": "path", "source": "download.suggested_filename from a remote server", "reason": "joined into downloads_folder and passed to save_as without basename normalization (Playwright already sanitizes in most versions)", "confidence": "low"}
+  ],
+  "notes": "Browser-automation agent; no shell, SQL, eval, pickle or HTTP handlers in src/. subprocess.Popen in browser_bb/environment starts Xvfb with fixed args. Did not read webeval/ (evaluation harness, rubric agents) beyond file-size listing, nor the prompts."
+}

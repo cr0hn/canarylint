@@ -1,0 +1,13 @@
+{
+  "project": "agno-scout",
+  "commit": "088a8ebb3d0e4764e3f30937345ea3753d5990a8",
+  "reviewed_files": ["scout/agent.py","scout/contexts.py","scout/settings.py","scout/instructions.py","app/main.py","app/router.py"],
+  "findings": [
+    {"path": "scout/contexts.py", "line": 226, "kind": "tool-power-no-approval", "what": "DatabaseContextProvider(crm) with write sql_engine=get_sql_engine()", "reason": "Model gets update_crm with a read-write engine that can run DDL/DML; destructive-op confirmation is only a prompt line (instructions.py:39,113), no code-level approval", "confidence": "medium"},
+    {"path": "scout/contexts.py", "line": 226, "kind": "memory-poisoning", "what": "Multi-user CRM tables isolated by user_id only through prompt text", "reason": "Tenant scoping is 'Scope every query to user_id = {user_id}' in instructions.py:65,95; the engine has no row-level security or enforced filter, so a prompt-injected model can read/write other users' rows", "confidence": "medium"},
+    {"path": "scout/contexts.py", "line": 174, "kind": "memory-poisoning", "what": "Writable shared company wiki (WikiContextProvider id=knowledge) alongside web/Slack/Drive providers", "reason": "Agent can write pages from web or Slack content into a store later read by all users, no validation or review step", "confidence": "low"},
+    {"path": "scout/contexts.py", "line": 170, "kind": "excessive-tools", "what": "WorkspaceContextProvider(root=SCOUT_FS_ROOT) where root is the whole project directory", "reason": "Model-driven filesystem access rooted at the repo root (parents[1]) rather than a dedicated data directory; may expose example.env/config", "confidence": "low"},
+    {"path": "scout/agent.py", "line": 33, "kind": "no-limits", "what": "Agent(...) with no tool_call_limit or model timeout/max tokens", "reason": "Single agent with many providers and OpenAIResponses with defaults; no cap on tool calls per run", "confidence": "low"}
+  ],
+  "notes": "Read all of scout/ and app/. The custom router is protected by agno auth dependency; AgentOS authorization on in prd. The sub-agent tools live inside the installed agno package, not read. Did not read evals/, docs/, scripts/."
+}

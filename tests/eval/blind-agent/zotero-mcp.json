@@ -1,0 +1,13 @@
+{
+  "project": "zotero-mcp",
+  "commit": "c0193115e6023de267fa6ff22ba69aefb5c3ca5c",
+  "reviewed_files": ["src/zotero_mcp/toolsets.py", "src/zotero_mcp/tools/write.py", "src/zotero_mcp/tools/annotations.py", "src/zotero_mcp/tools/local_auth.py", "src/zotero_mcp/embeddings/providers/huggingface.py", "src/zotero_mcp/cli.py"],
+  "findings": [
+    {"scope": "out", "path": "src/zotero_mcp/tools/write.py", "line": 5233, "kind": "tool-power-no-approval", "what": "tool zotero_attach_file (file_path param)", "reason": "The model can pass any absolute local regular file path and it is uploaded to the Zotero library (cloud storage), with no directory confinement or confirmation", "confidence": "medium"},
+    {"scope": "out", "path": "src/zotero_mcp/tools/write.py", "line": 1140, "kind": "tool-power-no-approval", "what": "tool zotero_manage_collection action='delete' (and deprecated zotero_delete_collection at line 1242)", "reason": "Permanently deletes a collection and its subcollections (Zotero has no trash for collections) with no confirm flag, unlike merge_duplicates which defaults to dry run", "confidence": "medium"},
+    {"scope": "out", "path": "src/zotero_mcp/tools/annotations.py", "line": 2719, "kind": "tool-power-no-approval", "what": "tool zotero_delete_annotation", "reason": "Permanent, irreversible delete (per its own description) with no confirmation step", "confidence": "medium"},
+    {"path": "src/zotero_mcp/embeddings/providers/huggingface.py", "line": 35, "kind": "remote-trust", "what": "SentenceTransformer(model_name, trust_remote_code=True)", "reason": "Executes custom code from a Hugging Face model repo chosen by configuration, with no revision pinned", "confidence": "medium"},
+    {"path": "src/zotero_mcp/toolsets.py", "line": 151, "kind": "excessive-tools", "what": "default profile exposes the whole core surface including write/delete tools", "reason": "A read-only research session gets every write and delete tool unless ZOTERO_MCP_TOOLSETS or read-only config is set by the user", "confidence": "low"}
+  ],
+  "notes": "Reviewed the toolset gating, the delete/merge/attach tools, local write authorization, HTTP guard in cli.py (auth token and loopback checks exist, not recorded) and the embedding loader. Controls seen and not recorded: zotero_delete_item goes to recoverable Trash, merge_duplicates is dry-run with plan_token, local writes need a user dialog. Not reviewed: semantic_search/chroma (per-user separation is N/A, single-user), pdf/epub parsers, citation_import network fetches, batch_update."
+}

@@ -1,0 +1,11 @@
+{
+  "project": "OpenMontage",
+  "commit": "ba0f204eabf9e9e7ecbc7ad2f14a0c4988e39745",
+  "reviewed_files": ["tools/graphics/math_animate.py", "tools/analysis/video_downloader.py (partial)", "tools/provider_jobs.py", "tools/video/_shared.py (partial)", "tools/capture/* (grep)", "tools/publishers/export_bundle.py (partial)", "backlot/server.py (routes)", "tools/video/hyperframes_compose.py (subprocess calls)"],
+  "findings": [
+    {"path": "tools/graphics/math_animate.py", "line": 350, "kind": "code-exec", "source": "scene_code tool argument (LLM or prompt-influenced Python) written to a file and run by the manim CLI", "reason": "protection is only an AST denylist of imports/names/dunders and the schema offers allow_unsafe_code=true to skip it entirely; the file itself says it is not a sandbox", "confidence": "high"},
+    {"path": "tools/analysis/video_downloader.py", "line": 276, "kind": "ssrf", "source": "url tool argument (model-chosen)", "reason": "yt-dlp downloads any URL the model passes, with no host/scheme allowlist, and writes into a model-chosen output_dir", "confidence": "medium"},
+    {"path": "tools/publishers/export_bundle.py", "line": 159, "kind": "path", "source": "video_path and export_dir tool arguments", "reason": "paths are expanded and used for copy/write with no confinement to the project directory", "confidence": "low"}
+  ],
+  "notes": "Tool-based video pipeline with ~100 tools under tools/. Subprocess calls found use argv lists (no shell=True anywhere outside tests by grep). Provider download URLs come from provider API responses, not the model, and provider_jobs.py requires https. backlot server binds with TrustedHostMiddleware and guards file routes with resolve()+relative_to. Many tools take input/output file paths from the model (ffmpeg wrappers); only a sample were read, so path findings are likely under-counted. No human-approval mechanism exists in the repo for the paid or publishing tools (publishers, provider video generation) and I did not record it as a finding because the framework here is prompt-driven (agent instruction files) rather than a Python agent loop."
+}

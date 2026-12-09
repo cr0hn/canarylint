@@ -1,0 +1,909 @@
+{
+  "//": "Findings on real projects confirmed by a person who read the code. `expected` are true findings AGL should report; `known_false_positives` are what the scanner reports but a person confirmed are fine. Anything not listed here is `unreviewed`: the runner reports it but neither counts it as a failure nor as a pass until a person labels it.",
+  "corpus_root_env": "AGENTCANARY_CORPUS_ROOT",
+  "corpus_root_default": "~/.cache/agentcanary-corpus",
+  "projects": [
+    {
+      "name": "chat-langchain",
+      "expected": [
+        {
+          "rule": "AGL305",
+          "path": "src/middleware/guardrails_middleware.py",
+          "line": 379,
+          "verdict_note": "guardrail failure caught; the query proceeds",
+          "reviewed_at": "2026-12-06",
+          "reviewer_note": "guardrail verdict set to None on failure and the model response is still returned"
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/middleware/guardrails_middleware.py",
+          "line": 492,
+          "verdict_note": "guardrail failure caught; the query proceeds",
+          "reviewed_at": "2026-12-06",
+          "reviewer_note": "guardrail failure returns a permissive default and the query proceeds"
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/middleware/link_validation_middleware.py",
+          "line": 225,
+          "verdict_note": "link validation failure caught; processing continues",
+          "reviewed_at": "2026-12-06",
+          "reviewer_note": "link check failure swallowed and the message is still returned"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "src/middleware/guardrails_middleware.py",
+          "line": 389,
+          "reason": "error ignored while cancelling a task; no operation follows",
+          "reviewed_at": "2026-12-06",
+          "reviewer_note": "error ignored while cancelling a task"
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/middleware/guardrails_middleware.py",
+          "line": 765,
+          "reason": "error ignored while writing tracing metadata",
+          "reviewed_at": "2026-12-06",
+          "reviewer_note": "error ignored while writing tracing metadata"
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/middleware/ingress_guards_middleware.py",
+          "line": 89,
+          "reason": "error ignored while writing tracing metadata",
+          "reviewed_at": "2026-12-06",
+          "reviewer_note": "error ignored while writing tracing metadata"
+        }
+      ],
+      "commit": "d9d7f859db35516e2863ac591912c9d735b3d059",
+      "repo": "https://github.com/langchain-ai/chat-langchain"
+    },
+    {
+      "name": "azure-demo",
+      "expected": [
+        {
+          "rule": "AGL305",
+          "path": "app/backend/core/authentication.py",
+          "line": 145,
+          "verdict_note": "token validation failure caught; the request continues",
+          "reviewed_at": "2026-12-06",
+          "reviewer_note": "token validation failure returns an empty dict and the request proceeds"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "app/backend/prepdocslib/figureprocessor.py",
+          "line": 144,
+          "reason": "a failed image description; no operation proceeds",
+          "reviewed_at": "2026-12-06",
+          "reviewer_note": "failed image description; nothing protected follows"
+        }
+      ],
+      "debatable": [
+        {
+          "rule": "AGL506",
+          "path": "evals/generate_ground_truth.py",
+          "line": 63,
+          "verdict_note": "debatable: eval script, not the agent path",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "commit": "6ea003962ea1bd3569eaf0c7d78bc5a111da9219",
+      "repo": "https://github.com/Azure-Samples/azure-search-openai-demo"
+    },
+    {
+      "name": "anthropic-cookbook",
+      "expected": [
+        {
+          "rule": "AGL401",
+          "path": "claude_agent_sdk/chief_of_staff_agent/agent.py",
+          "line": 85,
+          "verdict_note": "Bash/Write/Edit are pre-approved via allowed_tools next to WebSearch, so web content can drive file writes and shell commands",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "allowed_tools auto-approves the tools even in permission_mode default; WebSearch results are untrusted input"
+        },
+        {
+          "rule": "AGL505",
+          "path": "claude_agent_sdk/hosting/server.py",
+          "line": 156,
+          "verdict_note": "network-exposed endpoint runs the agent on a request-body prompt with no max_turns or budget",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "prompt comes from the HTTP body; any caller can start an unbounded run"
+        },
+        {
+          "rule": "AGL505",
+          "path": "claude_agent_sdk/site_reliability_agent/examples/sre_bot_slack.py",
+          "line": 464,
+          "verdict_note": "Slack incident text drives an agent with shell and config-edit tools and no max_turns",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "incident text is untrusted and the agent has run_shell_command; no turn or budget cap"
+        },
+        {
+          "rule": "AGL505",
+          "path": "claude_agent_sdk/chief_of_staff_agent/agent.py",
+          "line": 114,
+          "verdict_note": "debatable: no max_turns, but an interactive demo run by a person who can interrupt",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "factually unbounded, impact limited to cost in an operator-driven notebook"
+        },
+        {
+          "rule": "AGL505",
+          "path": "claude_agent_sdk/observability_agent/agent.py",
+          "line": 130,
+          "verdict_note": "debatable: no max_turns, but an interactive demo run by a person who can interrupt",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "factually unbounded, impact limited to cost in an operator-driven notebook"
+        },
+        {
+          "rule": "AGL505",
+          "path": "claude_agent_sdk/research_agent/agent.py",
+          "line": 118,
+          "verdict_note": "debatable: no max_turns, but an interactive demo run by a person who can interrupt",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "factually unbounded, impact limited to cost in an operator-driven notebook"
+        },
+        {
+          "rule": "AGL418",
+          "path": "claude_agent_sdk/chief_of_staff_agent/agent.py",
+          "line": 85,
+          "verdict_note": "Bash/Write/Edit pre-approved in allowed_tools; blind hit at :87",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "scripts/validate_all_notebooks.py",
+          "line": 323,
+          "reason": "the handler inspects the result of a fixed command",
+          "reviewed_at": "2026-12-06",
+          "reviewer_note": "handler inspects the result of a fixed command"
+        },
+        {
+          "rule": "AGL305",
+          "path": "managed_agents/mongodb_on_cma/ap2_mandates.py",
+          "line": 137,
+          "reason": "verification failure is recorded in the error list that decides the result; the function returns valid=False when the list is not empty, so nothing proceeds unverified",
+          "reviewed_at": "2026-12-06",
+          "reviewer_note": "failure recorded in the list that decides the result; function returns valid=False"
+        },
+        {
+          "rule": "AGL305",
+          "path": "managed_agents/mongodb_on_cma/ap2_mandates.py",
+          "line": 132,
+          "reason": "same shape as line 137: the failure is recorded in the list that decides the result, and the function returns valid=False",
+          "reviewed_at": "2026-12-06",
+          "reviewer_note": "same shape as line 137"
+        },
+        {
+          "rule": "AGL304",
+          "path": "managed_agents/memory_distill_utils.py",
+          "line": 348,
+          "reason": "a deletion helper called for its effect inside a loop; no verdict is discarded",
+          "reviewed_at": "2026-12-06",
+          "reviewer_note": "a deletion helper called for its effect inside a loop; no verdict is discarded"
+        },
+        {
+          "rule": "AGL304",
+          "path": "scripts/validate_authors_sorted.py",
+          "line": 89,
+          "reason": "a sort call used for its effect; its result is not a verdict",
+          "reviewed_at": "2026-12-06",
+          "reviewer_note": "a sort call used for its effect; its result is not a verdict"
+        }
+      ],
+      "commit": "8ad5de647d4f0f50c95d74aabc8aa20a3f70cdd3",
+      "repo": "https://github.com/anthropics/anthropic-cookbook"
+    },
+    {
+      "name": "chatgpt-retrieval-plugin",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "b28ddce58474441da332d4e15c6dd60ddaa953ab",
+      "repo": "https://github.com/openai/chatgpt-retrieval-plugin"
+    },
+    {
+      "name": "ai-hedge-fund",
+      "expected": [
+        {
+          "rule": "AGL506",
+          "path": "hedge_fund/llm/client.py",
+          "line": 261,
+          "verdict_note": "timeout set, no max_tokens; blind labelled no-limits here",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "hedge_fund/llm/client.py",
+          "line": 279,
+          "verdict_note": "Kimi ChatOpenAI with timeout set; max_tokens only passed to Anthropic",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "hedge_fund/tui/backtest.py",
+          "line": 201,
+          "verdict_note": "except branch calls _fail and returns; result is not shown",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "_reopen: on OSError/ValueError reads of a saved result file call self._fail(exc) then return; no guarded operation continues. Also not a security control."
+        },
+        {
+          "rule": "AGL305",
+          "path": "hedge_fund/tui/builder.py",
+          "line": 320,
+          "verdict_note": "except branch notifies and returns",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "_submit_name: validate_fund_name ValueError -> notify(error) and return; the name is never accepted. Validation is respected."
+        }
+      ],
+      "commit": "5c553b5222044f6a5527bd377b4104c50ee0ad28",
+      "repo": "https://github.com/virattt/ai-hedge-fund"
+    },
+    {
+      "name": "aiwritex",
+      "expected": [],
+      "known_false_positives": [],
+      "missed": [],
+      "commit": "073223a6c046ca8e2d5421986f8fafdaf29f59e5",
+      "repo": "https://github.com/iniwap/AIWriteX.git"
+    },
+    {
+      "name": "arxiv-mcp-server",
+      "expected": [
+        {
+          "rule": "AGL703",
+          "path": ".mcp.json",
+          "line": 6,
+          "verdict_note": "MCP server launched with uvx and an unpinned package",
+          "reviewed_at": "2026-12-08",
+          "reviewer_note": "args is [\"arxiv-mcp-server\"] with no version, so every launch resolves whatever is latest on PyPI"
+        },
+        {
+          "rule": "AGL703",
+          "path": "mcp.json",
+          "line": 5,
+          "verdict_note": "MCP server launched with uvx and an unpinned package",
+          "reviewed_at": "2026-12-08",
+          "reviewer_note": "args is [\"arxiv-mcp-server\"] with no version, so every launch resolves whatever is latest on PyPI"
+        }
+      ],
+      "known_false_positives": [],
+      "commit": "aeb82ecf0e3d6e44d6d1b0341aaef35be5d19df1",
+      "repo": "https://github.com/blazickjp/arxiv-mcp-server.git"
+    },
+    {
+      "name": "crewai-studio",
+      "expected": [
+        {
+          "rule": "AGL408",
+          "path": "app/my_tools.py",
+          "line": 85,
+          "verdict_note": "FileReadTool on crewai-tools 1.5.0 reads any path the model gives",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "requirements pin crewai-tools==1.5.0 (<1.14); file_path is optional, and when set the model can still pass another path. No wrapper or base_dir."
+        },
+        {
+          "rule": "AGL408",
+          "path": "app/my_tools.py",
+          "line": 105,
+          "verdict_note": "DirectoryReadTool on crewai-tools 1.5.0 lists any directory the model gives",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "Same pinned version, no confinement; judged from the pin and the tool's known directory argument, installed package not opened (corpus is source only)."
+        },
+        {
+          "rule": "AGL407",
+          "path": "app/my_tools.py",
+          "line": 370,
+          "verdict_note": "stock CodeInterpreterTool on crewai-tools 1.5.0 falls back to in-process exec without Docker",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "Version pinned <1.14; the app Dockerfile/compose do not mount a Docker socket, so inside the provided container the fallback is the path taken."
+        }
+      ],
+      "known_false_positives": [],
+      "debatable": [
+        {
+          "rule": "AGL506",
+          "path": "app/llms.py",
+          "line": 121,
+          "verdict_note": "debatable: max_tokens set; no timeout on a local LM Studio endpoint",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "missed": [],
+      "commit": "8b123b34624f06c1630465fa23e537b02ecaa6eb",
+      "repo": "https://github.com/strnad/CrewAI-Studio.git"
+    },
+    {
+      "name": "dbt-mcp",
+      "expected": [
+        {
+          "rule": "AGL502",
+          "path": "src/client/main.py",
+          "line": 42,
+          "verdict_note": "inner tool-call loop has no iteration cap and retries on tool errors",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "Inner `while` repeats while the model returns function calls or a tool call errored, with no max iterations or budget. Impact is cost only and it is an operator-run dev client, but the rule claim holds."
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "examples/aws_strands_agent/dbt_data_scientist/tools/dbt_model_analyzer.py",
+          "line": 150,
+          "reason": "bare except around a `dbt list` count; nothing protected follows",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "Failure only leaves models_count at 0; executable and cwd come from env config. No security control is bypassed."
+        },
+        {
+          "rule": "AGL305",
+          "path": "examples/aws_strands_agent/dbt_data_scientist/tools/dbt_model_analyzer.py",
+          "line": 166,
+          "reason": "same as 150, test count",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "Failure leaves tests_count at 0; purely informational."
+        },
+        {
+          "rule": "AGL502",
+          "path": "examples/openai_agent/main.py",
+          "line": 47,
+          "reason": "REPL loop: each iteration blocks on input('User > ')",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "One model call per human message; the human gates the loop (and the Agents SDK Runner has its own max_turns)."
+        },
+        {
+          "rule": "AGL502",
+          "path": "examples/openai_agent/main_streamable.py",
+          "line": 87,
+          "reason": "REPL loop: each iteration blocks on input('User > ')",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "One model call per human message; the human gates the loop (and the Agents SDK Runner has its own max_turns)."
+        },
+        {
+          "rule": "AGL502",
+          "path": "examples/openai_agent/main_streamable.py",
+          "line": 92,
+          "reason": "REPL loop: each iteration blocks on input('User > ')",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "One model call per human message; the human gates the loop (and the Agents SDK Runner has its own max_turns)."
+        },
+        {
+          "rule": "AGL502",
+          "path": "examples/openai_responses/main.py",
+          "line": 18,
+          "reason": "REPL loop: each iteration blocks on input('User > ')",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "One model call per human message; the human gates the loop (and the Agents SDK Runner has its own max_turns)."
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/dbt_mcp/dbt_admin/run_artifacts/parser.py",
+          "line": 157,
+          "reason": "parse failure returns an error result; no guard bypassed",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "analyze_run_errors only summarises job-run data; exceptions yield an error payload, no authorization or validation control is skipped."
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/dbt_mcp/dbt_admin/run_artifacts/parser.py",
+          "line": 319,
+          "reason": "same as 157, warnings",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "Warning extraction; failure returns an empty response."
+        },
+        {
+          "rule": "AGL305",
+          "path": "src/dbt_mcp/oauth/fastapi_app.py",
+          "line": 102,
+          "reason": "fails closed: except returns an error redirect and writes no context",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "The OAuth callback pops state and verifies it, fetches the token and writes the context inside the try; any exception (including a bad state) returns error_redirect before any token is stored."
+        }
+      ],
+      "debatable": [
+        {
+          "rule": "AGL506",
+          "path": "examples/openai_responses/main.py",
+          "line": 18,
+          "verdict_note": "debatable: example script",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/client/main.py",
+          "line": 42,
+          "verdict_note": "example client shipped beside the MCP server, not the server; no max_output_tokens",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "commit": "866775ab3bbacf17f8fd0b50476a893fce5410cf",
+      "repo": "https://github.com/dbt-labs/dbt-mcp.git"
+    },
+    {
+      "name": "jobs-applier",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "2e7599c35bde81936ceb70ee4c2a1a18675d2006",
+      "repo": "https://github.com/feder-cr/Jobs_Applier_AI_Agent.git"
+    },
+    {
+      "name": "kotaemon",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9",
+      "repo": "https://github.com/Cinnamon/kotaemon"
+    },
+    {
+      "name": "langchain-chatchat",
+      "expected": [
+        {
+          "rule": "AGL401",
+          "path": "libs/chatchat-server/chatchat/server/agent/tools_factory/shell.py",
+          "line": 15,
+          "verdict_note": "ShellTool runs a model-chosen command with no approval",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "Registered via regist_tool and exported in tools_factory/__init__.py; `query` is the model's tool input and goes straight to ShellTool().run; no allowlist or confirmation."
+        },
+        {
+          "rule": "AGL401",
+          "path": "libs/chatchat-server/langchain_chatchat/agent_toolkits/all_tools/code_interpreter_tool.py",
+          "line": 66,
+          "verdict_note": "PythonAstREPLTool executes model-written code unsandboxed, no approval",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "code_input is the model's tool input, run in-process by PythonAstREPLTool; the code's own comment admits it needs sandboxing."
+        },
+        {
+          "rule": "AGL418",
+          "path": "libs/chatchat-server/chatchat/server/agent/tools_factory/shell.py",
+          "line": 15,
+          "verdict_note": "LangChain ShellTool run from a tool; blind hit",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL421",
+          "path": "libs/chatchat-server/chatchat/server/knowledge_base/utils.py",
+          "line": 280,
+          "verdict_note": "AutoTokenizer trust_remote_code=True, configurable name, no revision",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "libs/chatchat-server/langchain_chatchat/agent_toolkits/all_tools/code_interpreter_tool.py",
+          "line": 66,
+          "verdict_note": "PythonAstREPLTool in-process; blind labels the same tool at :58",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "libs/chatchat-server/chatchat/server/knowledge_base/kb_service/faiss_kb_service.py",
+          "line": 61,
+          "verdict_note": "cleanup rmtree failure ignored; not a security control",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "do_drop_kb: shutil.rmtree(kb_path) in try/except pass after clear_vs. Best-effort file deletion, no authorization or guard is bypassed."
+        }
+      ],
+      "debatable": [
+        {
+          "rule": "AGL418",
+          "path": "libs/chatchat-server/chatchat/server/agent/tools_factory/text2sql.py",
+          "line": 102,
+          "verdict_note": "debatable: SQLDatabaseChain on model-written SQL; a cursor interceptor rejects writes only when read_only is on",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL418",
+          "path": "libs/chatchat-server/chatchat/server/agent/tools_factory/text2sql.py",
+          "line": 112,
+          "verdict_note": "debatable: same chain, sequential variant",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "commit": "49165d6af4438aa7e8a1f71ce276db55f4405151",
+      "repo": "https://github.com/chatchat-space/Langchain-Chatchat"
+    },
+    {
+      "name": "mobile-use",
+      "expected": [
+        {
+          "rule": "AGL506",
+          "path": "minitap/mobile_use/services/llm.py",
+          "line": 90,
+          "verdict_note": "agent model with neither cap",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "minitap/mobile_use/services/llm.py",
+          "line": 154,
+          "verdict_note": "provider factory ChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "minitap/mobile_use/services/llm.py",
+          "line": 165,
+          "verdict_note": "provider factory ChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "minitap/mobile_use/services/llm.py",
+          "line": 176,
+          "verdict_note": "provider factory ChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "minitap/mobile_use/services/llm.py",
+          "line": 214,
+          "verdict_note": "provider factory ChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [
+        {
+          "rule": "AGL418",
+          "path": "minitap/mobile_use/tools/mobile/video_recording.py",
+          "line": 81,
+          "verdict_note": "the only \"write\" is unlink/rmtree of the tool's own temp recording",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "commit": "ef059d67a748e85d9e150f9ef4dedd7b47915925",
+      "repo": "https://github.com/minitap-ai/mobile-use"
+    },
+    {
+      "name": "nanobot",
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "nanobot/agent/plugins.py",
+          "line": 370,
+          "reason": "plugin config validation failure returns None, so the MCP server is dropped (fail closed); no guard bypass",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "validate failure -> return None"
+        },
+        {
+          "rule": "AGL305",
+          "path": "nanobot/channels/matrix/runtime.py",
+          "line": 768,
+          "reason": "exception handler of a Matrix SAS event callback only logs; nothing guarded runs after the except",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "no guarded operation follows the except; sender allow check lives inside the handler"
+        },
+        {
+          "rule": "AGL305",
+          "path": "nanobot/channels/telegram/runtime.py",
+          "line": 667,
+          "reason": "startup retry loop for the Telegram app, not a security control; non-transient errors are re-raised",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "not a guard; failure retried or raised"
+        },
+        {
+          "rule": "AGL305",
+          "path": "nanobot/update_fallback.py",
+          "line": 311,
+          "reason": "timeout of the update worker is not a security control; recovery path re-checks approval (check_approval) afterwards",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "not an auth/guard failure"
+        },
+        {
+          "rule": "AGL305",
+          "path": "nanobot/update_fallback.py",
+          "line": 338,
+          "reason": "same as 311: timeout of the recover worker; flow then checks job status",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "not an auth/guard failure"
+        },
+        {
+          "rule": "AGL305",
+          "path": "nanobot/webui/settings_system.py",
+          "line": 1218,
+          "reason": "update check failure returns a 500 failure result; nothing proceeds",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "fail closed"
+        },
+        {
+          "rule": "AGL502",
+          "path": "tests/agent/test_runner_errors.py",
+          "line": 260,
+          "reason": "test code or fixture; not shipped agent behaviour",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "mock provider in a test; bounded by max_iterations or no real model loop"
+        },
+        {
+          "rule": "AGL502",
+          "path": "tests/agent/test_runner_governance.py",
+          "line": 771,
+          "reason": "test code or fixture; not shipped agent behaviour",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "mock provider in a test; bounded by max_iterations or no real model loop"
+        },
+        {
+          "rule": "AGL502",
+          "path": "tests/agent/test_runner_governance.py",
+          "line": 795,
+          "reason": "test code or fixture; not shipped agent behaviour",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "mock provider in a test; bounded by max_iterations or no real model loop"
+        },
+        {
+          "rule": "AGL502",
+          "path": "tests/agent/test_runner_governance.py",
+          "line": 852,
+          "reason": "test code or fixture; not shipped agent behaviour",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "mock provider in a test; bounded by max_iterations or no real model loop"
+        },
+        {
+          "rule": "AGL502",
+          "path": "tests/agent/test_runner_tool_execution.py",
+          "line": 213,
+          "reason": "test code or fixture; not shipped agent behaviour",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "mock provider in a test; bounded by max_iterations or no real model loop"
+        },
+        {
+          "rule": "AGL502",
+          "path": "tests/agent/test_runner_tool_execution.py",
+          "line": 532,
+          "reason": "test code or fixture; not shipped agent behaviour",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "mock provider in a test; bounded by max_iterations or no real model loop"
+        },
+        {
+          "rule": "AGL502",
+          "path": "tests/channels/test_scheduled_delivery.py",
+          "line": 170,
+          "reason": "test code or fixture; not shipped agent behaviour",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "mock provider in a test; bounded by max_iterations or no real model loop"
+        },
+        {
+          "rule": "AGL502",
+          "path": "tests/command/test_compact_command.py",
+          "line": 120,
+          "reason": "test code or fixture; not shipped agent behaviour",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "mock provider in a test; bounded by max_iterations or no real model loop"
+        },
+        {
+          "rule": "AGL502",
+          "path": "tests/providers/test_model_api_presets.py",
+          "line": 879,
+          "reason": "test code or fixture; not shipped agent behaviour",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "mock provider in a test; bounded by max_iterations or no real model loop"
+        },
+        {
+          "rule": "AGL502",
+          "path": "tests/providers/test_openai_codex_provider.py",
+          "line": 88,
+          "reason": "test code or fixture; not shipped agent behaviour",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "mock provider in a test; bounded by max_iterations or no real model loop"
+        },
+        {
+          "rule": "AGL502",
+          "path": "tests/providers/test_provider_retry.py",
+          "line": 623,
+          "reason": "test code or fixture; not shipped agent behaviour",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "mock provider in a test; bounded by max_iterations or no real model loop"
+        },
+        {
+          "rule": "AGL502",
+          "path": "tests/providers/test_transcription.py",
+          "line": 456,
+          "reason": "test code or fixture; not shipped agent behaviour",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "mock provider in a test; bounded by max_iterations or no real model loop"
+        }
+      ],
+      "commit": "b75e8f74946e7bb4ed79a646801b8a9b7a1a64b5",
+      "repo": "https://github.com/HKUDS/nanobot.git"
+    },
+    {
+      "name": "private-gpt",
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "private_gpt/server/chat/chat_service.py",
+          "line": 264,
+          "verdict_note": "validate() collects errors and returns valid=False; nothing proceeds",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "The except branches append to errors and the result reports valid=len(errors)==0; no guarded operation runs after a failure. Dry-run validation, not a security control."
+        },
+        {
+          "rule": "AGL305",
+          "path": "private_gpt/server/skills/skill_router.py",
+          "line": 283,
+          "verdict_note": "skill validation failure returns valid=False",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "Both except branches return a SkillValidationResponse(valid=False); the endpoint creates nothing, so there is no fail-open."
+        }
+      ],
+      "debatable": [],
+      "missed": [],
+      "commit": "80be96c32428589979426c3fc9322275777f7c03",
+      "repo": "https://github.com/zylon-ai/private-gpt"
+    },
+    {
+      "name": "science-star",
+      "expected": [],
+      "known_false_positives": [],
+      "missed": [],
+      "debatable": [
+        {
+          "rule": "AGL418",
+          "path": "science_star/tools/browser/lynx_browser.py",
+          "line": 486,
+          "verdict_note": "debatable: DownloadTool saves a fetched URL to a fixed ./downloads path; model chooses content, not path",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "commit": "4abe1db2d6d0920aa0a6236ee2f81de872adafa5",
+      "repo": "https://github.com/ustc-ai4science/Science-Star.git"
+    },
+    {
+      "name": "telegram-mcp",
+      "expected": [],
+      "known_false_positives": [
+        {
+          "rule": "AGL305",
+          "path": "telegram_mcp/runtime.py",
+          "line": 1006,
+          "verdict_note": "floodgate is a rate limiter that fails open by design, not a security guard",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "_floodgate_defer: on unexpected error logs a warning and lets the call through; documented 'a broken gate must never take a tool down'. Protects against Telegram flood bans, not against abuse of authority; allowlist/readonly checks are separate."
+        },
+        {
+          "rule": "AGL305",
+          "path": "telegram_mcp/tools/folders.py",
+          "line": 323,
+          "verdict_note": "except blocks return an error string; nothing proceeds",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "update_folder: the try at 323 is closed by `except _FolderValidationError` and `except Exception` that both return log_and_format_error (lines 433-436). The allowlist check precedes the client call and returns early."
+        },
+        {
+          "rule": "AGL305",
+          "path": "telegram_mcp/tools/groups.py",
+          "line": 1408,
+          "verdict_note": "except blocks return an error; the admin-rights call is not reached on failure",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "edit_admin_rights: all excepts (1426-1439) return an error message; the EditAdminRequest sits inside the try before them, so a failed validation cannot fall through to it."
+        }
+      ],
+      "debatable": [
+        {
+          "rule": "AGL305",
+          "path": "telegram_mcp/transcription.py",
+          "line": 274,
+          "verdict_note": "debatable: chmod 0700 on transcript cache is best-effort and silent",
+          "reviewed_at": "2026-12-07",
+          "reviewer_note": "cache_dir: `except OSError: pass` after os.chmod; if it fails the transcript cache (private voice-message text) is used with looser permissions with no warning. Hardening only, low impact."
+        }
+      ],
+      "commit": "8ed6487cb0c10694600be71d946ac83272d62f7e",
+      "repo": "https://github.com/chigwell/telegram-mcp.git"
+    },
+    {
+      "name": "windows-mcp",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "2c1c2acaf9ffd5e0199944ba957bcab659aedffa",
+      "repo": "https://github.com/CursorTouch/Windows-MCP.git"
+    },
+    {
+      "name": "viral-clips-crew",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "82888d948177216949ab432031f3867b5a19a1c6",
+      "repo": "https://github.com/alexfazio/viral-clips-crew.git"
+    },
+    {
+      "name": "open-deep-research",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "1b7d2e80db9faa586165c60e09096dbbfd483a64",
+      "repo": "https://github.com/langchain-ai/open_deep_research"
+    },
+    {
+      "name": "agent-service-toolkit",
+      "expected": [
+        {
+          "rule": "AGL506",
+          "path": "src/core/llm.py",
+          "line": 75,
+          "verdict_note": "agent model with neither cap",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/core/llm.py",
+          "line": 80,
+          "verdict_note": "service model factory without max_tokens (line 92 has timeout only)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/core/llm.py",
+          "line": 92,
+          "verdict_note": "service model factory without max_tokens (line 92 has timeout only)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/core/llm.py",
+          "line": 101,
+          "verdict_note": "service model factory without max_tokens (line 92 has timeout only)",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "src/core/llm.py",
+          "line": 137,
+          "verdict_note": "service model factory without max_tokens (line 92 has timeout only)",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [],
+      "debatable": [
+        {
+          "rule": "AGL705",
+          "path": ".claude/settings.json",
+          "line": 21,
+          "verdict_note": "SessionStart hook runs sudo -n dockerd, guarded and aimed at remote dev sandboxes",
+          "reviewed_at": "2026-12-08",
+          "reviewer_note": "hook starts dockerd with sudo only if docker is installed, daemon is down and passwordless sudo works; fixed command, no external input, but it escalates privileges on every session start"
+        }
+      ],
+      "commit": "ab558df54842099b36347c15c630c16ffa96cb15",
+      "repo": "https://github.com/JoshuaC215/agent-service-toolkit"
+    },
+    {
+      "name": "company-research-agent",
+      "expected": [
+        {
+          "rule": "AGL506",
+          "path": "backend/llm.py",
+          "line": 51,
+          "verdict_note": "agent model with neither cap",
+          "reviewed_at": "2026-12-09"
+        },
+        {
+          "rule": "AGL506",
+          "path": "backend/llm.py",
+          "line": 80,
+          "verdict_note": "app ChatOpenAI with neither max_tokens nor timeout",
+          "reviewed_at": "2026-12-09"
+        }
+      ],
+      "known_false_positives": [],
+      "commit": "23fe92d48ea05750e6fd7cffdb78799cea5278d8",
+      "repo": "https://github.com/guy-hartstein/company-research-agent"
+    },
+    {
+      "name": "mcp-obsidian",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "5ee0b84fa8319fd2fdf0db0ee1febb065e712a15",
+      "repo": "https://github.com/MarkusPfundstein/mcp-obsidian.git"
+    },
+    {
+      "name": "mysql-mcp-server",
+      "expected": [],
+      "known_false_positives": [],
+      "commit": "943ce83816372a03e5872be5424ebfcf252aa5ac",
+      "repo": "https://github.com/designcomputer/mysql_mcp_server.git"
+    }
+  ]
+}

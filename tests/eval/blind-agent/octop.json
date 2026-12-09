@@ -1,0 +1,11 @@
+{
+  "project": "octop",
+  "commit": "1fad07515d1be6494ed4870f2bff39d9e7a47a16",
+  "reviewed_files": ["src/octop/infra/cron/tools.py","src/octop/infra/cron/delivery.py","src/octop/infra/agents/octop_api.py","src/octop/infra/agents/security/hitl_session.py","src/octop/infra/agents/settings/tool_catalog.py","src/octop/infra/agents/settings/runtime_limits.py","src/octop/infra/agents/manager.py","src/octop/infra/connectors/builder.py","src/octop/infra/connectors/gateway/adapters/agently_cli.py","src/octop/infra/knowledge/tools.py"],
+  "findings": [
+    {"path": "src/octop/infra/cron/tools.py", "line": 253, "kind": "tool-power-no-approval", "what": "tool cronjob_create exposes allow_all=True to the model", "reason": "the model can create a persistent agent job whose runs skip tool approval (delivery.py stamps HitlSessionPolicy allow_all), so one call turns off HITL for all later runs", "confidence": "medium"},
+    {"path": "src/octop/infra/cron/tools.py", "line": 200, "kind": "tool-power-no-approval", "what": "tool cronjob_create with task_type=script and inline script source taken from the model", "reason": "model-written Python/shell script is stored and executed on a schedule; I found no approval predicate for cronjob_create in interrupt_on (only the octop_api write tool and connector writes are gated)", "confidence": "low"},
+    {"path": "src/octop/infra/agents/manager.py", "line": 4999, "kind": "excessive-tools", "what": "every agent gets all six cronjob tools (create/update/delete/run_now) plus knowledge tools by default", "reason": "full cron management attached to each non-team agent without a per-agent narrowing, only an owner check on the job", "confidence": "low"}
+  ],
+  "notes": "Large, mature project (HITL interrupt_on, per-thread approval policy, recursion_limit via max_iters, peer-agent middleware, backend-outside-user-root checks, untrusted-content notes on connector tools). Covered cron tools, octop_api tool, HITL wiring, tool catalog, connector builder. Not read in depth: team/peer ask_agent middleware, memory_shared_access (memory poisoning/cross-user filter not assessed), knowledge ingestion, mobile tools, plugins, ACP runners, dashboard, desktop. loopback HTTPS verify=False in connectors/builder.py:291 judged out of scope (loopback only)."
+}

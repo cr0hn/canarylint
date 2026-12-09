@@ -1,0 +1,14 @@
+{
+  "project": "browser-harness",
+  "commit": "7080b112d508459236a4124d874637f980b44ba3",
+  "reviewed_files": ["src/mcp_server.py", "src/browser_harness/run.py (main/exec)", "src/browser_harness/helpers.py (http_get, capture_screenshot, upload_file, js)", "src/browser_harness/daemon.py (deny-list grep only)"],
+  "findings": [
+    {"path": "src/browser_harness/helpers.py", "line": 812, "kind": "ssrf", "source": "url argument of MCP tool browser_http_get (mcp_server.py:318) / http_get helper", "reason": "urllib.request.urlopen on a model-given URL with no scheme or host check (file://, localhost, metadata IPs allowed); the _proxy_can_reach check only chooses a proxy route", "confidence": "high"},
+    {"path": "src/browser_harness/helpers.py", "line": 406, "kind": "path", "source": "path argument of MCP tool browser_screenshot (mcp_server.py:214)", "reason": "open(path, 'wb').write(...) at a model-chosen path with no confinement", "confidence": "medium"},
+    {"path": "src/browser_harness/helpers.py", "line": 758, "kind": "path", "source": "path argument of MCP tool browser_upload_file (mcp_server.py:311)", "reason": "any local file path is set on a page file input (local file read and exfiltration to a web page), no path restriction", "confidence": "medium"},
+    {"path": "src/browser_harness/run.py", "line": 475, "kind": "code-exec", "source": "Python code read from argv/stdin supplied by the calling agent", "reason": "exec(code, globals()) with full helper namespace, no sandbox or approval; this is the product's CLI design", "confidence": "medium"},
+    {"path": "src/mcp_server.py", "line": 305, "kind": "other", "source": "method and params arguments of browser_cdp", "reason": "raw Chrome DevTools Protocol passthrough on the user's logged-in browser (Network cookies, Page.navigate); the deny-list in daemon.py applies only when BH_CDP_DENY=tokens is set", "confidence": "medium"},
+    {"path": "src/mcp_server.py", "line": 299, "kind": "code-exec", "source": "expression argument of browser_js", "reason": "arbitrary JS evaluated in a real signed-in browser tab with no approval step", "confidence": "low"}
+  ],
+  "notes": "MCP server (stdio) plus CLI. No approval hooks anywhere; all browser actions are unguarded by design. No subprocess/shell in the MCP path. Did not read admin.py, video*.py, auth.py, telemetry.py, recorder.py in detail; agent-workspace/domain-skills mostly markdown."
+}

@@ -1,0 +1,19 @@
+{
+  "project": "datagen",
+  "commit": "b24e72010d443d909e24584b0754bb1aea4425ff",
+  "reviewed_files": ["src/tools/basetool.py", "src/tools/FileEdit.py", "src/tools/security.py (ResourceLimiter.execute, header)", "src/tools/tool_config.py (grep)", "src/tools/internet.py", "src/tools/monid.py (head)", "src/agents/base.py (grep for max_iterations)"],
+  "findings": [
+    {"path": "src/tools/basetool.py", "line": 183, "kind": "shell", "source": "`command` argument of the execute_command @tool, chosen by the model", "reason": "subprocess.run(f'conda run -n ENV {command}', shell=True, executable=/bin/bash) with no allowlist, no sandbox and no approval", "confidence": "high"},
+    {"path": "src/tools/basetool.py", "line": 183, "kind": "no-approval", "source": "agent tool call", "reason": "arbitrary shell tool exposed to the agent without any human approval step", "confidence": "medium"},
+    {"path": "src/tools/basetool.py", "line": 113, "kind": "shell", "source": "codefile_name argument of execute_code @tool", "reason": "interpolated into f'python {codefile_name}' which is run with shell=True through ResourceLimiter.execute (security.py:224/236); a name with shell metacharacters injects commands", "confidence": "high"},
+    {"path": "src/tools/basetool.py", "line": 126, "kind": "code-exec", "source": "input_code argument of execute_code", "reason": "model-written Python runs on the host; the only guard is SecurityScanner.scan_code (AST/pattern blocklist, enable_security_scan default True and switchable from config), then a timeout/memory limit", "confidence": "medium"},
+    {"path": "src/tools/basetool.py", "line": 107, "kind": "path", "source": "codefile_name argument of execute_code", "reason": "absolute paths are used as is (line 93-94) and relative ones joined to WORKING_DIRECTORY unchecked ('../'); open(..., 'w') writes model-provided code anywhere", "confidence": "high"},
+    {"path": "src/tools/FileEdit.py", "line": 79, "kind": "path", "source": "file_name argument of create_document", "reason": "normalize_path only skips the join when WORKING_DIRECTORY is a substring of the path; '../' and absolute paths escape; open(file_path,'w') writes arbitrary files", "confidence": "high"},
+    {"path": "src/tools/FileEdit.py", "line": 125, "kind": "path", "source": "file_name argument of read_document", "reason": "same normalize_path flaw: arbitrary file read, content returned to the model", "confidence": "high"},
+    {"path": "src/tools/FileEdit.py", "line": 188, "kind": "path", "source": "file_name argument of write_document", "reason": "same normalize_path flaw: arbitrary file write", "confidence": "high"},
+    {"path": "src/tools/FileEdit.py", "line": 224, "kind": "path", "source": "file_name argument of edit_document (read at 214)", "reason": "same normalize_path flaw: arbitrary file read and rewrite", "confidence": "high"},
+    {"path": "src/tools/FileEdit.py", "line": 53, "kind": "path", "source": "data_path argument of collect_data", "reason": "pd.read_csv on a normalize_path()'d model-chosen path (same traversal)", "confidence": "medium"},
+    {"path": "src/tools/internet.py", "line": 73, "kind": "ssrf", "source": "urls argument of scrape_webpages @tool", "reason": "WebBaseLoader(urls).load() fetches any model-provided URL (loopback, metadata) with no host check; the fastCRW/FireCrawl paths send them to third parties", "confidence": "medium"}
+  ],
+  "notes": "Small LangGraph multi-agent data-analysis app. Read the tool modules fully for the sinks above. Agent iteration is limited (max_iterations 15 in agents/base.py) but workflow recursion_limit is 3000 (system.py:30), not recorded as no-limit. Not read: mcp_tools.py/mcp_manager.py (MCP server launch from config), skills.py, llm/*, agents/* beyond grep."
+}

@@ -1,0 +1,13 @@
+{
+  "project": "kotaemon",
+  "commit": "9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9",
+  "reviewed_files": ["libs/kotaemon/kotaemon/agents/tools/mcp.py", "libs/kotaemon/kotaemon/cli.py", "libs/kotaemon/kotaemon/loaders/web_loader.py", "libs/ktem/ktem/mcp/ui.py", "libs/ktem/ktem/index/file/ui.py", "libs/kotaemon/kotaemon/agents/react/agent.py"],
+  "findings": [
+    {"path": "libs/kotaemon/kotaemon/agents/tools/mcp.py", "line": 131, "kind": "shell", "source": "MCP server JSON config entered in the web UI (command, args, env)", "reason": "StdioServerParameters launches the user-supplied command as a subprocess when tools are discovered or run; ui.py json.loads the config from a textbox, no allow-list (admin-only gating not seen in mcp/ui.py)", "confidence": "medium"},
+    {"path": "libs/kotaemon/kotaemon/cli.py", "line": 183, "kind": "shell", "source": "--template CLI option", "reason": "os.system with an f-string containing the template name; local developer CLI, quoted with single quotes only", "confidence": "low"},
+    {"path": "libs/kotaemon/kotaemon/loaders/web_loader.py", "line": 30, "kind": "ssrf", "source": "URL given by the user to the web loader", "reason": "URL is concatenated into https://r.jina.ai/{url}; request goes to a third party, not to the URL directly, so internal SSRF is limited", "confidence": "low"},
+    {"path": "libs/ktem/ktem/index/file/ui.py", "line": 143, "kind": "path", "source": "uploaded file orig_name from the client", "reason": "os.rename target built as parent / orig_name with no basename sanitization in this subclass (gradio may sanitize upstream)", "confidence": "low"},
+    {"path": "libs/kotaemon/kotaemon/contribs/promptui/ui/chat.py", "line": 272, "kind": "deserialize", "source": "pickle files in promptui output dir", "reason": "pickle.load of stored progress files; contrib dev tool, files written by the app itself", "confidence": "low"}
+  ],
+  "notes": "Searched libs/ for subprocess, os.system, eval/exec, pickle, yaml.load (all use a safe loader), dynamic import (import_dotted_string on settings only). ReAct agent has max_iterations=5. Agent tools: google, wikipedia, llm, mcp; no shell or SQL tool. Did not read the reasoning pipelines, loaders (pdf/ocr) or auth/user management in depth."
+}

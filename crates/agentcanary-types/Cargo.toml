@@ -1,0 +1,26 @@
+[package]
+name = "agentcanary-types"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Type oracle for agentcanary backed by Astral's ty"
+publish = false
+
+[lints]
+workspace = true
+
+# Every ty crate is pinned to one ruff tag; the four ruff_* crates the parser shares are patched
+# to the same tag in the workspace Cargo.toml so only one copy is built.
+[dependencies]
+ruff_db = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6", features = ["os"] }
+ruff_python_ast = "=0.0.23"
+ruff_text_size = "=0.0.23"
+ty_project = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
+ty_ide = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
+ty_python_semantic = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
+ty_python_core = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
+ty_module_resolver = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
+agentcanary-python = { version = "0.1.0", path = "../agentcanary-python" }

@@ -1,0 +1,7 @@
+{
+  "project": "OpenExecutive",
+  "commit": "dbcaf55323b19e06f2d1f20b976f4736a1d65c72",
+  "reviewed_files": ["packages/core/openexecutive/workflows/python_job.py (header, partial)", "packages/core/openexecutive/orchestrator/executive.py (grep)", "packages/core/openexecutive/orchestrator/mcp_gateway.py (grep)", "packages/core/openexecutive/orchestrator/learned_skill_tools.py (partial)"],
+  "findings": [],
+  "notes": "Very large app (about 540k lines incl. tests). Found layered controls: approval gates for mail/calendar/drive tools (_GATED_* sets in mcp_gateway.py), outbound guard, outside-content/content-trust handling, a Deno/Pyodide sandbox without network or env for python jobs, MAX_STEPS loop cap, max_tokens set, standing facts wrapped in tags. No clear fault found in the sampled code, but coverage is a small fraction: not reviewed take_the_lead.py, schedule_tools.py, runner.py, memory/*, integrations bots, API routes auth, extensions."
+}

@@ -1,0 +1,9 @@
+{
+  "project": "Yuxi",
+  "commit": "58ce34e56d014bee1f8552bd2b90ee8574a4afb7",
+  "reviewed_files": ["backend/yuxi/modules/extensions/skills/builtin/mysql-reporter/scripts/query.py", "backend/yuxi/modules/extensions/skills/builtin/mysql-reporter/scripts/describe_table.py", "backend/yuxi/modules/agents/runtime/middlewares/command.py", "backend/yuxi/modules/agents/runtime/tool_approval.py (head)", "backend/yuxi/modules/extensions/mcp/runtime.py (transport validation)", "backend/yuxi/modules/extensions/tools/builtin/ocr_parse_file.py (head)", "grep over backend/yuxi for subprocess/eval/exec/pickle/SQL f-strings/FileResponse/httpx"],
+  "findings": [
+    {"path": "backend/yuxi/modules/extensions/skills/builtin/mysql-reporter/scripts/query.py", "line": 102, "kind": "sql", "source": "sql argument written by the model (CLI arg of the mysql-reporter skill script)", "reason": "cursor.execute(sql) on model text guarded only by a keyword blacklist and regex (first word must be SELECT/SHOW/DESCRIBE/EXPLAIN); blacklist does not cover INTO OUTFILE or other read-side primitives, and it runs with the configured DB account", "confidence": "low"}
+  ],
+  "notes": "Large multi-module app (about 480 files). The shell tool (middlewares/command.py execute) runs in a per-user sandbox and approval is handled by HumanInTheLoopMiddleware in tool_approval.py (I read only its head, not which tools are covered). MCP is restricted to remote sse/streamable_http, stdio rejected. describe_table validates the table name with a strict regex. SQLAlchemy text(f...) uses are migrations with constants. Not reviewed: knowledge/ ingestion and document parsing, workspace file APIs (paths.py, runtime_paths.py normalization), identity/auth, sandbox_runner/manager.py and cube.py internals (Popen of sys.argv inside the sandbox), web_search tool, image-gen and deep-research skill scripts, public_v1 routers."
+}

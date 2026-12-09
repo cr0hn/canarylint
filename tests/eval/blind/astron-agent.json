@@ -1,0 +1,11 @@
+{
+  "project": "astron-agent",
+  "commit": "2a2a5bc5e0f56f13fd793f931a505b3d6663676c",
+  "reviewed_files": ["core/plugin/rpa/infra/xiaowu/tasks.py", "core/plugin/link/infra/tool_exector/process.py", "core/common/utils/local_sandbox.py", "core/agent/service/plugin/skill_sandbox.py (outline)", "core/workflow/engine/nodes/code/code_node.py (head)", "core/workflow/engine/dsl_engine.py (1855-1866)", "core/common/service/cache/redis_cache.py (grep)", "grep of all sinks under core/"],
+  "findings": [
+    {"path": "core/plugin/rpa/infra/xiaowu/tasks.py", "line": 51, "kind": "secret-log", "source": "access_token placed in the Authorization header dict", "reason": "logger.info logs the whole header dict (Bearer access_token) together with the body", "confidence": "high"},
+    {"path": "core/workflow/engine/dsl_engine.py", "line": 1864, "kind": "deserialize", "source": "bytes from the workflow build cache (Redis)", "reason": "pickle.loads on cached bytes; exploitable only if Redis is attacker-writable (same pattern in common/service/cache/redis_cache.py:86,153,190 and workflow/extensions/middleware/cache/manager.py:102,160,215)", "confidence": "low"},
+    {"path": "core/plugin/link/infra/tool_exector/process.py", "line": 141, "kind": "other", "source": "model-provided query values", "reason": "query params joined as f'{k}={v}' without URL-encoding (parameter injection into the query string); destination itself is checked by an outbound policy / ssrf_guard", "confidence": "low"}
+  ],
+  "notes": "Very large repo (812 py files); not read in full. Outbound tool calls are guarded (ssrf_guard.py, safe_download.py, outbound policy); code execution goes through isolated executors (E2B, local-sandbox) and the code node refuses in-process execution. SQL text(f...) hits are DDL with safe_name/constant identifiers. core/plugin/rpa/run_tests.py shell=True is a dev test script (skipped). Did not review console/ (Django) in depth, nor the sandbox runner internals, nor the aitools clients."
+}

@@ -1,0 +1,11 @@
+{
+  "project": "cli-agent-orchestrator",
+  "commit": "8f2c9f844b8cafa71a2127065145589eaf4fc57e",
+  "reviewed_files": ["src/cli_agent_orchestrator/api/main.py (middleware, install, settings, terminal input, session create)", "src/cli_agent_orchestrator/mcp_server/server.py (tool list)", "src/cli_agent_orchestrator/services/script_runner.py (spawn)", "src/cli_agent_orchestrator/security/auth.py (header)", "src/cli_agent_orchestrator/providers/omp.py, hermes.py, mock_cli.py (command building, grep)", "src/cli_agent_orchestrator/clients/tmux.py (send_keys, grep)"],
+  "findings": [
+    {"path": "src/cli_agent_orchestrator/api/main.py", "line": 6032, "kind": "no-approval", "source": "message query param of POST /terminals/{id}/input", "reason": "text is pasted into a live agent CLI terminal (tmux paste-buffer), i.e. it becomes agent instructions; requires write scope, but auth is default-off when no IdP or CAO_AUTH_LOCAL_TOKEN is set (security/auth.py header)", "confidence": "low"},
+    {"path": "src/cli_agent_orchestrator/mcp_server/server.py", "line": 665, "kind": "no-approval", "source": "assign tool args (agent profile, message, working_directory) from the supervisor model", "reason": "spawns another autonomous agent terminal with a model-chosen working directory and task; an approval_gate service exists (services/approval_gate.py) but I did not confirm it covers assign/handoff", "confidence": "low"},
+    {"path": "src/cli_agent_orchestrator/services/script_runner.py", "line": 1303, "kind": "code-exec", "source": "workflow script source authored through workflow_create / POST /workflows", "reason": "runs a stored Python script with the server interpreter (create_subprocess_exec, no shell); a lint gate and engine-owned snapshot exist, effectiveness not verified", "confidence": "low"}
+  ],
+  "notes": "Very large (215k lines); I sampled entry points, not full coverage. Subprocess use is arg-list based (no shell=True anywhere; provider commands built with shlex.join; tmux calls via argv). Profile install over HTTP is restricted to names/https URLs and the code documents path-traversal prevention; working_directory has a validator and blocked-system-directory policy (utils/path_validation.py). Not reviewed: memory_service, database.py (SQL, 5000 lines), kimi_cli, wiki_compiler, graph export, ephemeral agents, plugins install."
+}

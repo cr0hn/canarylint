@@ -1,0 +1,12 @@
+{
+  "project": "bank-statement",
+  "commit": "394fb9e8f45003b7509783b5405b6c8227ff72dd",
+  "reviewed_files": ["backend/app/agents/base.py","backend/app/agents/crewai/adapter.py","backend/app/agents/deep_agents/adapter.py","backend/app/agents/llm_provider.py","backend/app/mcp/__main__.py","backend/app/pipeline/analyze.py","backend/app/pipeline/parse.py","backend/app/pipeline/run.py","backend/app/api/agent_runs.py","agents/deep-agents/agent.py","agents/hermes/config.yaml"],
+  "findings": [
+    {"path": "backend/app/agents/crewai/adapter.py", "line": 68, "kind": "other", "what": "CrewAI tool extract_pdf(path) with model-chosen path", "reason": "The model supplies an arbitrary filesystem path to a tool that reads and returns its text, with no confinement to the uploaded document directory.", "confidence": "low"},
+    {"path": "backend/app/agents/deep_agents/adapter.py", "line": 68, "kind": "other", "what": "deep-agents tool pdf_extract(path) with model-chosen path", "reason": "Same arbitrary-path read tool handed to create_deep_agent with no path allowlist.", "confidence": "low"},
+    {"path": "backend/app/agents/crewai/adapter.py", "line": 103, "kind": "untrusted-into-prompt", "what": "Task description composed from user question and seed report", "reason": "The user question and a report derived from PDF text are interpolated into the task description with no separation; moderate since the user is the document owner.", "confidence": "low"},
+    {"path": "backend/app/pipeline/parse.py", "line": 118, "kind": "no-limits", "what": "instructor/litellm extraction call", "reason": "acompletion call with no max_tokens and no timeout while analyze.py sets max_tokens elsewhere.", "confidence": "low"}
+  ],
+  "notes": "Small app. Pipeline LLM calls are plain chat completions with redaction and truncation; CrewAI and Deep Agents tools are read-only (PDF extract, redaction). Deep agent (agents/deep-agents/agent.py) uses a FilesystemBackend with virtual_mode and no shell tool. Hermes config uses docker backend with approvals smart, which is a control. MCP server is a thin stdio client of the authenticated API (get_current_user on routes). Did not review frontend, notebooks, skills markdown."
+}

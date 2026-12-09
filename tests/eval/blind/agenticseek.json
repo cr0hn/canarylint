@@ -1,0 +1,15 @@
+{
+  "project": "agenticseek",
+  "commit": "8f705be8ca625e9549389f188b1e37f700d3ed34",
+  "reviewed_files": ["sources/tools/BashInterpreter.py", "sources/tools/PyInterpreter.py", "sources/tools/safety.py", "sources/tools/sandbox.py", "sources/tools/tools.py", "sources/tools/fileFinder.py", "sources/tools/webSearch.py", "sources/tools/flightSearch.py", "sources/agents/agent.py", "sources/files_api.py", "api.py"],
+  "findings": [
+    {"path": "sources/tools/BashInterpreter.py", "line": 61, "kind": "shell", "source": "LLM-written bash blocks (can be steered by prompt injection from web pages/files)", "reason": "Popen(command, shell=True); only a bypassable denylist (safety.py is_unsafe, documented as not a boundary) and env scrubbing stand in the way; agent.py:281 calls tool.execute([block]) so the human-confirmation `safety` flag stays False", "confidence": "high"},
+    {"path": "sources/tools/PyInterpreter.py", "line": 61, "kind": "code-exec", "source": "LLM-written python block", "reason": "subprocess.run([sys.executable, '-c', code]) runs model code with no approval (safety defaults False at agent.py:281); only process isolation (uid drop in Docker, secret scrubbing)", "confidence": "high"},
+    {"path": "sources/tools/GoInterpreter.py", "line": 55, "kind": "code-exec", "source": "LLM-written Go block", "reason": "compiles and runs model code, no approval by default; same isolation only", "confidence": "medium"},
+    {"path": "sources/tools/C_Interpreter.py", "line": 56, "kind": "code-exec", "source": "LLM-written C block", "reason": "compiles and runs model code, no approval by default", "confidence": "medium"},
+    {"path": "sources/tools/JavaInterpreter.py", "line": 54, "kind": "code-exec", "source": "LLM-written Java block", "reason": "compiles and runs model code, no approval by default", "confidence": "medium"},
+    {"path": "sources/agents/agent.py", "line": 281, "kind": "no-approval", "source": "tool.execute([block]) with default safety", "reason": "interactive confirmation (safety param) exists in the tools but the agent loop never passes it", "confidence": "medium"},
+    {"path": "sources/tools/webSearch.py", "line": 35, "kind": "ssrf", "source": "link from search results / model chosen link", "reason": "requests.get(link) only checks startswith('http'); no private-address filtering", "confidence": "low"}
+  ],
+  "notes": "Workspace file tool uses resolve_workspace_path (escape rejected) and files_api routes require_api_token, so not recorded. Browser agent (selenium navigation), mcpFinder, searxSearch, llm_server and memory not reviewed in depth. No explicit max-step limit seen in the generic agent loop beyond planner retries (not recorded)."
+}

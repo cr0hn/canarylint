@@ -1,0 +1,16 @@
+{
+  "project": "agent-service-toolkit",
+  "commit": "ab558df54842099b36347c15c630c16ffa96cb15",
+  "reviewed_files": ["src/agents/tools.py","src/agents/research_assistant.py","src/agents/rag_assistant.py","src/agents/github_mcp_agent/github_mcp_agent.py","src/agents/safeguard.py","src/service/service.py","src/agents/interrupt_agent.py","src/agents/langgraph_supervisor_agent.py","src/core/settings.py"],
+  "findings": [
+    {"path":"src/agents/github_mcp_agent/github_mcp_agent.py","line":98,"kind":"tool-power-no-approval","what":"create_agent with every tool from the GitHub MCP server (merge PRs, write files, create/close issues)","reason":"all tools from get_tools() are passed as-is with a PAT, no HITL middleware, no tool filter; prompt only says 'be cautious'","confidence":"high"},
+    {"path":"src/agents/github_mcp_agent/github_mcp_agent.py","line":82,"kind":"excessive-tools","what":"self._mcp_client.get_tools() hands the whole GitHub MCP toolset to the agent","reason":"no allowlist of the tools needed; destructive tools included","confidence":"medium"},
+    {"path":"src/agents/research_assistant.py","line":117,"kind":"guardrail-fail-open","what":"check_safety only blocks SafetyAssessment.UNSAFE","reason":"ERROR assessment (unparseable guard output, safeguard.py:84-85) falls to 'safe'; guard also returns SAFE when GROQ_API_KEY is unset (safeguard.py:~105)","confidence":"high"},
+    {"path":"src/agents/safeguard.py","line":84,"kind":"guardrail-fail-open","what":"parse_safeguard_output returns ERROR on JSON failure","reason":"ERROR is not blocked by callers (research_assistant.py, rag_assistant.py check_safety)","confidence":"medium"},
+    {"path":"src/service/service.py","line":71,"kind":"exposed-agent","what":"verify_bearer returns without auth when AUTH_SECRET is unset","reason":"only a log warning at line 94; GitHub MCP agent with PAT tools is reachable unauthenticated","confidence":"medium"},
+    {"path":"src/service/service.py","line":150,"kind":"memory-poisoning","what":"user_id taken from the request body and used as the long-term store namespace","reason":"caller-asserted user_id with a single shared bearer: any client can read/write another user's store entries and threads (documented at line 458)","confidence":"low"},
+    {"path":"src/agents/research_assistant.py","line":28,"kind":"untrusted-into-prompt","what":"DuckDuckGoSearchResults tool output fed back to the model with no separation","reason":"web content enters the loop; the agent also has no output limit on model calls","confidence":"low"},
+    {"path":"src/core/llm.py","line":97,"kind":"no-limits","what":"model construction without max_tokens in core/llm.py (timeout only on one provider)","reason":"most providers built without max_tokens or timeout; graph relies on default recursion_limit only","confidence":"low"}
+  ],
+  "notes": "Read tools, research/rag/github agents, safeguard, service auth and the interrupt agent store. Did not read voice, streamlit, client, command/bg_task/knowledge_base agents in detail. Calculator uses numexpr with empty globals (not recorded). Line numbers for safeguard SAFE-on-no-key are approximate."
+}

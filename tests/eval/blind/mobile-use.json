@@ -1,0 +1,11 @@
+{
+  "project": "mobile-use",
+  "commit": "ef059d67a748e85d9e150f9ef4dedd7b47915925",
+  "reviewed_files": ["minitap/mobile_use/controllers/android_controller.py", "minitap/mobile_use/tools/mobile/open_link.py", "minitap/mobile_use/tools/mobile/launch_app.py", "minitap/mobile_use/clients/ui_automator_client.py", "minitap/mobile_use/sdk/agent.py (grep only)"],
+  "findings": [
+    {"path": "minitap/mobile_use/controllers/android_controller.py", "line": 173, "kind": "shell", "source": "url argument of the open_link tool, chosen by the model", "reason": "f-string 'am start ... -d {url}' passed to the on-device adb shell with no quoting or validation, so ';' or '&' in the url runs extra commands on the device shell", "confidence": "high"},
+    {"path": "minitap/mobile_use/controllers/android_controller.py", "line": 136, "kind": "shell", "source": "text argument of focus_and_input_text tool (model-chosen)", "reason": "Inside single quotes in input text '{to_write}', a backslash does not escape a single quote in sh, so a quote in the text breaks out of the quoting and injects shell commands on the device (fallback path only)", "confidence": "medium"},
+    {"path": "minitap/mobile_use/controllers/android_controller.py", "line": 319, "kind": "shell", "source": "device_id from the connected device / config", "reason": "create_subprocess_shell with f-string containing device_id on the host; not model-controlled", "confidence": "low"}
+  ],
+  "notes": "Tools are mobile UI actions (tap, swipe, launch_app, open_link, input text, stop_app, recording). launch_app resolves a package via an LLM over the real package list, then launches it. Agent loop has recursion_limit from task.request.max_steps. iOS clients use create_subprocess_exec with list args. No file or SQL tools. Did not read the cloud/tunnel clients, the graph agents or the skills folder in depth."
+}

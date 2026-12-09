@@ -1,0 +1,13 @@
+{
+  "project": "python-sdk",
+  "commit": "77001c96f9507be0f4d009b83210a384a5e08bda",
+  "reviewed_files": ["examples/clients/simple-chatbot/mcp_simple_chatbot/main.py", "examples/clients/simple-chatbot/mcp_simple_chatbot/servers_config.json", "src/mcp/server/transport_security.py", "src/mcp/server/lowlevel/server.py", "src/mcp/server/mcpserver/server.py"],
+  "findings": [
+    {"path": "examples/clients/simple-chatbot/mcp_simple_chatbot/main.py", "line": 308, "kind": "tool-power-no-approval", "what": "process_llm_response executes the tool call the LLM emitted as JSON against every connected server", "reason": "Any tool of the sqlite and puppeteer servers runs with LLM-chosen arguments and no confirmation or argument validation (the only check is that the tool name exists)", "confidence": "medium"},
+    {"path": "examples/clients/simple-chatbot/mcp_simple_chatbot/main.py", "line": 385, "kind": "untrusted-into-prompt", "what": "tool execution result appended to the conversation with role system", "reason": "Output of tools that read web pages (puppeteer) or database rows is injected with system authority, so retrieved content can steer the next model call", "confidence": "medium"},
+    {"path": "examples/clients/simple-chatbot/mcp_simple_chatbot/main.py", "line": 299, "kind": "model-output-trusted", "what": "json.loads of free-text LLM reply decides which tool to call", "reason": "Tool selection is parsed from model prose with a regex fence-stripper instead of provider tool-calling or structured output; arguments pass straight to call_tool", "confidence": "low"},
+    {"path": "examples/clients/simple-chatbot/mcp_simple_chatbot/main.py", "line": 367, "kind": "no-limits", "what": "messages list grows for the whole session and is resent on every get_response", "reason": "No trimming or summarisation of history and no cap on tool-call rounds per turn", "confidence": "low"},
+    {"path": "examples/clients/simple-chatbot/mcp_simple_chatbot/servers_config.json", "line": 7, "kind": "remote-trust", "what": "npx -y @modelcontextprotocol/server-puppeteer (and uvx mcp-server-sqlite)", "reason": "Servers fetched and launched at run time with no pinned version, giving the agent a browser-capable server", "confidence": "low"}
+  ],
+  "notes": "The repo is the MCP SDK, a library, not an agent app. Its src/ has protective defaults (DNS-rebinding protection with loopback origins when host is local, transport_security.py; lowlevel/server.py:755; mcpserver/server.py:1166), so nothing recorded there. The only agent-shaped code is the shipped example simple-chatbot, which is where all findings are. Did not read examples/stories, everything-server, simple-auth, snippets, client/auth/oauth2.py or the stdio client in depth."
+}

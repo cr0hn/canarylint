@@ -1,0 +1,10 @@
+{
+  "project": "mysql-mcp-server",
+  "commit": "943ce83816372a03e5872be5424ebfcf252aa5ac",
+  "reviewed_files": ["src/mysql_mcp_server/server.py"],
+  "findings": [
+    {"path": "src/mysql_mcp_server/server.py", "line": 511, "kind": "sql", "source": "execute_sql tool argument 'query' (model-controlled)", "reason": "arbitrary SQL (incl. INSERT/UPDATE/DELETE/DROP) executed directly; only check is a ';' multi-statement filter, no read-only mode, allow-list or approval", "confidence": "high"},
+    {"path": "src/mysql_mcp_server/server.py", "line": 387, "kind": "no-approval", "source": "execute_sql tool is advertised for DML and ad-hoc queries", "reason": "destructive database writes reachable by the model with no human confirmation or read-only switch", "confidence": "medium"}
+  ],
+  "notes": "Single file read fully in the relevant parts. get_schema_info, get_table_sample and read_resource interpolate identifiers but validate_identifier (fullmatch [A-Za-z0-9_$]+) stops injection, so not recorded; get_table_sample limit is min(arguments.get('limit',5),20) and is not type-checked (a non-int str would be min-compared and raise TypeError, so no injection in practice). SSH tunnel uses an argv list built from env config, not model input. Credentials come from env and are not logged."
+}

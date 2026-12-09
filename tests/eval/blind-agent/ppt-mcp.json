@@ -1,0 +1,10 @@
+{
+  "project": "ppt-mcp",
+  "commit": "3631ba2ec0c24504476f78bf74d329c9be11caaa",
+  "reviewed_files": ["ppt_mcp_server.py", "tools/presentation_tools.py", "utils/presentation_utils.py", "tools/content_tools.py", "tools/template_tools.py"],
+  "findings": [
+    {"scope": "out", "path": "tools/presentation_tools.py", "line": 127, "kind": "tool-power-no-approval", "what": "tool save_presentation(file_path)", "reason": "model-supplied path passed to Presentation.save (utils/presentation_utils.py:72) with no confinement to a workspace dir and no confirmation; can overwrite any writable file", "confidence": "medium"},
+    {"path": "ppt_mcp_server.py", "line": 417, "kind": "exposed-agent", "what": "FastMCP served over streamable-http / sse via main()", "reason": "no authentication configured on the HTTP/SSE transports while the server exposes file open/save tools", "confidence": "medium"}
+  ],
+  "notes": "FastMCP server with ~20 tools in tools/*.py. Read server, presentation tools, utils save, grep of content/template tools for path params. Did not read each remaining tool module line by line (open_presentation/create_from_template path reads are classic file access, recorded only the write tool)."
+}

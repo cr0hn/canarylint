@@ -1,0 +1,11 @@
+{
+  "project": "pdfGPT",
+  "commit": "04d7a41a23b9aa8f2907992a73f3c7056bdec6fa",
+  "reviewed_files": ["api.py", "app.py"],
+  "findings": [
+    {"path": "api.py", "line": 21, "kind": "ssrf", "source": "url parameter of the ask_url HTTP endpoint", "reason": "urllib.request.urlretrieve fetches any user-supplied URL (including file:// and internal hosts) with no scheme or host check, and writes it to a fixed corpus.pdf", "confidence": "high"},
+    {"path": "app.py", "line": 35, "kind": "ssrf", "source": "lcserve_host Textbox from the Gradio UI", "reason": "requests.post goes to a user-typed host and sends the user's OpenAI key in the body, no allowlist", "confidence": "medium"},
+    {"path": "api.py", "line": 173, "kind": "path", "source": "uploaded file filename in ask_file", "reason": "only the suffix of file.filename is used for NamedTemporaryFile, so traversal is not possible; uploaded file is parsed by PyMuPDF without size limits", "confidence": "low"}
+  ],
+  "notes": "Both files (273 lines) fully read. No shell, eval, SQL, pickle. ask_url also writes to a shared fixed path corpus.pdf (race between users). Third finding is weak; kept as low."
+}

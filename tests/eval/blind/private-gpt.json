@@ -1,0 +1,12 @@
+{
+  "project": "private-gpt",
+  "commit": "80be96c32428589979426c3fc9322275777f7c03",
+  "reviewed_files": ["private_gpt/components/code_execution/bash_executor.py", "private_gpt/components/sandbox/local.py", "private_gpt/components/sandbox/path_translator.py", "private_gpt/components/web/web_scraper_service.py", "private_gpt/components/web/scraper/local.py", "private_gpt/components/tools/builders/database_query_builder.py (grep)", "settings.yaml (grep)"],
+  "findings": [
+    {"path": "private_gpt/components/code_execution/bash_executor.py", "line": 88, "kind": "shell", "source": "command argument of the bash tool, written by the model", "reason": "create_subprocess_shell runs the model command on the host with only rlimits and setsid (no filesystem, user or network isolation); settings.yaml selects the local provider by default (PGPT_CODE_EXECUTION_PROVIDER:local)", "confidence": "medium"},
+    {"path": "private_gpt/components/sandbox/path_translator.py", "line": 63, "kind": "path", "source": "path argument of the text editor and file tools (model-chosen) passed to session read/write/str_replace/chmod", "reason": "to_real does a startswith prefix match on the canonical mount and joins host_path / relative with no '..' normalization or containment check, so '/home/agent/../../etc/x' escapes the mount for read, write and chmod", "confidence": "medium"},
+    {"path": "private_gpt/components/web/web_scraper_service.py", "line": 78, "kind": "ssrf", "source": "url given to the web fetch tool by the model", "reason": "URL is scraped by a local Chromium (playwright) with no scheme, private-address or metadata-host validation found in the web package", "confidence": "medium"},
+    {"path": "private_gpt/components/tools/builders/database_query_builder.py", "line": 308, "kind": "sql", "source": "query argument of execute_sql, written by the model", "reason": "Model SQL runs against a user-registered database; connections are validated with is_readonly=True (line 282) but the execute path was not checked for the same flag", "confidence": "low"}
+  ],
+  "notes": "Large codebase (715 files); only the tool-execution components were read: bash executor, local sandbox and path translator, web scraper service, DB query builder (partly). Chat loop has settings.chat.max_iterations. Not reviewed: MCP router, skills, file upload and ingest routes, auth (principal.py), remote execution, text_editor builder body, artifact index."
+}

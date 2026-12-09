@@ -1,0 +1,30 @@
+{
+  "scenario": "06-turn-limit-disabled",
+  "description": "An openai-agents run explicitly disables the turn limit with max_turns=None.",
+  "files": [
+    "agent_defs.py",
+    "clean.py",
+    "service.py"
+  ],
+  "expected": [
+    {
+      "rule": "AGL501",
+      "file": "06-turn-limit-disabled/service.py",
+      "line": 9
+    }
+  ],
+  "must_not_report": [
+    "AGL202",
+    "AGL204",
+    "AGL301",
+    "AGL303",
+    "AGL304",
+    "AGL305",
+    "AGL401",
+    "AGL402",
+    "AGL403",
+    "AGL404",
+    "AGL502",
+    "AGL503"
+  ]
+}

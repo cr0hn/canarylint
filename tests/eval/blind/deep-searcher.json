@@ -1,0 +1,11 @@
+{
+  "project": "deep-searcher",
+  "commit": "ddc36db317836bd42302b36f03166bec5324708d",
+  "reviewed_files": ["main.py", "deepsearcher/configuration.py", "deepsearcher/offline_loading.py", "deepsearcher/vector_db/oracle.py (SQL parts)", "deepsearcher/llm/base.py (literal_eval)", "deepsearcher/loader/web_crawler/jina_crawler.py", "deepsearcher/agent/ (grep only)"],
+  "findings": [
+    {"path": "deepsearcher/offline_loading.py", "line": 59, "kind": "path", "source": "paths body parameter of POST /load-files/ (main.py:62, handler call at main.py:100)", "reason": "file_loader.load_file/load_directory on any server path from the request (only os.path.exists checked), content then embedded into the vector DB and returned by /query; no authentication, no root confinement", "confidence": "high"},
+    {"path": "main.py", "line": 151, "kind": "ssrf", "source": "urls body parameter of POST /load-website/", "reason": "request-supplied URLs go to the configured web crawler (crawl4ai/docling/firecrawl/jina) with no scheme or host filtering, so internal hosts can be fetched from the server and indexed; unauthenticated", "confidence": "medium"},
+    {"path": "deepsearcher/configuration.py", "line": 127, "kind": "other", "source": "provider and config dict of POST /set-provider-config/ (main.py:36)", "reason": "getattr(module, provider)(**config) instantiates a class chosen by the request with request-chosen kwargs (base_url, file paths, DB URIs); module is a fixed package so it is not arbitrary import, and the endpoint is unauthenticated", "confidence": "low"}
+  ],
+  "notes": "RAG framework with FastAPI app in main.py. Oracle SQL uses bind parameters and a fixed template with .format for dimension/dtype only (not user text). LLM output is parsed with ast.literal_eval (safe). Milvus/Qdrant/Azure backends and the evaluation/ dir not read in detail. No shell/pickle/eval. API keys are not logged in what I read."
+}

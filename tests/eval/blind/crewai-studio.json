@@ -1,0 +1,14 @@
+{
+  "project": "crewai-studio",
+  "commit": "8b123b34624f06c1630465fa23e537b02ecaa6eb",
+  "reviewed_files": ["app/tools/CustomCodeInterpreterTool.py","app/tools/CustomFileWriteTool.py","app/tools/CustomApiTool.py","app/tools/ScrapeWebsiteToolEnhanced.py","app/my_tools.py","app/my_agent.py","app/my_crew.py","app/db_utils.py"],
+  "findings": [
+    {"path":"app/tools/CustomCodeInterpreterTool.py","line":141,"kind":"path","source":"run_script tool argument (LLM-controlled)","reason":"open(f\"{workspace_dir}/{run_script}\") with no containment check; absolute path or ../ reads any host file and executes it in the container","confidence":"high"},
+    {"path":"app/tools/CustomCodeInterpreterTool.py","line":132,"kind":"code-exec","source":"code tool argument (LLM-controlled)","reason":"LLM-supplied Python is exec'd in a long-lived docker container with the workspace bind-mounted rw; no approval step. Sandboxed by docker only","confidence":"medium"},
+    {"path":"app/tools/CustomCodeInterpreterTool.py","line":88,"kind":"shell","source":"libraries_used tool argument (LLM-controlled)","reason":"f\"pip install {library}\" in container.exec_run: option/argument injection (e.g. --index-url, URL packages) installing attacker code","confidence":"medium"},
+    {"path":"app/tools/CustomApiTool.py","line":37,"kind":"ssrf","source":"endpoint/headers/method tool arguments (LLM-controlled)","reason":"requests.request on base_url/endpoint with verify=False; base_url optional (may be None) so host is only partly pinned; endpoint can contain @ or path tricks","confidence":"low"},
+    {"path":"app/tools/ScrapeWebsiteToolEnhanced.py","line":278,"kind":"ssrf","source":"website_url tool argument (LLM-controlled)","reason":"requests.get on LLM-supplied URL with allow_redirects=True and no host/scheme allowlist when no fixed URL configured","confidence":"high"},
+    {"path":"app/tools/CustomFileWriteTool.py","line":42,"kind":"path","source":"filename tool argument (LLM-controlled)","reason":"startswith(abspath(base)) prefix check without separator allows sibling dirs like base_evil/; file written with mode a/w, arbitrary content","confidence":"low"}
+  ],
+  "notes": "Read all custom tools, my_tools.py wrappers (stock crewai_tools FileReadTool, DirectoryReadTool etc. are exposed with user-configured paths, not reviewed upstream code), agent/crew limits (max_iter default 25, max_rpm 1000, delegation off by default). DB access uses parameterized text(). Did not review pg_export_crew.py codegen (930 lines) in depth; it emits Python source from DB values, possible injection into generated code not checked. Streamlit unsafe_allow_html only on static content (utils.py:29)."
+}

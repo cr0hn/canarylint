@@ -1,0 +1,13 @@
+{
+  "project": "webqa-agent",
+  "commit": "aa156d4ab8b2a4658b13eb33073c686be843d3e4",
+  "reviewed_files": ["backend/app/main.py", "backend/app/api/files.py", "backend/app/api/internal.py", "backend/app/middleware/api_key_auth.py", "webqa_agent/tools/core/lighthouse.py (subprocess part)", "webqa_agent/tools/custom/nuclei_tool.py (cmd build)", "webqa_agent/executor/flash/tools/upload_tool.py (validation part)", "webqa_agent/executor/flash/core/mcp_client.py (spawn, partial)"],
+  "findings": [
+    {"path": "backend/app/api/files.py", "line": 80, "kind": "path", "source": "multipart UploadFile.filename (line 77) and business_id path parameter", "reason": "open(os.path.join(files_dir, file.filename), 'wb') with no basename or resolve check, so a filename with ../ writes outside the storage dir", "confidence": "high"},
+    {"path": "backend/app/api/internal.py", "line": 110, "kind": "path", "source": "report_path field of the POST /api/internal/executions/{id}/complete body (line 87, used at 154-170)", "reason": "shutil.rmtree on a request-supplied path, and the same path is read and uploaded to OSS; internal router has no auth of its own and the API-key middleware lets requests with no key through", "confidence": "high"},
+    {"path": "backend/app/middleware/api_key_auth.py", "line": 52, "kind": "other", "source": "any HTTP request without an API key header", "reason": "middleware calls call_next when no token is supplied, so every route (files, executions, internal) is reachable unauthenticated", "confidence": "medium"},
+    {"path": "webqa_agent/tools/custom/nuclei_tool.py", "line": 372, "kind": "ssrf", "source": "url argument of the nuclei security tool (planned by the LLM / test config)", "reason": "nuclei -u <url> is run against any host given, including internal addresses, via exec list (no shell); a leading dash value would also inject an option", "confidence": "low"},
+    {"path": "webqa_agent/executor/flash/tools/upload_tool.py", "line": 540, "kind": "path", "source": "file_path tool argument chosen by the model", "reason": "any absolute readable local path is set on a page file input (local file exfiltration); only is_absolute/exists/is_file checked", "confidence": "low"}
+  ],
+  "notes": "Large project (about 53k lines); I read the FastAPI backend entry, files, internal callback, and grepped the agent package for subprocess/eval/exec. Lighthouse embeds the URL via json.dumps (safe) and uses exec argv with no shell. No eval/exec/pickle found in the agent code. Did not read executions.py, scheduled_tasks.py, environments.py, oss/storage services, the prompts, or action_handler.py beyond grep (page.evaluate calls use fixed JS or numeric f-strings). Test-case secrets/credentials logging not reviewed."
+}
