@@ -6,13 +6,13 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-description = "PLACEHOLDER"
+description = "Part of canarylint, a linter for AI agents written in Python."
 
 [lints]
 workspace = true
 
 [dependencies]
-canarylint-core = { version = "0.1.0", path = "../canarylint-core" }
+canarylint-core = { version = "0.1.1", path = "../canarylint-core" }
 serde = { workspace = true }
 stacker = "0.1"
 ruff_python_ast = "=0.0.23"

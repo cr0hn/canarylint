@@ -152,7 +152,7 @@ pre-commit (`.pre-commit-config.yaml`):
 ```yaml
 repos:
   - repo: https://github.com/cr0hn/canarylint
-    rev: v0.1.0
+    rev: v0.1.1
     hooks:
       - id: canarylint
 ```
@@ -169,7 +169,7 @@ repos:
         name: canarylint
         entry: canarylint check
         language: python
-        additional_dependencies: ["canarylint==0.1.0"]
+        additional_dependencies: ["canarylint==0.1.1"]
         types_or: [python, pyi]
 ```
 

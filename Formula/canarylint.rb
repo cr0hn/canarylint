@@ -6,15 +6,15 @@ class Canarylint < Formula
 
   on_arm do
     on_macos do
-      url "https://github.com/cr0hn/canarylint/releases/download/v0.1.0/canarylint-v0.1.0-aarch64-apple-darwin.tar.gz"
-      sha256 "bba1711e08e01dcc780ecf15aca551c7a26614d81f795c260c97b9c473ef2cf2"
+      url "https://github.com/cr0hn/canarylint/releases/download/v0.1.1/canarylint-v0.1.1-aarch64-apple-darwin.tar.gz"
+      sha256 "ea999db29257d12d4fcae2b61a40bee9c857f332fffe0fd9aca709b88ff4ca4c"
     end
   end
 
   on_intel do
     on_macos do
-      url "https://github.com/cr0hn/canarylint/releases/download/v0.1.0/canarylint-v0.1.0-x86_64-apple-darwin.tar.gz"
-      sha256 "19148727b9208294d373ef8f827fcd0c11aacf2fb65a320082651a376df63a6d"
+      url "https://github.com/cr0hn/canarylint/releases/download/v0.1.1/canarylint-v0.1.1-x86_64-apple-darwin.tar.gz"
+      sha256 "1ed401af4e649b8950a1284e071d0117bd118c386b36f59a5dbaf9ddde22a4b2"
     end
   end
 

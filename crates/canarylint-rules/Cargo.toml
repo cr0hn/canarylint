@@ -9,7 +9,7 @@ authors.workspace = true
 description = "Static analysis rules over the canarylint normalized IR."
 
 [dependencies]
-canarylint-core = { version = "0.1.0", path = "../canarylint-core" }
+canarylint-core = { version = "0.1.1", path = "../canarylint-core" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 

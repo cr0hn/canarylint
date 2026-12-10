@@ -6,7 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-description = "PLACEHOLDER"
+description = "Part of canarylint, a linter for AI agents written in Python."
 
 [lints]
 workspace = true

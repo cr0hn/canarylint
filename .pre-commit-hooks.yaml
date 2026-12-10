@@ -1,6 +1,6 @@
 - id: canarylint
   name: canarylint
-  description: Static analysis for AI agents written in Python.
+  description: A fast linter for common mistakes and bad practices in AI agents written in Python.
   entry: canarylint check
   language: python
   types_or: [python, pyi]

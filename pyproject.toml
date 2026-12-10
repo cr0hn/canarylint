@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "canarylint"
 dynamic = ["version"]
-description = "Static analysis for AI agents written in Python: missing guardrails, unsafe tool usage and risky architectures, found before deployment."
+description = "A fast linter for common mistakes and bad practices in AI agents written in Python."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
