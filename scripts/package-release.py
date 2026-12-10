@@ -132,7 +132,7 @@ def write_formula(destination, output, version):
         checksums[target] = sha256(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     formula = f'''class Canarylint < Formula
-  desc "Static analysis for AI agents written in Python"
+  desc "Fast linter for common mistakes in Python AI agents"
   homepage "https://github.com/cr0hn/canarylint"
   license "MIT"
   depends_on :macos
