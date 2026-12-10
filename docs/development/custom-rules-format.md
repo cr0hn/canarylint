@@ -1,6 +1,6 @@
 # Custom rules: the pattern format
 
-The current CLI implements this format in `agentcanary-rules.yaml`; it runs
+The current CLI implements this format in `canarylint-rules.yaml`; it runs
 alongside built-in rules. The implementation is recent and has not received
 an independent review. Matching is limited to facts the analyzer produces.
 
@@ -16,9 +16,9 @@ an independent review. Matching is limited to facts the analyzer produces.
 
 ## File location
 
-`agentcanary check <dir>` loads `agentcanary-rules.yaml` from the first directory
+`canarylint check <dir>` loads `canarylint-rules.yaml` from the first directory
 argument. When only files are supplied, it looks in the parent directory of
-the first file. Configuring additional files via `[tool.agentcanary]` is not
+the first file. Configuring additional files via `[tool.canarylint]` is not
 supported.
 
 ## File structure
@@ -96,8 +96,8 @@ A finding on a line is not reported when that line, or the line directly
 above it, carries a suppression comment:
 
 ```python
-os.system(cmd)  # agentcanary: ignore[AGL101] -- approved fixed command
-# agentcanary: ignore[AGL101, ORG001] -- reason for both
+os.system(cmd)  # canarylint: ignore[AGL101] -- approved fixed command
+# canarylint: ignore[AGL101, ORG001] -- reason for both
 os.system(cmd)
 ```
 
@@ -110,15 +110,15 @@ os.system(cmd)
 - The comment is read from the source text, not from a tokenizer, so a `#`
   inside a string literal is not a suppression.
 - A suppression that matches no finding is silent. With
-  `agentcanary check --warn-unused-ignores` it is reported as an `AGL900`
+  `canarylint check --warn-unused-ignores` it is reported as an `AGL900`
   finding, severity `low`, on the line of the comment.
 - Machine formats leave suppressed findings out: JSON and SARIF report the
   surviving findings only, and the JSON summary counts the removed ones
   under `suppressed`.
 
-## Teach agentcanary your own sources and sinks
+## Teach canarylint your own sources and sinks
 
-The same `agentcanary-rules.yaml` can add to what agentcanary knows about calls,
+The same `canarylint-rules.yaml` can add to what canarylint knows about calls,
 in a `spec:` section:
 
 ```yaml
@@ -138,7 +138,7 @@ spec:
 Now `mydb.run(f"select {model_output}")` reports AGL103, and wrapping the value in
 `my_sanitize(...)` removes the finding. An entry with the id of a built-in one
 replaces it; `disable` removes built-in entries by id. The schema is the one of
-[`python.yaml`](../../crates/agentcanary-core/spec/python.yaml), and a malformed
+[`python.yaml`](../../crates/canarylint-core/spec/python.yaml), and a malformed
 entry stops the scan (exit 2) naming the file and the id. A file with only
 `spec:` is valid.
 

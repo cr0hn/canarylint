@@ -1,6 +1,6 @@
 # Direct SDK Research: OpenAI & Anthropic Python SDKs
 
-Research for framework-adapter matching in agentcanary. All facts below were verified by
+Research for framework-adapter matching in canarylint. All facts below were verified by
 inspecting the **installed package sources** (pinned versions noted per fact); URLs point to
 the matching official source file / doc page. Facts verified only against local installed
 sources carry the note "verified locally"; the GitHub URL points to the same version tag but
@@ -127,7 +127,7 @@ then `inspect` over the installed sources.
 ## Cross-cutting notes for the adapter
 
 - Both SDKs share the same steel-thread (Stainless-generated): client(`api_key=`, `max_retries=2`, 600 s read timeout) → resource `.create(...)` keyword-only. `client_with_raw_response` / `client_with_streaming_response` wrappers exist on both.
-- Neither SDK exposes any "maximum iterations / max turns" parameter — any agentcanary rule about iteration caps targets the user's agent loop code, not an SDK kwarg.
+- Neither SDK exposes any "maximum iterations / max turns" parameter — any canarylint rule about iteration caps targets the user's agent loop code, not an SDK kwarg.
 - Instruction placement differs per API: OpenAI Chat = developer/system message in `messages`; OpenAI Responses = `instructions=`; Anthropic = `system=` (top-level, never in `messages`).
 - Token cap parameter per API: OpenAI Chat `max_completion_tokens`; OpenAI Responses `max_output_tokens`; Anthropic `max_tokens` (required).
 - Tool schema shape per API: OpenAI Chat = nested `{"type": "function", "function": {...}}`; OpenAI Responses and Anthropic = flat `{name, parameters/input_schema, description, strict?}`.
@@ -144,7 +144,7 @@ confirmed and are flagged:
 
 - **Stream/tool-loop helper classes**: `openai.agents` (the OpenAI Agents SDK, a separate
   package) does expose iteration-control primitives (e.g. `max_turns` on `Runner.run`), but it
-  was not installed or inspected here. If agentcanary targets the OpenAI Agents SDK, verify
+  was not installed or inspected here. If canarylint targets the OpenAI Agents SDK, verify
   `max_turns` against https://github.com/openai/openai-agents-python separately. [Unverified]
 - **GitHub URLs resolved at tag level**: the `v3.65.0` / `v2.17.0` blob URLs were constructed
   from the verified installed versions but were not fetched over the network in this session;

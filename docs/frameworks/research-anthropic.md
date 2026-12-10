@@ -1,6 +1,6 @@
 # Anthropic Python Surfaces: Claude Agent SDK, Anthropic SDK, Managed Agents
 
-Research for agentcanary framework recognition. Verified 2026-12-07 by downloading the wheels
+Research for canarylint framework recognition. Verified 2026-12-07 by downloading the wheels
 into an isolated directory and reading their source (never imported or executed).
 
 - `claude-agent-sdk` **0.2.190** (wheel `claude_agent_sdk-0.2.190-py3-none-macosx_11_0_arm64.whl`; the wheel bundles the Claude Code CLI binary under `_bundled/`).
@@ -144,7 +144,7 @@ Present in the SDK as `client.beta.agents`, `client.beta.sessions`, `client.beta
 
 ---
 
-## 5. Proposed recognition for agentcanary
+## 5. Proposed recognition for canarylint
 
 ### 5.1 Claude Agent SDK
 

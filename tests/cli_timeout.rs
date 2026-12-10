@@ -9,11 +9,11 @@ fn turn_limit_and_network_timeout_are_distinct() {
         "from agents import Runner\n\nasync def run(agent):\n    await Runner.run(agent, 'hi', max_turns=None)\n",
     )
     .expect("write source");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .current_dir(dir.path())
         .args(["check", "--format", "json", "."])
         .output()
-        .expect("run agentcanary");
+        .expect("run canarylint");
     let report: serde_json::Value = serde_json::from_slice(&output.stdout).expect("JSON report");
     let findings = report["findings"].as_array().expect("findings");
     assert!(findings.iter().any(|f| f["rule_id"] == "AGL501"));

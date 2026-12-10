@@ -18,7 +18,7 @@ def main():
     parser.add_argument("--repository", required=True, help="GitHub repository in owner/name form")
     args = parser.parse_args()
     formula = args.formula.resolve(strict=True)
-    with tempfile.TemporaryDirectory(prefix="agentcanary-homebrew-tap-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="canarylint-homebrew-tap-") as temporary:
         checkout = Path(temporary) / "tap"
         run(["git", "clone", f"https://github.com/{args.repository}.git", str(checkout)])
         destination = checkout / "Formula" / formula.name
@@ -28,7 +28,7 @@ def main():
             return 0
         shutil.copyfile(formula, destination)
         run(["git", "add", str(destination.relative_to(checkout))], cwd=checkout)
-        run(["git", "commit", "-m", f"Update agentcanary formula {formula.stem}"], cwd=checkout)
+        run(["git", "commit", "-m", f"Update canarylint formula {formula.stem}"], cwd=checkout)
         run(["git", "push", "origin", "HEAD:main"], cwd=checkout)
     return 0
 

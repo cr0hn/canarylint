@@ -9,7 +9,7 @@ fn agl203_lines(source: &str) -> Vec<u64> {
     let dir = tempfile::tempdir().expect("temporary project");
     common::install_rules(dir.path());
     fs::write(dir.path().join("app.py"), source).expect("app");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json"])
         .arg(dir.path())
         .output()

@@ -1,12 +1,12 @@
 # Configuration
 
-`agentcanary check` reads its configuration from the closest of these files,
+`canarylint check` reads its configuration from the closest of these files,
 searching upward from the first scanned path (not the current directory):
-`agentcanary.toml`, `.agentcanary.toml` (keys at top level) or a
-`pyproject.toml` with a `[tool.agentcanary]` table (a `pyproject.toml` without
+`canarylint.toml`, `.canarylint.toml` (keys at top level) or a
+`pyproject.toml` with a `[tool.canarylint]` table (a `pyproject.toml` without
 it is skipped). In one directory the dedicated files win over `pyproject.toml`.
-`--config <file>` replaces the search; a file not named `agentcanary.toml` or
-`.agentcanary.toml` is read like a `pyproject.toml`. `--config` also takes
+`--config <file>` replaces the search; a file not named `canarylint.toml` or
+`.canarylint.toml` is read like a `pyproject.toml`. `--config` also takes
 inline TOML overrides, repeatable, which win over the file (same keys as
 below, top level): `--config 'severity = "high"'`. An argument that contains
 `=` and is not an existing file is an override.
@@ -14,10 +14,10 @@ below, top level): `--config 'severity = "high"'`. An argument that contains
 Unlike Ruff, discovery happens once, from the first scanned path, not once per
 file: a nested configuration file does not apply to the files below it when a
 parent directory is scanned. `per-file-ignores` is a top-level table here
-(`[tool.agentcanary.per-file-ignores]`), not under a `lint` table, and
+(`[tool.canarylint.per-file-ignores]`), not under a `lint` table, and
 there is no `extend-ignore` (deprecated in Ruff): use `ignore`.
 
-Every key is optional. A project without a `[tool.agentcanary]` table scans
+Every key is optional. A project without a `[tool.canarylint]` table scans
 exactly like a project without any configuration file.
 
 ## Accepted keys
@@ -36,8 +36,8 @@ exactly like a project without any configuration file.
 | `extend-exclude` | list of globs | `[]` | Paths to skip in addition to `exclude` (or the defaults). |
 | `respect-gitignore` | boolean | `true` | Honour `.gitignore` and `.ignore` files while walking directories. |
 | `force-exclude` | boolean | `false` | Apply `exclude` and `extend-exclude` to files passed explicitly on the command line. By default an explicit file is always scanned. |
-| `extend` | path string | unset | Another configuration file to inherit. Relative to the file holding `extend`. Its keys are the base; the extending file wins, and the `per-file-ignores` and `mcp` tables merge key by key. A target named `pyproject.toml` is read from its `[tool.agentcanary]` table, any other name from its top level. Chains are followed; a cycle is an error. |
-| `warn-unused-ignores` | boolean | `false` | Report `# agentcanary: ignore[...]` comments that matched nothing. |
+| `extend` | path string | unset | Another configuration file to inherit. Relative to the file holding `extend`. Its keys are the base; the extending file wins, and the `per-file-ignores` and `mcp` tables merge key by key. A target named `pyproject.toml` is read from its `[tool.canarylint]` table, any other name from its top level. Chains are followed; a cycle is an error. |
+| `warn-unused-ignores` | boolean | `false` | Report `# canarylint: ignore[...]` comments that matched nothing. |
 | `include-tests` | boolean | `false` | Also scan test code in directory scans. By default `tests/` and `test/` directories and `test_*.py`, `*_test.py` and `conftest.py` files are skipped. A file or directory passed explicitly on the command line is always scanned. |
 | `python` | string | auto-detected | Virtual environment (or interpreter) whose packages the type checker reads. Only used with `type-inference`. |
 | `type-inference` | boolean | `false` | Resolve method calls on receivers the engine cannot name (`client.chat.completions.create` on a parameter, a `Path` returned by a helper) through ty's type inference. On nanobot (153k lines) it takes the scan from 1.05 s / 420 MB to 1.50 s / 700 MB and changed no finding on the 65-project evaluation battery. |
@@ -48,23 +48,23 @@ exactly like a project without any configuration file.
 ## Exclusions
 
 ```toml
-[tool.agentcanary]
+[tool.canarylint]
 extend-exclude = ["migrations", "src/generated/"]
 respect-gitignore = false
 force-exclude = true
 ```
 
 `exclude` replaces the default directories, so repeat the ones you still want
-(`exclude = [".venv", "build", "legacy"]`). `agentcanary check --show-files`
+(`exclude = [".venv", "build", "legacy"]`). `canarylint check --show-files`
 prints the files a scan would analyse. `extend` example:
 
 ```toml
-# team/agentcanary.toml
+# team/canarylint.toml
 select = ["AGL2", "AGL4"]
 severity = "medium"
 
-# project/agentcanary.toml
-extend = "../team/agentcanary.toml"
+# project/canarylint.toml
+extend = "../team/canarylint.toml"
 severity = "high"      # wins over the team file
 extend-select = ["AGL5"]
 ```
@@ -75,7 +75,7 @@ A table whose keys are path patterns and whose values are lists of rule IDs
 or prefixes:
 
 ```toml
-[tool.agentcanary.per-file-ignores]
+[tool.canarylint.per-file-ignores]
 "examples/book/insecure/*.py" = ["AGL202", "AGL204"]
 "tests/" = ["AGL"]
 ```
@@ -103,7 +103,7 @@ key and the problem.
 
 - An empty key in `per-file-ignores`, or a key that is only slashes.
 - An empty list for `select`, `ignore` or any `per-file-ignores` key.
-- An unknown field in `[tool.agentcanary]`.
+- An unknown field in `[tool.canarylint]`.
 - An `output-format` that is not one of the formats above; an `exclude` or
   `extend-exclude` that is not a list of valid globs; a non-boolean
   `respect-gitignore` or `force-exclude`; an `extend` that is not a readable
@@ -121,7 +121,7 @@ key and the problem.
 
 - The command line overrides the configuration file: an explicitly passed
   `--select`, `--ignore`, `--severity`, `--min-confidence` or `--preview`
-  wins over the same key in `[tool.agentcanary]`.
+  wins over the same key in `[tool.canarylint]`.
 - Inline `--config 'KEY = VALUE'` overrides win over the configuration file.
   `--extend-select` and `--extend-exclude` add to the file's lists;
   `--exclude` replaces the file's `exclude`; `--no-respect-gitignore` and
@@ -135,22 +135,22 @@ key and the problem.
 ## Example
 
 ```toml
-[tool.agentcanary]
+[tool.canarylint]
 select = ["AGL2", "AGL4"]
 ignore = ["AGL404"]
 severity = "medium"
 min-confidence = "low"
 preview = true
 
-[tool.agentcanary.per-file-ignores]
+[tool.canarylint.per-file-ignores]
 "tests/" = ["AGL"]
 "scripts/migration/*.py" = ["AGL204"]
 ```
 
-A dedicated file holds the same keys without the `[tool.agentcanary]` header:
+A dedicated file holds the same keys without the `[tool.canarylint]` header:
 
 ```toml
-# agentcanary.toml
+# canarylint.toml
 select = ["AGL4", "AGL5"]
 severity = "medium"
 
@@ -161,8 +161,8 @@ severity = "medium"
 Once the package is published, add it to a project as a dev dependency:
 
 ```console
-$ uv add --dev agentcanary
-$ poetry add --group dev agentcanary
+$ uv add --dev canarylint
+$ poetry add --group dev canarylint
 ```
 
 ## Silence a finding
@@ -170,7 +170,7 @@ $ poetry add --group dev agentcanary
 Put a comment on the line, or the line above, **with a reason**:
 
 ```python
-os.system(cmd)  # agentcanary: ignore[AGL202] -- fixed command, reviewed
+os.system(cmd)  # canarylint: ignore[AGL202] -- fixed command, reviewed
 ```
 
 A suppression without a reason is an error.
@@ -179,7 +179,7 @@ Ruff-style comments are accepted too: `# noqa: AGL418, AGL202` (codes separated
 by commas or spaces, prefixes allowed) or a bare `# noqa` for every rule. As in
 Ruff, a `noqa` covers findings reported on its own line only (not the line
 below), and one comment covers every matching finding on that line. It needs no
-reason: the reason requirement belongs to `agentcanary: ignore`, which stays
+reason: the reason requirement belongs to `canarylint: ignore`, which stays
 mandatory, and there is no setting to relax or extend it. `noqa` comments are
 never reported by `--warn-unused-ignores`, because a bare `# noqa` often
 silences another tool. Run with `--warn-unused-ignores` to

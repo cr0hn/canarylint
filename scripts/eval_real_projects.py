@@ -4,7 +4,7 @@
 Usage: python3 scripts/eval_real_projects.py   (from the repository root)
 
 The corpus of real projects lives under a corpus root directory:
-  - override with AGENTCANARY_CORPUS_ROOT, default ~/.cache/agentcanary-corpus.
+  - override with CANARYLINT_CORPUS_ROOT, default ~/.cache/canarylint-corpus.
 
 Which findings are true and which are false is decided by a person who read
 the code and is recorded in tests/eval/real_projects.json. A finding that
@@ -32,9 +32,9 @@ import urllib.parse
 from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-JSON_PATH = os.environ.get("AGENTCANARY_LABELS", os.path.join(ROOT, "tests", "eval", "real_projects.json"))
-ENV = "AGENTCANARY_BIN"
-BIN = os.environ.get(ENV, "./target/debug/agentcanary")
+JSON_PATH = os.environ.get("CANARYLINT_LABELS", os.path.join(ROOT, "tests", "eval", "real_projects.json"))
+ENV = "CANARYLINT_BIN"
+BIN = os.environ.get(ENV, "./target/debug/canarylint")
 
 
 def load_labels(path):
@@ -185,7 +185,7 @@ def measure(project, project_dir):
 
 def main():
     if not (os.path.isfile(BIN) and os.access(BIN, os.X_OK)):
-        print(f"ERROR {BIN}: binary not found or not executable (build with: cargo build -p agentcanary-cli)")
+        print(f"ERROR {BIN}: binary not found or not executable (build with: cargo build -p canarylint-cli)")
         print("projects 0, expected 0, hit 0, miss 0, reported 0, known_false 0, unreviewed 0")
         return 2
     try:
@@ -196,7 +196,7 @@ def main():
         return 2
 
     corpus_root = os.path.abspath(
-        os.environ.get("AGENTCANARY_CORPUS_ROOT", os.path.expanduser("~/.cache/agentcanary-corpus"))
+        os.environ.get("CANARYLINT_CORPUS_ROOT", os.path.expanduser("~/.cache/canarylint-corpus"))
     )
     total = {
         "projects": 0, "expected": 0, "hit": 0, "miss": 0,

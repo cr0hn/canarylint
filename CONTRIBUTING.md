@@ -13,7 +13,7 @@ The toolchain is pinned in `rust-toolchain.toml`. Python wheels: `scripts/build_
 
 ## Rules
 
-- A rule is Rust code in `crates/agentcanary-rules`; its metadata is what `agentcanary rules` prints.
+- A rule is Rust code in `crates/canarylint-rules`; its metadata is what `canarylint rules` prints.
 - Every rule needs positive and negative cases under `tests/eval/cases/<RULE>/`, listed in
   `tests/eval/expected.json`. `cargo test` checks them.
 - The per-rule documentation pages are generated: build the release binary, then run

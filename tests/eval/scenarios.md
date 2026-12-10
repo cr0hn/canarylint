@@ -16,12 +16,12 @@ share the project with the vulnerable ones.
 
 ## How to run
 
-    cargo build -p agentcanary-cli
+    cargo build -p canarylint-cli
     python3 scripts/eval_scenarios.py
 
-Set `AGENTCANARY_BIN` to use a different scanner binary (default
-`./target/debug/agentcanary`). The script scans every scenario directory as a
-whole with `agentcanary check <dir> --format json --preview` and prints one row
+Set `CANARYLINT_BIN` to use a different scanner binary (default
+`./target/debug/canarylint`). The script scans every scenario directory as a
+whole with `canarylint check <dir> --format json --preview` and prints one row
 per scenario plus a total line. Exit status: 0 when every expected entry is
 hit and no `must_not_report` rule fired, 1 otherwise, 2 when a scenario could
 not be run (binary missing or `expected.json` malformed); a malformed corpus

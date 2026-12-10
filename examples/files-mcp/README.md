@@ -17,13 +17,13 @@ Agent SDK, and the project's MCP and Claude Code configuration. Pinned:
 MCP package and uses the `default` permission mode.
 
 ```
-$ agentcanary check examples/files-mcp
+$ canarylint check examples/files-mcp
 examples/files-mcp/.mcp.json:3:49: AGL703 [medium/high, stable] MCP server launched from an unpinned package
 examples/files-mcp/agent.py:6:15: AGL418 [medium/medium, stable] Tool with a powerful capability and no human approval
 examples/files-mcp/agent.py:10:26: AGL505 [medium/medium, stable] Agent run with no limit where the runtime has none by default
 scanned 4 files (0 with errors), 3 findings
 
-$ agentcanary check examples/files-mcp/fixed
+$ canarylint check examples/files-mcp/fixed
 scanned 2 files (0 with errors), 0 findings
 ```
 

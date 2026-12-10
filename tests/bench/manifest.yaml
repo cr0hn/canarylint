@@ -1,11 +1,11 @@
-# agentcanary benchmark manifest (phase 1: cases and labels only).
+# canarylint benchmark manifest (phase 1: cases and labels only).
 #
 # Schema (one entry under `cases`):
 #   id                  unique, kebab-case. adv-<ghsa-suffix>, fixed-<ghsa-suffix>, or <project>-<file>-<line>.
 #   split               "dev", "holdout" or "holdout2". Dev/holdout assigned once, seeded (see `split_seed`). Holdout is
 #                       spent (looked at once in aggregate on 2026-12-07). holdout2 is SEALED: it holds the application
 #                       cases added after that decision and is run only for the owner's final measurement.
-#   target              "app" or "library" (owner decision 2026-12-07: agentcanary targets AI-agent APPLICATIONS only).
+#   target              "app" or "library" (owner decision 2026-12-07: canarylint targets AI-agent APPLICATIONS only).
 #                       app = the flaw is in an application/agent/server/tool that receives model output, tool
 #                       params, HTTP/user/channel input; library = the flaw is inside a reusable framework or library
 #                       package and the dangerous input is a public API parameter of it. Assigned by reading the code
@@ -48,7 +48,7 @@
 #
 # Scoring: positive hit = expected rule reported on one of `files`; negative pass = none of must_not_report reported on
 # `files`. "new:" cases are excluded from recall of existing rules and reported separately.
-# Labels were written without running agentcanary.
+# Labels were written without running canarylint.
 version: 1
 split_seed: 20261207
 split_method: "python random.Random(seed).shuffle over sorted group ids, separately for groups with a positive and negative-only groups; first round(0.3*n) of each become holdout"

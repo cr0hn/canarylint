@@ -1,0 +1,41 @@
+# Framework spec layer: MCP servers and clients (official SDK and FastMCP).
+# One of spec/frameworks/*.yaml, embedded after spec/python.yaml in the order fixed by
+# `EMBEDDED_FILES` in crates/canarylint-core/src/spec.rs and merged as one embedded layer
+# (docs/development/engine-architecture.md, section 3). Entry ids are unique across all files.
+
+types:
+  # SDK 2.x renamed the high-level server (docs/frameworks/model-mcp.md, section 5).
+  - ctor: mcp.server.mcpserver.MCPServer
+    type: mcp.server.mcpserver.MCPServer
+    package: mcp
+    versions: '>=2.0'
+  - ctor: fastmcp.FastMCP
+    type: fastmcp.FastMCP
+  # SDK v1 and the standalone package's other import paths build the same
+  # server class (docs/frameworks/research-mcp.md; the benchmark labs pin v1).
+  # `mcp.server.fastmcp` exists from mcp 1.2 and raises on import in mcp 2.x.
+  - ctor: mcp.server.fastmcp.FastMCP
+    type: fastmcp.FastMCP
+    package: mcp
+    versions: '>=1.2,<2'
+  - ctor: mcp.server.fastmcp.server.FastMCP
+    type: fastmcp.FastMCP
+    package: mcp
+    versions: '>=1.2,<2'
+  - ctor: fastmcp.server.FastMCP
+    type: fastmcp.FastMCP
+  - ctor: fastmcp.server.server.FastMCP
+    type: fastmcp.FastMCP
+  # The lowlevel server: `@server.call_tool()` decorators (mcp 1.x) or `on_*=` handlers (mcp 2.x).
+  - ctor: mcp.server.Server
+    type: mcp.server.lowlevel.Server
+  - ctor: mcp.server.lowlevel.Server
+    type: mcp.server.lowlevel.Server
+  - ctor: mcp.server.lowlevel.server.Server
+    type: mcp.server.lowlevel.Server
+  - ctor: fastmcp.Client
+    type: fastmcp.Client
+  - ctor: fastmcp.client.transports.StreamableHttpTransport
+    type: fastmcp.client.transports.StreamableHttpTransport
+  - ctor: fastmcp.client.transports.SSETransport
+    type: fastmcp.client.transports.SSETransport

@@ -8,7 +8,7 @@ file paths is fine, scanning it is not (see docs/development/evaluation-protocol
 
 Reads tests/bench/manifest.yaml and downloads each case's `files[].path` at
 `source.ref` from raw.githubusercontent.com into
-~/.cache/agentcanary-bench/<case-id>/<path> (override with AGENTCANARY_BENCH_CACHE
+~/.cache/canarylint-bench/<case-id>/<path> (override with CANARYLINT_BENCH_CACHE
 or --cache). Only the listed files are fetched, as plain text; nothing is
 executed, imported or installed. Idempotent: a file already present is kept.
 
@@ -32,7 +32,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(ROOT, "tests", "bench", "manifest.yaml")
-DEFAULT_CACHE = os.path.expanduser("~/.cache/agentcanary-bench")
+DEFAULT_CACHE = os.path.expanduser("~/.cache/canarylint-bench")
 
 
 # macOS python.org builds ship without CA roots; use the system bundle when present.
@@ -40,7 +40,7 @@ CTX = ssl.create_default_context(cafile="/etc/ssl/cert.pem" if os.path.isfile("/
 
 
 def cache_root(override=None):
-    return os.path.abspath(override or os.environ.get("AGENTCANARY_BENCH_CACHE") or DEFAULT_CACHE)
+    return os.path.abspath(override or os.environ.get("CANARYLINT_BENCH_CACHE") or DEFAULT_CACHE)
 
 
 def load_manifest(path=MANIFEST):

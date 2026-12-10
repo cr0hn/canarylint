@@ -12,7 +12,7 @@ fn lines_at(rel: &str, source: &str, rule: &str) -> Vec<u64> {
     let path = dir.path().join(rel);
     fs::create_dir_all(path.parent().unwrap_or(Path::new("."))).expect("dirs");
     fs::write(&path, source).expect("source");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--format", "json"])
         .arg(dir.path())
         .output()

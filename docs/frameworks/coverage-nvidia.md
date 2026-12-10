@@ -1,7 +1,7 @@
 # NVIDIA coverage notes
 
-What `agentcanary` models for the NVIDIA stack, and what it does not. Verified surfaces:
-[research-nvidia.md](research-nvidia.md). Adapter: `crates/agentcanary-frameworks/src/nvidia.rs`.
+What `canarylint` models for the NVIDIA stack, and what it does not. Verified surfaces:
+[research-nvidia.md](research-nvidia.md). Adapter: `crates/canarylint-frameworks/src/nvidia.rs`.
 
 ## Modeled
 

@@ -14,7 +14,7 @@ fn scan_with(fixture: &str, flags: &[&str]) -> Vec<String> {
         .join(format!("{fixture}.py"));
     let dir = tempfile::tempdir().expect("temporary project");
     fs::copy(&source, dir.path().join("app.py")).expect("copy fixture");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json", "."])
         .args(flags)
         .current_dir(dir.path())

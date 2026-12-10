@@ -18,14 +18,14 @@ Pinned: `pydantic-ai==0.7.2`.
 the instruction refresh and sets `request_limit=20`.
 
 ```
-$ agentcanary check examples/data-analyst
+$ canarylint check examples/data-analyst
 examples/data-analyst/analyst.py:29:12: AGL204 [high/high, stable] Sensitive data exposed in tool results
 examples/data-analyst/analyst.py:32:2: AGL418 [medium/medium, stable] Tool with a powerful capability and no human approval
 examples/data-analyst/analyst.py:46:5: AGL301 [high/high, stable] External content promoted to privileged instructions
 examples/data-analyst/analyst.py:50:52: AGL501 [medium/high, stable] Agent execution limit explicitly disabled
 scanned 2 files (0 with errors), 4 findings
 
-$ agentcanary check examples/data-analyst/fixed
+$ canarylint check examples/data-analyst/fixed
 scanned 1 files (0 with errors), 0 findings
 ```
 

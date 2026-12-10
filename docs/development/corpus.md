@@ -1,8 +1,8 @@
 # Evaluation corpus
 
 Real, publicly available Python projects pinned to exact commits, used as build
-inputs for agentcanary's evaluation and fixtures. All clones live outside the
-repository under `~/.cache/agentcanary-corpus/`. Nothing here is executed during
+inputs for canarylint's evaluation and fixtures. All clones live outside the
+repository under `~/.cache/canarylint-corpus/`. Nothing here is executed during
 analysis; the code is read-only input.
 
 Selection rules applied:
@@ -49,7 +49,7 @@ smallest first.
 ## Fetching
 
 `python3 scripts/fetch_corpus.py tests/eval/holdout4_real_projects.json` clones a set at its pinned
-commits into `~/.cache/agentcanary-corpus-holdout4` (same for `holdout3_real_projects.json` and
+commits into `~/.cache/canarylint-corpus-holdout4` (same for `holdout3_real_projects.json` and
 `probe_real_projects.json`). The five projects below are pinned in this file: `git clone <repository>`
 and `git checkout <commit>` into the local path shown.
 
@@ -60,7 +60,7 @@ and `git checkout <commit>` into the local path shown.
 - Repository: https://github.com/langchain-ai/chat-langchain
 - Commit: `d9d7f859db35516e2863ac591912c9d735b3d059`
 - License: MIT — read from `chat-langchain/LICENSE` (`head -1 LICENSE` → "MIT License")
-- Local path: `~/.cache/agentcanary-corpus/chat-langchain`
+- Local path: `~/.cache/canarylint-corpus/chat-langchain`
 - `.py` files: 74 (`find . -name '*.py' | wc -l`)
 - Lines in `.py` files: 14,030 (`find . -name '*.py' -print0 | xargs -0 cat | wc -l`)
 - Framework imports (grep hit counts):
@@ -77,7 +77,7 @@ and `git checkout <commit>` into the local path shown.
 - Repository: https://github.com/openai/chatgpt-retrieval-plugin
 - Commit: `b28ddce58474441da332d4e15c6dd60ddaa953ab`
 - License: MIT — read from `chatgpt-retrieval-plugin/LICENSE` (`head -1 LICENSE` → "MIT License")
-- Local path: `~/.cache/agentcanary-corpus/chatgpt-retrieval-plugin`
+- Local path: `~/.cache/canarylint-corpus/chatgpt-retrieval-plugin`
 - `.py` files: 51 (`find . -name '*.py' | wc -l`)
 - Lines in `.py` files: 9,876 (`find . -name '*.py' -print0 | xargs -0 cat | wc -l`)
 - Framework imports (grep hit counts):
@@ -90,7 +90,7 @@ and `git checkout <commit>` into the local path shown.
 - Repository: https://github.com/anthropics/anthropic-cookbook
 - Commit: `8ad5de647d4f0f50c95d74aabc8aa20a3f70cdd3`
 - License: MIT — read from `anthropic-cookbook/LICENSE` (`head -1 LICENSE` → "MIT License")
-- Local path: `~/.cache/agentcanary-corpus/anthropic-cookbook`
+- Local path: `~/.cache/canarylint-corpus/anthropic-cookbook`
 - `.py` files: 123 (`find . -name '*.py' | wc -l`)
 - Lines in `.py` files: 33,270 (`find . -name '*.py' -print0 | xargs -0 cat | wc -l`)
 - Framework imports (grep hit counts):
@@ -105,7 +105,7 @@ and `git checkout <commit>` into the local path shown.
 - Repository: https://github.com/Azure-Samples/azure-search-openai-demo
 - Commit: `6ea003962ea1bd3569eaf0c7d78bc5a111da9219`
 - License: MIT — read from `azure-demo/LICENSE` (`head -1 LICENSE` → "MIT License")
-- Local path: `~/.cache/agentcanary-corpus/azure-demo`
+- Local path: `~/.cache/canarylint-corpus/azure-demo`
 - `.py` files: 115 (`find . -name '*.py' | wc -l`)
 - Lines in `.py` files: 29,123 (`find . -name '*.py' -print0 | xargs -0 cat | wc -l`)
 - Framework imports (grep hit counts):
@@ -121,7 +121,7 @@ and `git checkout <commit>` into the local path shown.
 - Repository: https://github.com/modelcontextprotocol/python-sdk
 - Commit: `77001c96f9507be0f4d009b83210a384a5e08bda`
 - License: MIT — read from `python-sdk/LICENSE` (`head -1 LICENSE` → "MIT License")
-- Local path: `~/.cache/agentcanary-corpus/python-sdk`
+- Local path: `~/.cache/canarylint-corpus/python-sdk`
 - `.py` files: 870 overall (149,868 lines; see breakdown below — only `src/`
   plus `examples/` are recommended for evaluation to stay in the size band)
 - Lines in `.py` files: 149,868 (`find . -name '*.py' -print0 | xargs -0 cat | wc -l`)

@@ -1,0 +1,17 @@
+[package]
+name = "canarylint-rules"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Static analysis rules over the canarylint normalized IR."
+
+[dependencies]
+canarylint-core = { version = "0.1.0", path = "../canarylint-core" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

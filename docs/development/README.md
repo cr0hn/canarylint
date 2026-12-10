@@ -17,4 +17,4 @@
 
 Framework research is in `docs/frameworks/`. Measurement scripts are in `scripts/`
 (`eval_battery.py`, `eval_scenarios.py`, `eval_real_projects.py`, `eval_bench.py`); the corpora
-default to `~/.cache/agentcanary-corpus*` and `scripts/bench_fetch.py` downloads the benchmark files and `fetch_corpus.py` the pinned corpora.
+default to `~/.cache/canarylint-corpus*` and `scripts/bench_fetch.py` downloads the benchmark files and `fetch_corpus.py` the pinned corpora.

@@ -5,13 +5,13 @@ Usage: python3 scripts/eval_bench.py [--split dev|holdout|holdout2|all] [--targe
                                      [--tolerance N] [--json out.json] [--markdown]
                                      [--final-measurement]
 
-Only `target: app` cases are scored by default (owner decision 2026-12-07: agentcanary targets
+Only `target: app` cases are scored by default (owner decision 2026-12-07: canarylint targets
 AI-agent applications, not library internals); `--target library|all` overrides. The report always
 prints the case counts per target. `all` split = dev + holdout. holdout2 is sealed: it is refused
 unless --final-measurement is given, which only the owner's final measurement may do.
 
-Run scripts/bench_fetch.py first. The scanner is AGENTCANARY_BIN (default
-target/debug/agentcanary), run with --preview --format json on each case dir.
+Run scripts/bench_fetch.py first. The scanner is CANARYLINT_BIN (default
+target/debug/canarylint), run with --preview --format json on each case dir.
 
 Scoring per case:
   positive  hit  = a finding of the expected rule in the expected file, within
@@ -41,7 +41,7 @@ from bench_fetch import ROOT, cache_root, load_manifest, select  # noqa: E402
 
 SINK_TOLERANCE = 3  # lines around the audited sink_line
 LEGACY_TOLERANCE = 5  # lines around the advisory fix-hunk `line` (cases without sink_line)
-BIN = os.environ.get("AGENTCANARY_BIN", os.path.join(ROOT, "target", "debug", "agentcanary"))
+BIN = os.environ.get("CANARYLINT_BIN", os.path.join(ROOT, "target", "debug", "canarylint"))
 
 
 def parse_findings(report):
@@ -161,7 +161,7 @@ def main():
     ap.add_argument("--cache")
     args = ap.parse_args()
     if not (os.path.isfile(BIN) and os.access(BIN, os.X_OK)):
-        print(f"ERROR {BIN}: binary not found (cargo build -p agentcanary-cli)")
+        print(f"ERROR {BIN}: binary not found (cargo build -p canarylint-cli)")
         return 2
     if args.split == "holdout2" and not args.final_measurement:
         print("ERROR holdout2 is sealed: no tuning, no peeking. Only the owner's final measurement may pass --final-measurement.")

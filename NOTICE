@@ -1,16 +1,16 @@
-agentcanary
-Copyright (c) agentcanary contributors. Licensed as stated in LICENSE.
+canarylint
+Copyright (c) canarylint contributors. Licensed as stated in LICENSE.
 
 Third-party attribution
 
 AutonomyProof (https://pypi.org/project/autonomyproof/), Apache License 2.0.
-- The high-impact tool operation lists in `crates/agentcanary-core/spec/python.yaml`
+- The high-impact tool operation lists in `crates/canarylint-core/spec/python.yaml`
   (`methods.datastore-wipe`, `methods.cloud-destroy`, `methods.iam`, `other.money`,
   `other.package-install`) derive from the method and resource name lists of its rules AG033 to
   AG039 (`autonomyproof/rules/agent_controls.py`). The lists were re-checked against the
   boto3, google-cloud, kubernetes and stripe documentation; the detection code is our own.
 - Detection ideas and the names of persistent chat-history classes behind AGL205, AGL206 and
-  AGL417 (see `crates/agentcanary-frameworks/src/controls.rs`).
+  AGL417 (see `crates/canarylint-frameworks/src/controls.rs`).
 - Detection ideas for AGL425 and AGL604 (the guardrail and workflow path markers, the BLOCK_NONE
   threshold). The implementation is original. The ideas for AGL108, AGL602 and AGL603 belong to
   rules removed in the 2026-12-08 re-scope.

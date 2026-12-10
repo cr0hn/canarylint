@@ -1,5 +1,5 @@
-//! Integration tests for inline suppression: the `# agentcanary: ignore[...]`
-//! comment. Each test drives the built `agentcanary` binary against a
+//! Integration tests for inline suppression: the `# canarylint: ignore[...]`
+//! comment. Each test drives the built `canarylint` binary against a
 //! temporary project.
 //!
 //! The fixture is the corpus shape of `AGL202`: the finding's start is the
@@ -13,7 +13,7 @@ use std::process::Command;
 use tempfile::TempDir;
 
 /// Path to the built binary, provided by Cargo for integration tests.
-const BIN: &str = env!("CARGO_BIN_EXE_agentcanary");
+const BIN: &str = env!("CARGO_BIN_EXE_canarylint");
 
 /// A file where a secret reaches a model request: reports `AGL202` on the
 /// `client.responses.create` line.
@@ -43,13 +43,13 @@ struct Output {
     stderr: String,
 }
 
-/// Runs `agentcanary <args>` in `dir`.
+/// Runs `canarylint <args>` in `dir`.
 fn run(dir: &Path, args: &[&str]) -> Output {
     let output = Command::new(BIN)
         .args(args)
         .current_dir(dir)
         .output()
-        .expect("agentcanary binary runs");
+        .expect("canarylint binary runs");
     Output {
         code: output.status.code().unwrap_or(-1),
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -84,10 +84,10 @@ fn without_suppression_the_finding_is_reported() {
     );
 }
 
-/// `# agentcanary: ignore[AGL202] -- reason` on the finding line.
+/// `# canarylint: ignore[AGL202] -- reason` on the finding line.
 #[test]
 fn same_line_suppression_removes_the_finding() {
-    let dir = project("  # agentcanary: ignore[AGL202] -- approved fixed command");
+    let dir = project("  # canarylint: ignore[AGL202] -- approved fixed command");
     let output = run(dir.path(), &["check", "."]);
     assert_eq!(output.code, 0, "stdout: {}", output.stdout);
     assert!(
@@ -111,7 +111,7 @@ fn line_above_suppression_removes_the_finding() {
     let sink = "    return client.responses.create(";
     let commented = SHELL_SOURCE.replace(
         sink,
-        &format!("    # agentcanary: ignore[AGL202] -- approved fixed command\n{sink}\n"),
+        &format!("    # canarylint: ignore[AGL202] -- approved fixed command\n{sink}\n"),
     );
     let dir = TempDir::new().expect("temp dir");
     fs::write(dir.path().join("app.py"), commented).expect("write app.py");
@@ -127,7 +127,7 @@ fn line_above_suppression_removes_the_finding() {
 /// One comment covers several ids in one bracket.
 #[test]
 fn several_ids_in_one_bracket_suppress() {
-    let dir = project("  # agentcanary: ignore[ORG001, AGL202] -- reason for both");
+    let dir = project("  # canarylint: ignore[ORG001, AGL202] -- reason for both");
     let output = run(dir.path(), &["check", "."]);
     assert_eq!(output.code, 0, "stdout: {}", output.stdout);
     assert!(
@@ -140,7 +140,7 @@ fn several_ids_in_one_bracket_suppress() {
 /// A prefix covers every rule id that starts with it.
 #[test]
 fn prefix_id_suppresses_the_family() {
-    let dir = project("  # agentcanary: ignore[AGL2] -- reason");
+    let dir = project("  # canarylint: ignore[AGL2] -- reason");
     let output = run(dir.path(), &["check", "."]);
     assert_eq!(output.code, 0, "stdout: {}", output.stdout);
     assert!(
@@ -153,7 +153,7 @@ fn prefix_id_suppresses_the_family() {
 /// Without a bracket the comment suppresses every rule on the line.
 #[test]
 fn no_bracket_suppresses_every_rule() {
-    let dir = project("  # agentcanary: ignore -- reviewed and approved");
+    let dir = project("  # canarylint: ignore -- reviewed and approved");
     let output = run(dir.path(), &["check", "."]);
     assert_eq!(output.code, 0, "stdout: {}", output.stdout);
     assert!(
@@ -167,7 +167,7 @@ fn no_bracket_suppresses_every_rule() {
 /// a message naming the file and the line, nothing suppressed.
 #[test]
 fn missing_reason_is_a_configuration_error() {
-    let dir = project("  # agentcanary: ignore[AGL202]");
+    let dir = project("  # canarylint: ignore[AGL202]");
     let output = run(dir.path(), &["check", "."]);
     assert_eq!(output.code, 2, "stdout: {}", output.stdout);
     assert!(
@@ -188,7 +188,7 @@ fn missing_reason_is_a_configuration_error() {
 fn unused_suppression_is_reported_only_with_the_flag() {
     let commented = SHELL_SOURCE.replace(
         "def ask_for_help(prompt: str) -> str:",
-        "# agentcanary: ignore[ORG001] -- unused\ndef ask_for_help(prompt: str) -> str:",
+        "# canarylint: ignore[ORG001] -- unused\ndef ask_for_help(prompt: str) -> str:",
     );
     let dir = TempDir::new().expect("temp dir");
     fs::write(dir.path().join("app.py"), commented).expect("write app.py");
@@ -234,8 +234,8 @@ fn hash_inside_a_string_is_not_a_comment() {
     let stringy = SHELL_SOURCE.replace(
         sink,
         &format!(
-            "    marker = \"# agentcanary: ignore[AGL202]\"\n    note = \
-'# agentcanary: ignore'\n{sink}"
+            "    marker = \"# canarylint: ignore[AGL202]\"\n    note = \
+'# canarylint: ignore'\n{sink}"
         ),
     );
     let dir = TempDir::new().expect("temp dir");
@@ -256,7 +256,7 @@ fn crlf_file_suppression_works() {
     let sink = "    return client.responses.create(";
     let commented = multiline.replace(
         sink,
-        &format!("    # agentcanary: ignore[AGL202] -- approved fixed command\n{sink}\n"),
+        &format!("    # canarylint: ignore[AGL202] -- approved fixed command\n{sink}\n"),
     );
     let dir = TempDir::new().expect("temp dir");
     fs::write(dir.path().join("app.py"), commented.replace('\n', "\r\n")).expect("write app.py");
@@ -273,7 +273,7 @@ fn crlf_file_suppression_works() {
 /// SARIF has no result, and only the JSON summary counts them.
 #[test]
 fn machine_output_leaves_suppressed_findings_out() {
-    let dir = project("  # agentcanary: ignore[AGL202] -- approved fixed command");
+    let dir = project("  # canarylint: ignore[AGL202] -- approved fixed command");
     let json = run(dir.path(), &["check", "--format", "json", "."]);
     assert_eq!(json.code, 0, "stdout: {}", json.stdout);
     let parsed: serde_json::Value = serde_json::from_str(&json.stdout).expect("valid JSON");
@@ -318,7 +318,7 @@ fn suppressions_apply_per_file_not_globally() {
     assert_ne!(different, SHELL_SOURCE, "the two fixtures differ");
     fs::write(
         dir.path().join("sup.py"),
-        with_comment("  # agentcanary: ignore[AGL202] -- ok"),
+        with_comment("  # canarylint: ignore[AGL202] -- ok"),
     )
     .expect("write sup.py");
     fs::write(dir.path().join("plain.py"), different).expect("write plain.py");

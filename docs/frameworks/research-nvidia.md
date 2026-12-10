@@ -1,6 +1,6 @@
 # NVIDIA Python Surfaces Research: NeMo Agent Toolkit, NeMo Guardrails, NIM clients
 
-Research for framework-adapter matching in agentcanary. Format follows `research-direct-sdk.md`.
+Research for framework-adapter matching in canarylint. Format follows `research-direct-sdk.md`.
 
 Method: wheels downloaded with `pip download --no-deps --python-version 3.12 --only-binary=:all:` into an isolated
 scratch dir and READ (never imported). Date: 2026-12-07. Tags: [Verified: file:line or URL] = read in the wheel
@@ -32,7 +32,7 @@ NAT is YAML-first. A workflow is a pydantic `Config` with sections `functions`, 
 [Verified: nvidia-nat-core `nat/data_models/config.py:275-320`]. Agents are usually NOT built in Python: a
 `workflow: {_type: react_agent, tool_names: [...], llm_name: ...}` block selects a registered agent. Python appears
 in (a) custom tools registered with `@register_function`, (b) programmatic running via `load_workflow`.
-**Gap note**: agentcanary reads Python only; most NAT agents/limits live in YAML. Recommend a later YAML adapter.
+**Gap note**: canarylint reads Python only; most NAT agents/limits live in YAML. Recommend a later YAML adapter.
 
 ### 1.2 Custom tool / function definition (Python)
 
@@ -267,7 +267,7 @@ a self-hosted `.../v1` URL [Verified base host: _common.py:73-76,224; others Unv
 the `api_key` is an `nvapi-...` key (`NVIDIA_API_KEY`); tools support depends on the model (not API surface);
 `openai` `tool_choice` with NIM is server-dependent [Unverified]; `max_tokens` is the documented limit param on NIM
 chat completions and `max_completion_tokens` is accepted by ChatNVIDIA [Unverified for raw OpenAI endpoint].
-Nothing else differs for agentcanary: model the call as an OpenAI source regardless of base_url; the base_url only
+Nothing else differs for canarylint: model the call as an OpenAI source regardless of base_url; the base_url only
 adds provenance ("third-party hosted", relevant to data-egress rules).
 
 ---

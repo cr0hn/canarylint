@@ -1,7 +1,7 @@
-# Anthropic: what agentcanary models and what it does not
+# Anthropic: what canarylint models and what it does not
 
 Companion of `research-anthropic.md` (every constant here is verified there). Adapter:
-`crates/agentcanary-frameworks/src/anthropic_agents.rs`; plain `messages.*` calls live in
+`crates/canarylint-frameworks/src/anthropic_agents.rs`; plain `messages.*` calls live in
 `openai_direct.rs`. E2E fixtures: `tests/frameworks/anthropic/`, tests in `tests/cli_anthropic.rs`.
 
 ## Modeled

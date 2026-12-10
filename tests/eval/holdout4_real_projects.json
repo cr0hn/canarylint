@@ -1,6 +1,6 @@
 {
-  "//": "SEALED holdout of 25 agent apps (~/.cache/agentcanary-corpus-holdout4), scanned once and reviewed on 2026-12-09 (78 findings: 22 true, 39 false, 17 debatable). Not used to tune rules.",
-  "corpus_root_default": "~/.cache/agentcanary-corpus-holdout4",
+  "//": "SEALED holdout of 25 agent apps (~/.cache/canarylint-corpus-holdout4), scanned once and reviewed on 2026-12-09 (78 findings: 22 true, 39 false, 17 debatable). Not used to tune rules.",
+  "corpus_root_default": "~/.cache/canarylint-corpus-holdout4",
   "projects": [
     {
       "name": "AiSOC",

@@ -26,7 +26,7 @@ out=$(grepx -E '/Users/|/private/tmp')
 [ -z "$out" ] || hit "absolute user path" "$out"
 out=$(grepx -E '[Ss]cratchpad|\bvault/|\bDani\b|Co-Authored-By|Claude-Session')
 [ -z "$out" ] || hit "internal word" "$out"
-out=$(grepx -E 'github\.com/cr0hn/(agentlint|agentcanary-private)')
+out=$(grepx -E 'github\.com/cr0hn/(agentlint|canarylint-internal|agentcanary-internal)')
 [ -z "$out" ] || hit "private repo link" "$out"
 out=$(grepx -E 'AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|gh[osu]_[A-Za-z0-9]{36}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[0-9A-Za-z_-]{35}' \
   | grep -vE 'AKIA9D8F7A6B5C4D3E2F|tests/cli_agl201.rs' || true) # fake key shape inside the credential-shape unit tests

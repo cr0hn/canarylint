@@ -13,7 +13,7 @@ fn scan(fixture: &str) -> Vec<String> {
         .join("../../tests/allowlist_in")
         .join(fixture);
     fs::copy(source, dir.path().join("agent.py")).expect("fixture");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json", "--preview"])
         .arg(dir.path())
         .output()

@@ -1,4 +1,4 @@
-# agentcanary internal contracts (v1, frozen for the first implementation pass)
+# canarylint internal contracts (v1, frozen for the first implementation pass)
 
 Read this before touching any crate. Keep changes inside your owned files.
 If a contract here is wrong or insufficient, stop and report it instead of
@@ -6,23 +6,23 @@ changing shared types silently.
 
 ## Dependency direction
 
-`agentcanary-core` <- `agentcanary-python` <- `agentcanary-frameworks` <- `agentcanary-rules` <- `agentcanary-cli`.
+`canarylint-core` <- `canarylint-python` <- `canarylint-frameworks` <- `canarylint-rules` <- `canarylint-cli`.
 
-`agentcanary-core` knows nothing about Python syntax or frameworks.
+`canarylint-core` knows nothing about Python syntax or frameworks.
 
 ## Pipeline
 
-1. `agentcanary-python` parses Python with `ruff_python_parser` / `ruff_python_ast`
+1. `canarylint-python` parses Python with `ruff_python_parser` / `ruff_python_ast`
    (pinned `=0.0.23`) and builds raw facts: imports resolved to qualified
    names, local bindings, bounded intraprocedural flow.
-2. `agentcanary-frameworks` adapters turn raw facts into the normalized IR
-   (`agentcanary_core::ir::Model`). Adapters never emit diagnostics.
-3. `agentcanary-rules` rules implement `agentcanary_core::rule::Rule` and read only
+2. `canarylint-frameworks` adapters turn raw facts into the normalized IR
+   (`canarylint_core::ir::Model`). Adapters never emit diagnostics.
+3. `canarylint-rules` rules implement `canarylint_core::rule::Rule` and read only
    the `Model`.
-4. `agentcanary-cli` discovers files, loads config, runs the pipeline, filters,
+4. `canarylint-cli` discovers files, loads config, runs the pipeline, filters,
    applies suppressions and baseline, renders.
 
-## Core types (already implemented in `agentcanary-core`)
+## Core types (already implemented in `canarylint-core`)
 
 - `model::{SourceId(u32), Span{start, end}}` byte offsets, half-open.
 - `diagnostic::{Severity, Confidence, Lifecycle, Category, Certainty, EvidenceKind, Evidence, Diagnostic}`.
@@ -33,7 +33,7 @@ changing shared types silently.
 - `Flow.origin` holds exactly one origin. A value carrying several origins (for example a secret that is also part of a model request) produces one `Flow` per origin; an adapter never picks one.
 - `Sink` = Shell | DynamicCode | Sql | Filesystem | Network | Deserialization | Log | ToolReturn | Instruction | ModelRequest | Persistence | Other.
 
-## IR to add in `crates/agentcanary-core/src/ir.rs` (owner: the "CoreIR" task)
+## IR to add in `crates/canarylint-core/src/ir.rs` (owner: the "CoreIR" task)
 
 Every type derives `Clone, Debug, PartialEq, Serialize, Deserialize`; enums use `#[serde(rename_all = "kebab-case")]`. `LimitValue`, `LimitFact`, `ModelInvocation` and `Model` do not derive `Eq`, because `LimitValue::Number(f64)` cannot. Rules must not rely on `Eq` on `Model`.
 
@@ -58,7 +58,7 @@ Every type derives `Clone, Debug, PartialEq, Serialize, Deserialize`; enums use 
 - `ModelSource { path: String, text: String }` indexed by `SourceId`.
 - `CoverageNote { source: SourceId, span: Option<Span>, framework: Option<String>, message: String }`
 
-## Python facts (`agentcanary-python`) — OBSOLETE
+## Python facts (`canarylint-python`) — OBSOLETE
 
 > **Superseded.** This section describes an API that no longer exists.
 > `docs/development/engine-reference.md` describes the engine as implemented and
@@ -76,14 +76,14 @@ The text below is kept only as a record of the first contract.
 - `flow::taint(src: SourceId, expr: &Expr) -> Taint` where `Taint = Origin(Origin) | Unknown`, tracking local aliases, f-strings, concatenation, containers and function arguments, with node and depth limits.
 - Parsing uses `parse_unchecked_source`; syntax errors are returned, never panics.
 
-## Adapters (`agentcanary-frameworks`)
+## Adapters (`canarylint-frameworks`)
 
 - `Adapter` trait: `fn id(&self) -> &'static str; fn run(&self, input: &AdapterInput, model: &mut Model);`
 - One file per family: `openai_direct` (OpenAI + Anthropic SDK), `openai_agents`, `pydantic_ai`, `langchain`, `crewai`, `mcp`.
 - API facts live in constant tables at the top of each family file.
 - Recognizing an unsupported construct adds a `CoverageNote`, never a finding.
 
-## Rules (`agentcanary-rules`)
+## Rules (`canarylint-rules`)
 
 - Rule IDs and detection targets follow `docs/development/rules-backlog.md`.
 - Metadata is declared once per rule in a `RuleMetadata` constant.

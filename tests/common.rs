@@ -75,7 +75,7 @@ pub fn rules_yaml() -> String {
     yaml
 }
 
-/// Writes `agentcanary-rules.yaml` into the project root `dir`.
+/// Writes `canarylint-rules.yaml` into the project root `dir`.
 pub fn install_rules(dir: &Path) {
-    fs::write(dir.join("agentcanary-rules.yaml"), rules_yaml()).expect("write custom rules");
+    fs::write(dir.join("canarylint-rules.yaml"), rules_yaml()).expect("write custom rules");
 }

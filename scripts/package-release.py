@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package prebuilt target binaries for a Agentcanary GitHub release."""
+"""Package prebuilt target binaries for a Canarylint GitHub release."""
 
 import argparse
 import gzip
@@ -30,13 +30,13 @@ def project_version():
 
 
 def binary_path(target):
-    name = "agentcanary.exe" if "windows" in target else "agentcanary"
+    name = "canarylint.exe" if "windows" in target else "canarylint"
     return ROOT / "target" / target / "release" / name
 
 
 def asset_name(target, version):
     extension = ".zip" if "windows" in target else ".tar.gz"
-    return f"agentcanary-v{version}-{target}{extension}"
+    return f"canarylint-v{version}-{target}{extension}"
 
 
 def sha256(path):
@@ -85,8 +85,8 @@ def package_target(target, output, version):
 
 
 def write_checksums(output, version):
-    sums_name = f"agentcanary-v{version}-SHA256SUMS.txt"
-    archives = sorted(path for path in output.glob(f"agentcanary-v{version}-*") if path.is_file() and path.name != sums_name)
+    sums_name = f"canarylint-v{version}-SHA256SUMS.txt"
+    archives = sorted(path for path in output.glob(f"canarylint-v{version}-*") if path.is_file() and path.name != sums_name)
     if not archives:
         raise RuntimeError(f"No release archives found in {output}")
     lines = [f"{sha256(path)}  {path.name}" for path in archives]
@@ -96,7 +96,7 @@ def write_checksums(output, version):
 
 
 def verify(output, version):
-    sums_path = output / f"agentcanary-v{version}-SHA256SUMS.txt"
+    sums_path = output / f"canarylint-v{version}-SHA256SUMS.txt"
     if not sums_path.is_file():
         raise RuntimeError(f"Missing checksum file: {sums_path}")
     entries = {}
@@ -113,12 +113,12 @@ def verify(output, version):
         if "windows" in target:
             with zipfile.ZipFile(archive_path) as archive:
                 members = set(archive.namelist())
-            if not {"agentcanary.exe", "README.md", "LICENSE"}.issubset(members):
+            if not {"canarylint.exe", "README.md", "LICENSE"}.issubset(members):
                 raise RuntimeError(f"Unexpected contents in {name}")
         else:
             with tarfile.open(archive_path, "r:gz") as archive:
                 members = set(archive.getnames())
-            if not {"agentcanary", "README.md", "LICENSE"}.issubset(members):
+            if not {"canarylint", "README.md", "LICENSE"}.issubset(members):
                 raise RuntimeError(f"Unexpected contents in {name}")
         print(f"verified {name}")
 
@@ -131,32 +131,32 @@ def write_formula(destination, output, version):
             raise RuntimeError(f"Missing macOS asset: {path}")
         checksums[target] = sha256(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    formula = f'''class Agentcanary < Formula
+    formula = f'''class Canarylint < Formula
   desc "Static analysis for AI agents written in Python"
-  homepage "https://github.com/cr0hn/agentcanary"
+  homepage "https://github.com/cr0hn/canarylint"
   license "MIT"
   depends_on :macos
 
   on_arm do
     on_macos do
-      url "https://github.com/cr0hn/agentcanary/releases/download/v{version}/{asset_name("aarch64-apple-darwin", version)}"
+      url "https://github.com/cr0hn/canarylint/releases/download/v{version}/{asset_name("aarch64-apple-darwin", version)}"
       sha256 "{checksums["aarch64-apple-darwin"]}"
     end
   end
 
   on_intel do
     on_macos do
-      url "https://github.com/cr0hn/agentcanary/releases/download/v{version}/{asset_name("x86_64-apple-darwin", version)}"
+      url "https://github.com/cr0hn/canarylint/releases/download/v{version}/{asset_name("x86_64-apple-darwin", version)}"
       sha256 "{checksums["x86_64-apple-darwin"]}"
     end
   end
 
   def install
-    bin.install "agentcanary"
+    bin.install "canarylint"
   end
 
   test do
-    assert_match version.to_s, shell_output("#{{bin}}/agentcanary --version")
+    assert_match version.to_s, shell_output("#{{bin}}/canarylint --version")
   end
 end
 '''

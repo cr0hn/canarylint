@@ -17,7 +17,7 @@ fn scan(source: &str) -> Vec<String> {
     let dir = tempfile::tempdir().expect("temporary project");
     common::install_rules(dir.path());
     fs::write(dir.path().join("app.py"), source).expect("write project");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--format", "json", "."])
         .current_dir(dir.path())
         .output()

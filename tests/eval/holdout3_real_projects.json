@@ -1,6 +1,6 @@
 {
   "//": "Sealed: not scanned, not reviewed, not used for tuning. Scan and review once, at final measurement, on the owner's request.",
-  "corpus_root_default": "~/.cache/agentcanary-corpus-holdout3",
+  "corpus_root_default": "~/.cache/canarylint-corpus-holdout3",
   "projects": [
     {
       "name": "ha-mcp",

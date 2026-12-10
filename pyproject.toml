@@ -3,7 +3,7 @@ requires = ["maturin>=1.7,<2"]
 build-backend = "maturin"
 
 [project]
-name = "agentcanary"
+name = "canarylint"
 dynamic = ["version"]
 description = "Static analysis for AI agents written in Python: missing guardrails, unsafe tool usage and risky architectures, found before deployment."
 readme = "README.md"
@@ -27,15 +27,15 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/cr0hn/agentcanary"
-Issues = "https://github.com/cr0hn/agentcanary/issues"
-Repository = "https://github.com/cr0hn/agentcanary"
+Homepage = "https://github.com/cr0hn/canarylint"
+Issues = "https://github.com/cr0hn/canarylint/issues"
+Repository = "https://github.com/cr0hn/canarylint"
 
 [tool.maturin]
 bindings = "bin"
-manifest-path = "crates/agentcanary-cli/Cargo.toml"
+manifest-path = "crates/canarylint-cli/Cargo.toml"
 strip = true
 
 # The demo apps under examples/ are vulnerable on purpose; they are scanned only when named.
-[tool.agentcanary.per-file-ignores]
+[tool.canarylint.per-file-ignores]
 "examples/" = ["AGL"]

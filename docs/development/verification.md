@@ -1,7 +1,7 @@
 # Verification
 
 Run `make kani` for the proofs and `make test` for the property tests. The code is in
-`crates/agentcanary-core/src/proofs/` (Kani harnesses are `#[cfg(kani)]`; property tests are
+`crates/canarylint-core/src/proofs/` (Kani harnesses are `#[cfg(kani)]`; property tests are
 `#[cfg(test)]`). Bounded proofs are not proofs of the whole analyzer.
 
 ## Proved with Kani (bounded, exhaustive within the bound)
@@ -41,7 +41,7 @@ Not covered by the proof: neighbour order (tie-breaking among equal shortest pat
 the determinism proptest only), graphs above 5 nodes, the `Vec` buffer sizing in `witness_bfs`
 (`len` slots each; the proof sizes the arrays the same way).
 
-## Tarjan SCC (`sccs_core` in `agentcanary-python/src/summaries.rs`): not proved by Kani
+## Tarjan SCC (`sccs_core` in `canarylint-python/src/summaries.rs`): not proved by Kani
 
 `sccs` (callees-first components for the summaries) now runs through `sccs_core`, generic over the
 successor lists and over caller buffers, so a harness can run the same code on arrays

@@ -15,7 +15,7 @@ fn rules(fixture: &str, requirements: Option<&str>) -> Vec<String> {
     if let Some(text) = requirements {
         fs::write(dir.path().join("requirements.txt"), text).expect("requirements");
     }
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--format", "json"])
         .arg(dir.path())
         .output()

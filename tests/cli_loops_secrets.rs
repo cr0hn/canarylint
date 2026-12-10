@@ -10,7 +10,7 @@ fn rule_lines(source: &str, rule: &str) -> Vec<u64> {
     let dir = tempfile::tempdir().expect("temporary project");
     common::install_rules(dir.path());
     fs::write(dir.path().join("app.py"), source).expect("app");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--format", "json"])
         .arg(dir.path())
         .output()

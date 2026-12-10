@@ -11,7 +11,7 @@ fn scan(fixture: &str) -> Vec<String> {
     let dir = tempfile::tempdir().expect("temporary project");
     common::install_rules(dir.path());
     fs::copy(&source, dir.path().join("app.py")).expect("copy fixture");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--format", "json", "."])
         .current_dir(dir.path())
         .output()
@@ -57,7 +57,7 @@ fn scan_with(fixture: &str, extra: &[(&str, &str)]) -> Vec<(String, String)> {
     for (name, text) in extra {
         fs::write(dir.path().join(name), text).expect("write extra file");
     }
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--format", "json", "."])
         .current_dir(dir.path())
         .output()
@@ -105,7 +105,7 @@ fn scan_with_policy(config_name: &str, config: &str, command: &str) -> Vec<Strin
     if !config.is_empty() {
         fs::write(dir.path().join(config_name), config).expect("write config");
     }
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--format", "json", "."])
         .current_dir(dir.path())
         .output()
@@ -122,7 +122,7 @@ fn scan_with_policy(config_name: &str, config: &str, command: &str) -> Vec<Strin
 #[test]
 fn command_outside_the_configured_allowlist_is_reported() {
     let found = scan_with_policy(
-        "agentcanary.toml",
+        "canarylint.toml",
         "[mcp]\nallowed-commands = [\"uvx\"]\n",
         "npx",
     );
@@ -134,7 +134,7 @@ fn command_outside_the_configured_allowlist_is_reported() {
 fn command_inside_the_configured_allowlist_is_clean() {
     let found = scan_with_policy(
         "pyproject.toml",
-        "[tool.agentcanary.mcp]\nallowed-commands = [\"uvx\", \"npx\"]\n",
+        "[tool.canarylint.mcp]\nallowed-commands = [\"uvx\", \"npx\"]\n",
         "npx",
     );
     assert!(
@@ -145,7 +145,7 @@ fn command_inside_the_configured_allowlist_is_clean() {
 
 #[test]
 fn no_allowlist_configured_stays_silent() {
-    let found = scan_with_policy("agentcanary.toml", "", "npx");
+    let found = scan_with_policy("canarylint.toml", "", "npx");
     assert!(
         !found.iter().any(|f| f == "AGL402" || f == "AGL404"),
         "got {found:?}"

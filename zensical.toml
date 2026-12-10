@@ -1,6 +1,6 @@
 # Documentation site. Build: `make docs` (uvx zensical build). Light theme only, by design.
 [project]
-site_name = "agentcanary"
+site_name = "canarylint"
 site_description = "Static analysis for AI agents written in Python."
 docs_dir = "docs"
 site_dir = "site"

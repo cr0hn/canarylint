@@ -1,7 +1,7 @@
 {
   "//": "Findings on real projects confirmed by a person who read the code. `expected` are true findings AGL should report; `known_false_positives` are what the scanner reports but a person confirmed are fine. Anything not listed here is `unreviewed`: the runner reports it but neither counts it as a failure nor as a pass until a person labels it.",
-  "corpus_root_env": "AGENTCANARY_CORPUS_ROOT",
-  "corpus_root_default": "~/.cache/agentcanary-corpus",
+  "corpus_root_env": "CANARYLINT_CORPUS_ROOT",
+  "corpus_root_default": "~/.cache/canarylint-corpus",
   "projects": [
     {
       "name": "chat-langchain",

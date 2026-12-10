@@ -9,7 +9,7 @@ __pycache__/
 
 # Local corpora and generated reports
 *.sarif
-.agentcanary-baseline.json
+.canarylint-baseline.json
 
 # Editor and OS files
 .DS_Store

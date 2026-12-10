@@ -1,6 +1,6 @@
-//! Integration tests for `[tool.agentcanary]` configuration: per-file
+//! Integration tests for `[tool.canarylint]` configuration: per-file
 //! ignores, validation errors, the no-configuration baseline and
-//! precedence. Each test drives the built `agentcanary` binary against a
+//! precedence. Each test drives the built `canarylint` binary against a
 //! temporary project.
 //!
 //! Every scan happens at the project root, so report paths equal the
@@ -14,7 +14,7 @@ use std::process::Command;
 use tempfile::TempDir;
 
 /// Path to the built binary, provided by Cargo for integration tests.
-const BIN: &str = env!("CARGO_BIN_EXE_agentcanary");
+const BIN: &str = env!("CARGO_BIN_EXE_canarylint");
 
 /// A file where model output reaches a model request: reports
 /// `AGL202` (the corpus case shape of that rule).
@@ -43,13 +43,13 @@ struct Output {
     stderr: String,
 }
 
-/// Runs `agentcanary <args>` in `dir`.
+/// Runs `canarylint <args>` in `dir`.
 fn run(dir: &Path, args: &[&str]) -> Output {
     let output = Command::new(BIN)
         .args(args)
         .current_dir(dir)
         .output()
-        .expect("agentcanary binary runs");
+        .expect("canarylint binary runs");
     Output {
         code: output.status.code().unwrap_or(-1),
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -65,7 +65,7 @@ fn write_source(root: &Path, dir: &str, file: &str, source: &str) {
 
 /// Writes one project: three directories, only `finding_dir/file` carries
 /// the `AGL202` fixture, the rest are clean. A `pyproject.toml` carries
-/// the given `[tool.agentcanary]` body.
+/// the given `[tool.canarylint]` body.
 fn project(config_body: &str, finding_dir: &str, _file: &str) -> TempDir {
     let dir = TempDir::new().expect("temp dir");
     let root = dir.path();
@@ -99,7 +99,7 @@ fn project(config_body: &str, finding_dir: &str, _file: &str) -> TempDir {
             CLEAN_SOURCE
         },
     );
-    let mut config = String::from("[tool.agentcanary]\n");
+    let mut config = String::from("[tool.canarylint]\n");
     config.push_str(config_body);
     fs::write(root.join("pyproject.toml"), config).expect("write pyproject");
     dir
@@ -325,7 +325,7 @@ fn unknown_field_exits_two() {
     assert_eq!(output.code, 2, "stdout: {}", output.stdout);
     let message = format!("{}{}", output.stdout, output.stderr);
     assert!(
-        message.contains("unknown `tool.agentcanary.severity-lower-bound`"),
+        message.contains("unknown `tool.canarylint.severity-lower-bound`"),
         "message: {message}"
     );
 }
@@ -483,11 +483,7 @@ fn include_tests_flag_and_config_key_scan_test_files() {
             out.stdout
         );
     }
-    fs::write(
-        dir.path().join("agentcanary.toml"),
-        "include-tests = true\n",
-    )
-    .expect("write");
+    fs::write(dir.path().join("canarylint.toml"), "include-tests = true\n").expect("write");
     let out = run(dir.path(), &["check", ".", "--format", "json"]);
     assert!(out.stdout.contains("tests/a.py"), "{}", out.stdout);
 }

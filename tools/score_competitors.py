@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVAL = os.path.join(ROOT, "tests", "eval")
 SETS = ["real_projects.json", "holdout_real_projects.json", "probe_real_projects.json"]
 NEAR = 3
-DEFAULT_BENCH = os.path.expanduser("~/.cache/agentcanary-bench/competitors-2026-12-09")
+DEFAULT_BENCH = os.path.expanduser("~/.cache/canarylint-bench/competitors-2026-12-09")
 TOOLS = ["autonomyproof", "bandit", "semgrep", "semgrep-python", "agentic-radar"]
 
 Loc = tuple[str, int]
@@ -165,7 +165,7 @@ def score(per_project: dict[str, tuple[list[Loc], Blind]]) -> Result:
 
 
 def score_ours(path: str, projects: dict[str, str], blind: dict[str, Blind]) -> Result:
-    """agentcanary row from eval_battery --json: its own hit flag also counts evidence-trace matches."""
+    """canarylint row from eval_battery --json: its own hit flag also counts evidence-trace matches."""
     with open(path, encoding="utf-8") as fh:
         ours = json.load(fh)["projects"]
     r = Result()
@@ -200,7 +200,7 @@ def main() -> int:
     ap.add_argument("--bench", default=DEFAULT_BENCH)
     ap.add_argument("--blind-dir", default="blind-agent", help="label dir under tests/eval")
     ap.add_argument("--sets", nargs="+", default=SETS, help="project list files under tests/eval")
-    ap.add_argument("--ours", help="eval_battery --json output, adds the agentcanary row")
+    ap.add_argument("--ours", help="eval_battery --json output, adds the canarylint row")
     ap.add_argument("--json")
     args = ap.parse_args()
     self_check()
@@ -212,7 +212,7 @@ def main() -> int:
             runtime[row[0]] += int(row[3])
     results: dict[str, Result] = {}
     if args.ours:
-        results["agentcanary"] = score_ours(args.ours, projects, blind)
+        results["canarylint"] = score_ours(args.ours, projects, blind)
     for tool in (t for t in TOOLS if os.path.isdir(os.path.join(args.bench, t))):
         results[tool] = score({n: (load_tool(args.bench, tool, n, d), blind[n]) for n, d in projects.items()})
         results[tool].seconds = runtime[tool]

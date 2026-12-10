@@ -6,10 +6,10 @@ use std::process::Command;
 #[test]
 fn support_bot_has_no_note_about_crewai() {
     let example = concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples/support-bot");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", example])
         .output()
-        .expect("agentcanary binary runs");
+        .expect("canarylint binary runs");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("AGL"), "findings expected: {stdout}");
     assert!(!stdout.contains("crewai"), "stdout: {stdout}");

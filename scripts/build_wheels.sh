@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build agentcanary wheels (maturin, `bin` bindings: the wheel ships the binary
+# Build canarylint wheels (maturin, `bin` bindings: the wheel ships the binary
 # as a script, like ruff). Local only: this script never uploads anything.
 #
 # Usage: scripts/build_wheels.sh [target ...]     (default: the host target)

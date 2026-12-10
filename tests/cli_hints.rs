@@ -12,7 +12,7 @@ fn scan(fixture: &str) -> Vec<serde_json::Value> {
     let path = format!("{}/../../tests/hints/{fixture}", env!("CARGO_MANIFEST_DIR"));
     let source = fs::read_to_string(path).expect("fixture");
     fs::write(dir.path().join("agent.py"), source).expect("copy");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json"])
         .arg(dir.path())
         .output()

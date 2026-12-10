@@ -11,13 +11,13 @@ findings appear in the normal report next to the built-in findings.
 
 The analyzer never executes or imports the project it analyses, so it cannot
 run a rule written in Python. A rule written as code is a query over the
-analysis model: the same facts that `agentcanary inventory` prints as JSON. A
+analysis model: the same facts that `canarylint inventory` prints as JSON. A
 user can express conditions that the pattern format cannot, without executing
 anything.
 
 ## File location
 
-`agentcanary check <dir>` loads `agentcanary-rules.yaml` from the first directory
+`canarylint check <dir>` loads `canarylint-rules.yaml` from the first directory
 argument. For file-only scans, it uses the first file’s parent directory.
 Additional rule files cannot be configured.
 
@@ -104,5 +104,5 @@ uses a name that is not one of the lists or fields above.
 
 ## Not decided
 
-- Whether a rule file is also evaluated by `agentcanary inventory`, so that a
+- Whether a rule file is also evaluated by `canarylint inventory`, so that a
   user can see which of their rules matched without a full report.

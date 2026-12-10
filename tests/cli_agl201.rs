@@ -7,7 +7,7 @@ use std::process::Command;
 fn ids(source: &str) -> Vec<String> {
     let dir = tempfile::tempdir().expect("temp dir");
     fs::write(dir.path().join("app.py"), source).expect("write app.py");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json", "."])
         .current_dir(dir.path())
         .output()

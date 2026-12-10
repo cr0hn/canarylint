@@ -2,7 +2,7 @@
   "scenario": "12-mcp-exec-tls",
   "description": "An MCP stdio server config launches an interactive shell and an MCP HTTP transport disables TLS verification.",
   "files": [
-    "agentcanary.toml",
+    "canarylint.toml",
     "clean.py",
     "mcp_servers.py",
     "tls.py"
@@ -37,6 +37,6 @@
     "AGL503"
   ],
   "label_notes": [
-    "AGL404 and AGL402 need a declared policy: agentcanary.toml sets mcp.allowed-commands to the two fixed servers, so the /bin/bash server violates it (both rules stay silent without that key)."
+    "AGL404 and AGL402 need a declared policy: canarylint.toml sets mcp.allowed-commands to the two fixed servers, so the /bin/bash server violates it (both rules stay silent without that key)."
   ]
 }

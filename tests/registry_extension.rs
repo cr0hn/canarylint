@@ -1,14 +1,14 @@
 //! End to end: an extension builds a registry with an extra Rust rule and an
 //! extra YAML pack, and one scan reports findings of both, next to the
-//! built-in rules. This is what a separate `agentcanary-pro` crate does.
+//! built-in rules. This is what a separate `canarylint-pro` crate does.
 
 use std::borrow::Cow;
 
-use agentcanary_cli::registry::RuleRegistry;
-use agentcanary_cli::testing::scan_with;
-use agentcanary_core::graph::schema::label;
-use agentcanary_core::rule::{Rule, RuleContext, RuleMetadata, Violation};
-use agentcanary_core::{Category, Confidence, Lifecycle, Severity};
+use canarylint_cli::registry::RuleRegistry;
+use canarylint_cli::testing::scan_with;
+use canarylint_core::graph::schema::label;
+use canarylint_core::rule::{Rule, RuleContext, RuleMetadata, Violation};
+use canarylint_core::{Category, Confidence, Lifecycle, Severity};
 
 const FIXTURE: &str = r#"
 import subprocess
@@ -65,7 +65,7 @@ impl Rule for AgentWithCalls {
         let calls = cx.graph.query(&query, 1).is_ok_and(|rows| {
             matches!(
                 rows.rows.first().and_then(|row| row.first()),
-                Some(agentcanary_core::graph::PropValue::Int(n)) if *n > 0
+                Some(canarylint_core::graph::PropValue::Int(n)) if *n > 0
             )
         });
         if !calls {

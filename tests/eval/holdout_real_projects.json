@@ -1,6 +1,6 @@
 {
-  "//": "SEALED holdout of 26 famous agent apps (~/.cache/agentcanary-corpus-holdout), reviewed once on 2026-12-07 with main at the commit of this file. Not used to tune rules.",
-  "corpus_root_default": "~/.cache/agentcanary-corpus-holdout",
+  "//": "SEALED holdout of 26 famous agent apps (~/.cache/canarylint-corpus-holdout), reviewed once on 2026-12-07 with main at the commit of this file. Not used to tune rules.",
+  "corpus_root_default": "~/.cache/canarylint-corpus-holdout",
   "projects": [
     {
       "name": "agentcloud",

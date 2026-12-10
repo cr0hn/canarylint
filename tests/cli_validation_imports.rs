@@ -9,7 +9,7 @@ fn scan(checks: &str, body: &str, decoy: Option<&str>) -> Vec<serde_json::Value>
         fs::create_dir(dir.path().join("other")).expect("create decoy dir");
         fs::write(dir.path().join("other/checks.py"), decoy).expect("write decoy");
     }
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args([
             "check",
             "--preview",

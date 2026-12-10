@@ -2,7 +2,7 @@
 
 Measured after narrowing AGL706, AGL305 and AGL206 and treating `test.py` as test code.
 Sets: the 65-app battery (`tests/eval/{real,holdout,probe}_real_projects.json`, `python3 scripts/eval_battery.py`)
-and the sealed holdout4 (25 apps, `AGENTCANARY_SETS=holdout4_real_projects.json AGENTCANARY_BLIND=blind-agent-holdout4`).
+and the sealed holdout4 (25 apps, `CANARYLINT_SETS=holdout4_real_projects.json CANARYLINT_BLIND=blind-agent-holdout4`).
 Precision is true / (true + false); debatable findings are counted apart, as in the battery script.
 
 New labels this round: the Task B verdicts of `blind-agent-analysis-2026-12-09.md` were copied into the

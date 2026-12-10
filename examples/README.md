@@ -2,7 +2,7 @@
 
 Five small agent apps, one per framework, each with realistic agent bad
 practices (tool control, limits, sensitive data to the model, configuration)
-that agentcanary reports with its default rules, and a `fixed/` variant it
+that canarylint reports with its default rules, and a `fixed/` variant it
 reports clean. Each app README lists what `--preview` adds. The apps are never
 meant to be installed or run; they are only read by the analyzer.
 
@@ -20,35 +20,35 @@ Build once from the repository root, then scan each app directory (each scan
 also reads its `fixed/` subdirectory, which is clean on the default rules).
 
 ```
-cargo build --release -p agentcanary-cli
-./target/release/agentcanary check examples/support-bot
-./target/release/agentcanary check examples/support-bot/fixed
+cargo build --release -p canarylint-cli
+./target/release/canarylint check examples/support-bot
+./target/release/canarylint check examples/support-bot/fixed
 ```
 
 Output with the default rules (finding headline lines; the full report also
 prints the evidence and remediation of each finding):
 
 ```
-$ agentcanary check examples/support-bot
+$ canarylint check examples/support-bot
 examples/support-bot/app.py:19:14: AGL301 [high/high, stable] External content promoted to privileged instructions
 examples/support-bot/app.py:23:17: AGL202 [critical/high, stable] Sensitive data in model requests
 examples/support-bot/app.py:32:14: AGL501 [medium/high, stable] Agent execution limit explicitly disabled
 
-$ agentcanary check examples/devops-assistant
+$ canarylint check examples/devops-assistant
 examples/devops-assistant/assistant.py:8:34: AGL201 [high/high, stable] Hardcoded provider credential
 examples/devops-assistant/assistant.py:14:2: AGL418 [medium/medium, stable] Tool with a powerful capability and no human approval
 examples/devops-assistant/assistant.py:21:2: AGL418 [medium/medium, stable] Tool with a powerful capability and no human approval
 
-$ agentcanary check examples/research-crew
+$ canarylint check examples/research-crew
 examples/research-crew/crew.py:15:2: AGL418 [medium/medium, stable] Tool with a powerful capability and no human approval
 
-$ agentcanary check examples/data-analyst
+$ canarylint check examples/data-analyst
 examples/data-analyst/analyst.py:29:12: AGL204 [high/high, stable] Sensitive data exposed in tool results
 examples/data-analyst/analyst.py:32:2: AGL418 [medium/medium, stable] Tool with a powerful capability and no human approval
 examples/data-analyst/analyst.py:46:5: AGL301 [high/high, stable] External content promoted to privileged instructions
 examples/data-analyst/analyst.py:50:52: AGL501 [medium/high, stable] Agent execution limit explicitly disabled
 
-$ agentcanary check examples/files-mcp
+$ canarylint check examples/files-mcp
 examples/files-mcp/.mcp.json:3:49: AGL703 [medium/high, stable] MCP server launched from an unpinned package
 examples/files-mcp/agent.py:6:15: AGL418 [medium/medium, stable] Tool with a powerful capability and no human approval
 examples/files-mcp/agent.py:10:26: AGL505 [medium/medium, stable] Agent run with no limit where the runtime has none by default
@@ -60,10 +60,10 @@ Every `fixed/` directory reports `0 findings` on the default rules
 rule its fix does not address.
 
 
-## Why a plain `agentcanary check .` stays clean
+## Why a plain `canarylint check .` stays clean
 
 The repository `pyproject.toml` disables every rule under `examples/` through
-`[tool.agentcanary.per-file-ignores]`. This applies when the scan root is the
+`[tool.canarylint.per-file-ignores]`. This applies when the scan root is the
 repository, so scanning one example file by path from the repository root
 (`check examples/support-bot/app.py`) reports nothing; scan the app directory
 as shown above.

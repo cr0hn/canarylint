@@ -19,11 +19,11 @@ AGL418 is a default rule; AGL406, AGL408 and AGL409 are preview rules.
 the task output) and uses a read-only database user.
 
 ```
-$ agentcanary check examples/research-crew
+$ canarylint check examples/research-crew
 examples/research-crew/crew.py:15:2: AGL418 [medium/medium, stable] Tool with a powerful capability and no human approval
 scanned 2 files (0 with errors), 1 findings
 
-$ agentcanary check examples/research-crew/fixed
+$ canarylint check examples/research-crew/fixed
 scanned 1 files (0 with errors), 0 findings
 ```
 

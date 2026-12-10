@@ -1,7 +1,7 @@
 # CLI reference
 
-Reference for the `agentcanary` binary built by
-`cargo build --release -p agentcanary-cli` (`target/release/agentcanary`).
+Reference for the `canarylint` binary built by
+`cargo build --release -p canarylint-cli` (`target/release/canarylint`).
 Every command, flag, format and exit code below was taken from the output of
 `--help` and from runs of that binary; nothing here is aspirational.
 
@@ -10,7 +10,7 @@ Static analyzer for AI-agent Python code. Scans files and directories without
 executing, importing or installing the analyzed project and without making
 network calls.
 
-Usage: agentcanary <COMMAND>
+Usage: canarylint <COMMAND>
 
 Commands:
   check      Scan Python files and report findings
@@ -28,12 +28,12 @@ Options:
 Global exit codes: `help`, `rules` and `explain` exit `0` on success and `2`
 on usage errors. `check` has the three-way code described below.
 
-## `agentcanary check`
+## `canarylint check`
 
 ```
 Scan Python files and report findings.
 
-Usage: agentcanary check [OPTIONS] [PATHS]...
+Usage: canarylint check [OPTIONS] [PATHS]...
 ```
 
 Exit code, from `--help`:
@@ -72,7 +72,7 @@ Exit code, from `--help`:
 | `--severity <SEVERITY>` | enum: `low`, `medium`, `high`, `critical` | `low` | Show only findings at this severity or higher; findings at or above this level also form the failure threshold for the exit code. |
 | `--min-confidence <MIN_CONFIDENCE>` | enum: `low`, `medium`, `high` | `low` | Hide findings whose confidence is below this level. |
 | `--type-inference` / `--no-type-inference` | flag | `type-inference` from the configuration, then off | Resolve receivers through ty's type inference. Without it no ty database is built. On nanobot (153k lines) it takes the scan from 1.05 s / 420 MB to 1.50 s / 700 MB and changed no finding on the 65-project evaluation battery. |
-| `--config <CONFIG>` | path or inline `KEY = VALUE`, repeatable | closest config file found walking up from the first scanned path | At most one configuration file plus any number of inline TOML overrides, which win over the file: `--config 'severity = "high"'`, `--config 'select = ["AGL2"]'`. An argument containing `=` that is not an existing file is an override. A file not named `agentcanary.toml` or `.agentcanary.toml` is read like a `pyproject.toml`. |
+| `--config <CONFIG>` | path or inline `KEY = VALUE`, repeatable | closest config file found walking up from the first scanned path | At most one configuration file plus any number of inline TOML overrides, which win over the file: `--config 'severity = "high"'`, `--config 'select = ["AGL2"]'`. An argument containing `=` that is not an existing file is an override. A file not named `canarylint.toml` or `.canarylint.toml` is read like a `pyproject.toml`. |
 | `-h, --help` | — | — | Print help. |
 
 ### Output formats
@@ -88,7 +88,7 @@ Exit code, from `--help`:
   annotates the pull request:
 
   ```text
-  ::error title=agentcanary (AGL401),file=ops_agent.py,line=8,col=2,endLine=8,endColumn=30::ops_agent.py:8:2: AGL401 destructive tool ...
+  ::error title=canarylint (AGL401),file=ops_agent.py,line=8,col=2,endLine=8,endColumn=30::ops_agent.py:8:2: AGL401 destructive tool ...
   ```
 
   Values are escaped as GitHub requires (`%`, newlines, and `:` `,` in properties).
@@ -156,7 +156,7 @@ everything below it.
 
 ### Configuration and precedence
 
-The configuration file is a `[tool.agentcanary]` table; the keys, their types
+The configuration file is a `[tool.canarylint]` table; the keys, their types
 and their validation are documented in
 [`configuration.md`](configuration.md). Precedence, verified by running the
 scanner both ways:
@@ -166,8 +166,8 @@ scanner both ways:
    `--min-confidence`, `--preview`. (`--preview` is additive: the flag or a
    `preview = true` file key enables preview rules.)
 2. The configuration file overrides the built-in defaults. It is the closest
-   `agentcanary.toml`, `.agentcanary.toml` or `pyproject.toml` with a
-   `[tool.agentcanary]` table walking up from the first scanned path;
+   `canarylint.toml`, `.canarylint.toml` or `pyproject.toml` with a
+   `[tool.canarylint]` table walking up from the first scanned path;
    `--config <file>` replaces that search, and inline `--config 'KEY = VALUE'`
    overrides win over the file. `--extend-select`, `--extend-exclude` add to
    the file's lists; `--exclude` replaces the file's `exclude`.
@@ -175,21 +175,21 @@ scanner both ways:
    finding for its files, overriding `select` for them — but never an
    explicit command-line `--select` of the same rule.
 
-A malformed configuration file (`tool.agentcanary` not a table, wrong value
+A malformed configuration file (`tool.canarylint` not a table, wrong value
 type, unknown key, empty list, invalid glob, unknown `AGL…` rule prefix) is a
 configuration error: the scan stops with exit 2 and a message naming the
 file, key and problem, for example:
 
 ```text
-agentcanary: config file c_bad.toml: unknown `tool.agentcanary.nope`; expected one of select, ignore, per-file-ignores, preview, severity, min-confidence
+canarylint: config file c_bad.toml: unknown `tool.canarylint.nope`; expected one of select, ignore, per-file-ignores, preview, severity, min-confidence
 ```
 
-## `agentcanary rules`
+## `canarylint rules`
 
 ```
 List every rule with id, name, severity and lifecycle
 
-Usage: agentcanary rules [OPTIONS]
+Usage: canarylint rules [OPTIONS]
 ```
 
 | Option | Type | Default | Meaning |
@@ -198,7 +198,7 @@ Usage: agentcanary rules [OPTIONS]
 
 - `text`: one row per rule, tab-separated (`id` TAB `name` TAB `severity`
   TAB `lifecycle`) — 24 built-in rules in ID order, followed by custom
-  rules loaded from `agentcanary-rules.yaml` in the current directory.
+  rules loaded from `canarylint-rules.yaml` in the current directory.
 - `json`: an array of objects with `id`, `name`, `severity`, `lifecycle`,
   `category`, `confidence`, `frameworks`, `description`.
 - `sarif`: accepted but produces no output today (the renderer returns an
@@ -206,12 +206,12 @@ Usage: agentcanary rules [OPTIONS]
 
 Exit code `0` in every case; there are no error paths for this command.
 
-## `agentcanary explain`
+## `canarylint explain`
 
 ```
 Print a rule's full metadata
 
-Usage: agentcanary explain <RULE_ID>
+Usage: canarylint explain <RULE_ID>
 ```
 
 | Argument | Type | Meaning |
@@ -222,7 +222,7 @@ The id is matched case-insensitively (`agl305` works). Unknown or empty ids
 are a usage error, printed to stderr, exit 2:
 
 ```text
-agentcanary: unknown rule "AGL999"
+canarylint: unknown rule "AGL999"
 ```
 
 Output (`--format` is not accepted on this command; text only), in full for
@@ -246,13 +246,13 @@ remediation: Make the guarded operation fail closed: on control failure, abort o
 limitations: The fact only exists for a recognized control whose failure path the adapter observed reaching the guarded operation; a guardrail that logs and re-raises is not a finding.
 ```
 
-## `agentcanary inventory`
+## `canarylint inventory`
 
 ```
 Print the analysis model: sources, agents, tools, model invocations, MCP
 servers, guardrails, coverage notes and facts, with positions
 
-Usage: agentcanary inventory [OPTIONS] [PATHS]...
+Usage: canarylint inventory [OPTIONS] [PATHS]...
 ```
 
 | Argument/Option | Type | Default | Meaning |
@@ -292,7 +292,7 @@ The file-discovery rules of `check` apply. An inaccessible path is an error
 to stderr, exit 2:
 
 ```text
-agentcanary: cannot access nonexistent: No such file or directory (os error 2)
+canarylint: cannot access nonexistent: No such file or directory (os error 2)
 ```
 
 A syntax error in one scanned file does not fail the command: `inventory`

@@ -15,7 +15,7 @@ fn agl103_with(fixture: &str, extra: &[&str]) -> usize {
         .join(fixture);
     let staged = common::stage(&dir);
     let dir = staged.path();
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json"])
         .args(extra)
         .arg(dir)

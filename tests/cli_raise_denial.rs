@@ -17,7 +17,7 @@ fn scan(files: &[(&str, &str)]) -> Vec<String> {
     for (name, code) in files {
         fs::write(dir.path().join(name), code).expect("fixture");
     }
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json"])
         .arg(dir.path())
         .output()

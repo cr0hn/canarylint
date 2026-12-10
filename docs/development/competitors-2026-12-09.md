@@ -13,26 +13,26 @@ Question: do existing tools find the agent-practice problems that a blind review
 | agentic-radar | version not recorded | Emits a workflow graph (nodes, edges, tools) with no file or line; ran OK on 14 of 67 projects (exit 1 on the rest, framework not detected). |
 | mcp-scan | not run | Skipped on purpose: it uploads to Snyk and launches the MCP servers. |
 
-Commands: the run folder holds only raw JSON and `runs.tsv` (tool, project, exit code, seconds, findings); the exact command lines were not saved. From the outputs: bandit with `-r -f json`, semgrep with `--json` and one rule dir each, autonomyproof and agentic-radar in their JSON modes. Exit code 1 is normal for tools that report findings. Raw data: `~/.cache/agentcanary-bench/competitors-2026-12-09/<tool>/<project>.json` (agentic-radar files are `<project>.<framework>.json`).
+Commands: the run folder holds only raw JSON and `runs.tsv` (tool, project, exit code, seconds, findings); the exact command lines were not saved. From the outputs: bandit with `-r -f json`, semgrep with `--json` and one rule dir each, autonomyproof and agentic-radar in their JSON modes. Exit code 1 is normal for tools that report findings. Raw data: `~/.cache/canarylint-bench/competitors-2026-12-09/<tool>/<project>.json` (agentic-radar files are `<project>.<framework>.json`).
 
 ## Results
 
-Reproduce: `python3 tools/score_competitors.py --ours <battery json>` (agentcanary row from the already scored battery run `bat-agent2`).
+Reproduce: `python3 tools/score_competitors.py --ours <battery json>` (canarylint row from the already scored battery run `bat-agent2`).
 
 | Tool | Recall high+med | Recall low | Findings | Per project | On-target (within 3 lines of any label) | Runtime (sum, s) |
 |---|---|---|---|---|---|---|
-| agentcanary | 14/100 | 4/170 | 95 | 1.5 | 16/95 (16.8%) | n/a (not in runs.tsv) |
+| canarylint | 14/100 | 4/170 | 95 | 1.5 | 16/95 (16.8%) | n/a (not in runs.tsv) |
 | autonomyproof | 7/100 | 5/170 | 8644 | 133.0 | 14 (0.2%) | 2658 |
 | bandit | 7/100 | 6/170 | 252462 | 3884.0 | 14 (0.0%) | 722 |
 | semgrep (ai-best-practices) | 0/100 | 3/170 | 570 | 8.8 | 12 (2.1%) | 3519 |
 | semgrep-python | 6/100 | 4/170 | 7181 | 110.5 | 13 (0.2%) | 5190 |
 | agentic-radar | 0/100 | 0/170 | 0 locatable | 0 | 0 | 2934 |
 
-Notes on the numbers: the agentcanary hit flag also counts evidence-trace matches (battery semantics), so its recall is slightly favoured against competitors that only have a primary location. Runtime includes cold starts and the bench machine load; it is indicative, not a benchmark. Bandit's 252k findings are mostly test-file asserts and `subprocess` imports.
+Notes on the numbers: the canarylint hit flag also counts evidence-trace matches (battery semantics), so its recall is slightly favoured against competitors that only have a primary location. Runtime includes cold starts and the bench machine load; it is indicative, not a benchmark. Bandit's 252k findings are mostly test-file asserts and `subprocess` imports.
 
 ## Recall by blind kind (high+medium)
 
-| Kind | agentcanary | autonomyproof | bandit | semgrep | semgrep-python | agentic-radar |
+| Kind | canarylint | autonomyproof | bandit | semgrep | semgrep-python | agentic-radar |
 |---|---|---|---|---|---|---|
 | delegation | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
 | excessive-tools | 0/8 | 0/8 | 0/8 | 0/8 | 1/8 | 0/8 |
@@ -62,26 +62,26 @@ Two of five are real, one is real by luck of the generic rule, two are coinciden
 ## Conclusions
 
 - Bandit and Semgrep are SAST for classic vulnerabilities, not built for agent practices (missing approval, guardrails failing open, untrusted data into prompts, memory poisoning, no limits). Their few hits are shell, subprocess and bind-all patterns that happen to overlap the labels.
-- Recall overlap is line proximity, not understanding: with 3-line tolerance a tool that emits 252k findings hits 7 labels by chance density; on-target is below 3% for every competitor against 16.8% for agentcanary.
-- autonomyproof is the only competitor aimed at this domain and reaches half of agentcanary's recall (7/100 against 14/100) at 90 times the finding volume. Most kinds (prompt injection paths, memory, secrets, guardrails) get 0 from every competitor.
+- Recall overlap is line proximity, not understanding: with 3-line tolerance a tool that emits 252k findings hits 7 labels by chance density; on-target is below 3% for every competitor against 16.8% for canarylint.
+- autonomyproof is the only competitor aimed at this domain and reaches half of canarylint's recall (7/100 against 14/100) at 90 times the finding volume. Most kinds (prompt injection paths, memory, secrets, guardrails) get 0 from every competitor.
 - agentic-radar produces a workflow graph with no locations, so it cannot be scored by file and line; its 0 means "not comparable", not "found nothing".
-- Absolute recall is low for everyone (agentcanary included, 14%): the blind labels are broad judgement calls, so this shows relative position, not coverage. mcp-scan was not run (uploads to Snyk, launches servers), so the MCP-specific competitor is missing.
+- Absolute recall is low for everyone (canarylint included, 14%): the blind labels are broad judgement calls, so this shows relative position, not coverage. mcp-scan was not run (uploads to Snyk, launches servers), so the MCP-specific competitor is missing.
 
 ## Sealed control (holdout4)
 
-Same tools and rule packs, run once on the 25 sealed projects of `tests/eval/holdout4_real_projects.json` (corpus `~/.cache/agentcanary-corpus-holdout4`), scored against `tests/eval/blind-agent-holdout4/` (`"scope": "out"` skipped). Raw output and `runs.tsv` (this time WITH the exact command line per run, last column): `~/.cache/agentcanary-bench/competitors-holdout4-2026-12-09/<tool>/<project>.json`. agentic-radar and mcp-scan were not run (no file or line output; uploads to Snyk). Up to 3 processes in parallel, so the seconds column is the sum of per-run wall times under that load (indicative only).
+Same tools and rule packs, run once on the 25 sealed projects of `tests/eval/holdout4_real_projects.json` (corpus `~/.cache/canarylint-corpus-holdout4`), scored against `tests/eval/blind-agent-holdout4/` (`"scope": "out"` skipped). Raw output and `runs.tsv` (this time WITH the exact command line per run, last column): `~/.cache/canarylint-bench/competitors-holdout4-2026-12-09/<tool>/<project>.json`. agentic-radar and mcp-scan were not run (no file or line output; uploads to Snyk). Up to 3 processes in parallel, so the seconds column is the sum of per-run wall times under that load (indicative only).
 
-Reproduce: `python3 tools/score_competitors.py --bench ~/.cache/agentcanary-bench/competitors-holdout4-2026-12-09 --blind-dir blind-agent-holdout4 --sets holdout4_real_projects.json --ours <battery json>` (agentcanary row from the battery run `bat-h4`; its labels are filtered to those still in scope).
+Reproduce: `python3 tools/score_competitors.py --bench ~/.cache/canarylint-bench/competitors-holdout4-2026-12-09 --blind-dir blind-agent-holdout4 --sets holdout4_real_projects.json --ours <battery json>` (canarylint row from the battery run `bat-h4`; its labels are filtered to those still in scope).
 
 | tool | recall high+med | recall low | findings | per project | on-target | seconds |
 |---|---|---|---|---|---|---|
-| agentcanary | 1/10 | 2/37 | 78 | 3.1 | 4/78 (5.1%) | n/a |
+| canarylint | 1/10 | 2/37 | 78 | 3.1 | 4/78 (5.1%) | n/a |
 | autonomyproof | 2/10 | 4/37 | 12125 | 485.0 | 7/12125 (0.1%) | 927 |
 | bandit | 0/10 | 2/37 | 351433 | 14057.3 | 2/351433 (0.0%) | 328 |
 | semgrep | 0/10 | 0/37 | 328 | 13.1 | 0/328 (0.0%) | 3079 |
 | semgrep-python | 1/10 | 1/37 | 9656 | 386.2 | 3/9656 (0.0%) | 10014 |
 
-| kind (high+med) | agentcanary | autonomyproof | bandit | semgrep | semgrep-python |
+| kind (high+med) | canarylint | autonomyproof | bandit | semgrep | semgrep-python |
 |---|---|---|---|---|---|
 | guardrail-fail-open | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
 | memory-poisoning | 1/1 | 0/1 | 0/1 | 0/1 | 0/1 |

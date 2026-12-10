@@ -15,8 +15,8 @@ const C = {
 const FONT = 'Menlo, "SF Mono", Monaco, "Courier New", monospace';
 const SIZE = 29;
 
-const CMD1 = 'agentcanary check .';
-const CMD2 = 'cd fixed && agentcanary check .';
+const CMD1 = 'canarylint check .';
+const CMD2 = 'cd fixed && canarylint check .';
 const T_CLEAR = 390;
 
 const typed = (s: string, frame: number, start: number) =>
@@ -61,7 +61,7 @@ export const Demo: React.FC = () => {
         {['#e0a39e', '#e6cf93', '#a9cfa3'].map((c) => (
           <div key={c} style={{width: 16, height: 16, borderRadius: 8, background: c}} />
         ))}
-        <span style={{marginLeft: 16, fontSize: 22, color: C.muted}}>agentcanary</span>
+        <span style={{marginLeft: 16, fontSize: 22, color: C.muted}}>canarylint</span>
       </div>
       <div style={{padding: '36px 56px', lineHeight: 1.4}}>
         {!second ? (

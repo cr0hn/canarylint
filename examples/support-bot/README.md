@@ -17,13 +17,13 @@ a specialist agent. Framework pinned in `pyproject.toml`: `openai-agents==0.2.8`
 specialist and sets `max_turns=6`.
 
 ```
-$ agentcanary check examples/support-bot
+$ canarylint check examples/support-bot
 examples/support-bot/app.py:19:14: AGL301 [high/high, stable] External content promoted to privileged instructions
 examples/support-bot/app.py:23:17: AGL202 [critical/high, stable] Sensitive data in model requests
 examples/support-bot/app.py:32:14: AGL501 [medium/high, stable] Agent execution limit explicitly disabled
 scanned 2 files (0 with errors), 3 findings
 
-$ agentcanary check examples/support-bot/fixed
+$ canarylint check examples/support-bot/fixed
 scanned 1 files (0 with errors), 0 findings
 ```
 

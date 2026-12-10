@@ -1,7 +1,7 @@
 # Performance profile, 2026-12-08
 
-Goal set by the owner: Ruff-like speed and memory. `agentcanary check
-~/.cache/agentcanary-corpus/nanobot --preview` (153k lines of Python) took ~4.2 s
+Goal set by the owner: Ruff-like speed and memory. `canarylint check
+~/.cache/canarylint-corpus/nanobot --preview` (153k lines of Python) took ~4.2 s
 and ~1.9 GB peak RSS; the target is < 1 s and < 300 MB.
 
 ## Method
@@ -11,7 +11,7 @@ and ~1.9 GB peak RSS; the target is < 1 s and < 300 MB.
   agents (load average 18-50 on 12 cores), so wall times carry +-20 % noise; user CPU and
   RSS are steadier.
 - Per phase: temporary `Instant` + `ps -o rss=` marks in `scan.rs`, plus the existing
-  `AGENTCANARY_TIMING` phases of the graph engine (instrumentation not committed).
+  `CANARYLINT_TIMING` phases of the graph engine (instrumentation not committed).
   RSS on macOS does not shrink after a free, so the RSS column is the running peak.
 - Hot functions: `sample <pid> 30 1` over a nanobot scan, inclusive samples per function
   on the main thread (1618 samples). `samply` and `heaptrack` are not installed.
@@ -40,7 +40,7 @@ and ~1.9 GB peak RSS; the target is < 1 s and < 300 MB.
 
 | Samples | Share | Function |
 |---:|---:|---|
-| 928 | 57 % | `agentcanary_core::graph::GraphBuilder::build` (Grafeo writes, both graphs) |
+| 928 | 57 % | `canarylint_core::graph::GraphBuilder::build` (Grafeo writes, both graphs) |
 | 810 | 50 % | `graph_engine::analyze` (engine graph: collect + build + solve) |
 | 256 | 16 % | `facts_graph::build` (CLI facts graph) |
 | 140 | 9 % | `ExposureAdapter::run`, of which `guardrail_writes` 79: a scan of every engine call per file (quadratic) |
@@ -110,7 +110,7 @@ output identical (9 scenarios, same 3 known misses before and after).
 | crewai-studio | 0.16 s / 117 MB | 0.12 s / 97 MB | 0.11 s / 92 MB |
 
 Best of 3 real time / peak RSS, `/usr/bin/time -l`. nanobot phases after 4
-(`AGENTCANARY_TIMING`): lowering 0.06 s, types 0.38 s (0.51 s after 3), collect-nodes 0.35 s,
+(`CANARYLINT_TIMING`): lowering 0.06 s, types 0.38 s (0.51 s after 3), collect-nodes 0.35 s,
 fixpoint 0.00 s, facts graph (Grafeo) 0.26 s.
 
 Verification per step: `--preview --format json` byte-identical on the 65 battery projects,
@@ -137,7 +137,7 @@ Verification per step: `--preview --format json` byte-identical on the 65 batter
    in-memory replacement of Grafeo was not needed.
 7. `ScanOptions::skip_teardown`, set only by the CLI: the engine, ty database and model are
    leaked at the end of the scan instead of dropped (~0.1 s). Tests keep freeing.
-8. `agentcanary_python::par_map` (ordered, panics resumed): parsing (`Engine::add_files`, call ids
+8. `canarylint_python::par_map` (ordered, panics resumed): parsing (`Engine::add_files`, call ids
    offset at registration), recognition and lowering run in parallel. Recognition parsed every
    file twice; now once. nanobot: parse 0.12 -> 0.03 s, recognize 0.26 -> 0.04 s.
 

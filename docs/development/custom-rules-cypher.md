@@ -3,9 +3,9 @@
 **Experimental until 1.0.** The graph schema is not frozen; labels and properties
 may be added, renamed or removed between releases.
 
-A Cypher rule is an entry of `agentcanary-rules.yaml` (or of a pack added with
+A Cypher rule is an entry of `canarylint-rules.yaml` (or of a pack added with
 `RuleRegistry::add_pack`) with a `cypher` field. It runs one read-only query over
-the facts graph built for the scan (`crates/agentcanary-cli/src/facts_graph.rs`,
+the facts graph built for the scan (`crates/canarylint-cli/src/facts_graph.rs`,
 engine design in `engine-architecture.md`). The same file may hold pattern rules
 ([format](custom-rules-format.md)) and query rules ([format](custom-rules-query.md));
 an entry carries exactly one of `match`, `where` or `cypher`.
@@ -34,7 +34,7 @@ an entry carries exactly one of `match`, `where` or `cypher`.
   and reports no findings. This is detected when the row is produced, so a query that
   returns no rows never errors.
 - Severity, confidence, `--select`, `--ignore`, per-file ignores and inline
-  `# agentcanary: ignore[...]` apply as for any rule.
+  `# canarylint: ignore[...]` apply as for any rule.
 - Placeholders must name a column the query returns; this is checked at load time.
   Lists print comma-joined, nodes as `key=value` pairs.
 
@@ -103,7 +103,7 @@ Explicit location columns:
 
 ## Implementation notes
 
-`crates/agentcanary-cli/src/cypher_rules.rs`. `PropValue::Map` in
-`agentcanary-core/src/graph.rs` carries returned nodes (properties plus `_id`,
+`crates/canarylint-cli/src/cypher_rules.rs`. `PropValue::Map` in
+`canarylint-core/src/graph.rs` carries returned nodes (properties plus `_id`,
 `_labels`). The `Rule` trait has two default methods, `config_error` and
 `coverage_note`, which `scan.rs` reads after each rule's `check`.

@@ -4,7 +4,7 @@ Scope: static analysis of MCP server and client APPLICATIONS written in Python (
 Method: wheels read with `pip download --no-deps` (never installed), 2026-12-07, plus `docs/migration.md` of
 python-sdk v2.3.0. Tags: [V] read in source, [C] from migration guide / docs only, [U] not verified (inferred).
 Raw excerpts: the raw excerpts (not published) (file named per section below). Companion: `research-mcp.md`
-(constructor and transport shapes), `crates/agentcanary-frameworks/src/mcp.rs` (current adapter).
+(constructor and transport shapes), `crates/canarylint-frameworks/src/mcp.rs` (current adapter).
 
 Wheels read: `mcp` 1.2.0, 1.9.4, 1.10.1, 1.23.0, 1.30.0, 2.0.0 (partial), 2.3.0; `fastmcp` 1.0, 2.0.0, 2.14.7;
 `fastmcp-slim` 3.4.13 and 4.2.7 (`fastmcp==3.x/4.x` are 8 KB meta wheels that pin `fastmcp-slim[client,server]`;

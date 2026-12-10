@@ -1,4 +1,4 @@
-//! Integration tests: they spawn the built `agentcanary` binary against
+//! Integration tests: they spawn the built `canarylint` binary against
 //! temporary projects and assert exit codes, stdout content and machine
 //! output shapes.
 
@@ -9,9 +9,9 @@ use std::process::Command;
 use tempfile::TempDir;
 
 /// Path to the built binary, provided by Cargo for integration tests.
-const BIN: &str = env!("CARGO_BIN_EXE_agentcanary");
+const BIN: &str = env!("CARGO_BIN_EXE_canarylint");
 
-/// Runs `agentcanary <args>` in `dir` and captures exit code, stdout, stderr.
+/// Runs `canarylint <args>` in `dir` and captures exit code, stdout, stderr.
 struct Output {
     code: i32,
     stdout: String,
@@ -23,7 +23,7 @@ fn run(dir: &Path, args: &[&str]) -> Output {
         .args(args)
         .current_dir(dir)
         .output()
-        .expect("agentcanary binary runs");
+        .expect("canarylint binary runs");
     Output {
         code: output.status.code().unwrap_or(-1),
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -93,7 +93,7 @@ fn finding_project_exits_one_in_all_formats() {
     let parsed: serde_json::Value =
         serde_json::from_str(&json_out.stdout).expect("valid JSON report");
     assert_eq!(parsed["schema_version"], 1);
-    assert_eq!(parsed["tool"]["name"], "agentcanary");
+    assert_eq!(parsed["tool"]["name"], "canarylint");
     let findings = parsed["findings"].as_array().expect("findings array");
     assert!(
         findings
@@ -414,7 +414,7 @@ fn output_file_and_text_stderr_split() {
     assert_eq!(output.code, 1);
     let written = fs::read_to_string(&out_path).expect("report file");
     let parsed: serde_json::Value = serde_json::from_str(&written).expect("valid JSON file");
-    assert_eq!(parsed["tool"]["name"], "agentcanary");
+    assert_eq!(parsed["tool"]["name"], "canarylint");
     assert!(
         output.stdout.is_empty(),
         "machine output goes to the file, not stdout"

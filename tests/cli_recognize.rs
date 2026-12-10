@@ -13,7 +13,7 @@ fn agl101_lines(fixture: &str) -> Vec<u64> {
     );
     let staged = common::stage(std::path::Path::new(&path));
     let path = staged.path().to_string_lossy().into_owned();
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--select", "ORG101", "--format", "json", &path])
         .output()
         .expect("run scanner");

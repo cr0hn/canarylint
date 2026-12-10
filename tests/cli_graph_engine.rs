@@ -18,7 +18,7 @@ fn rules() -> Vec<String> {
     let dir = tempfile::tempdir().expect("temporary project");
     common::install_rules(dir.path());
     fs::write(dir.path().join("app.py"), LOOP_CARRIED).expect("write project");
-    let mut command = Command::new(env!("CARGO_BIN_EXE_agentcanary"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_canarylint"));
     command
         .args(["check", "--format", "json", "."])
         .current_dir(dir.path());
@@ -41,7 +41,7 @@ fn scan_graph(code: &str) -> Vec<String> {
     let dir = tempfile::tempdir().expect("temporary project");
     common::install_rules(dir.path());
     fs::write(dir.path().join("app.py"), code).expect("write project");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json", "."])
         .current_dir(dir.path())
         .output()

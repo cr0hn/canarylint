@@ -2,33 +2,25 @@
 
 # Getting started
 
-Install, first scan, running it on every change and configuration. Reference pages: [command line](https://github.com/cr0hn/agentcanary/blob/main/cli.md) and [configuration file](https://github.com/cr0hn/agentcanary/blob/main/configuration.md).
+Install, first scan, running it on every change and configuration. Reference pages: [command line](https://github.com/cr0hn/canarylint/blob/main/cli.md) and [configuration file](https://github.com/cr0hn/canarylint/blob/main/configuration.md).
 
 ### Install
 
-**Not published on PyPI or Homebrew yet.** The commands below are what will work
-once the first release is out. Until then, build a wheel locally or install from
-source (last block).
-
 ```console
-$ uvx agentcanary check .                # run without installing
-$ uv tool install agentcanary            # or: pipx install agentcanary
-$ pip install agentcanary
-$ brew install cr0hn/tap/agentcanary     # macOS, formula in Formula/
+$ uvx canarylint check .                # run without installing
+$ uv tool install canarylint            # or: pipx install canarylint
+$ pip install canarylint
+$ brew install cr0hn/tap/canarylint     # macOS
 ```
 
 The wheel ships the native binary (built with maturin, like Ruff); it needs no
 Python code and no Rust toolchain.
 
-Today, from a local checkout (`scripts/build_wheels.sh` builds wheels into
-`dist/wheels/`):
+Wheels exist for macOS (arm64, x86_64) and Linux (x86_64, aarch64). Elsewhere,
+including Windows, pip builds from the source distribution and needs Rust:
 
 ```console
-$ scripts/build_wheels.sh                      # wheel for this machine
-$ uv tool install dist/wheels/agentcanary-*.whl
-$ cargo install --git https://github.com/cr0hn/agentcanary agentcanary-cli   # from source, needs Rust
-$ agentcanary --version
-agentcanary 0.1.0
+$ cargo install --git https://github.com/cr0hn/canarylint canarylint-cli
 ```
 
 ### First scan
@@ -50,10 +42,10 @@ def delete_database(server: str) -> str:
     return subprocess.run(["dropdb", server], capture_output=True).stdout.decode()
 ```
 
-Real output of agentcanary 0.1.0 with the default rules:
+Real output of canarylint 0.1.0 with the default rules:
 
 ```console
-$ agentcanary check .
+$ canarylint check .
 ops_agent.py:8:2: AGL418 [medium/medium, stable] Tool with a powerful capability and no human approval
 tool `delete_database` runs commands and no human approval is configured for it
     ops_agent.py:8:2: [primary] tool `delete_database` runs commands and no human approval is configured for it
@@ -82,12 +74,12 @@ human.
 
 | Command | What it does |
 | --- | --- |
-| `agentcanary check [PATHS]...` | Scan files or directories (respects `.gitignore`). |
-| `agentcanary rules` | List every rule. |
-| `agentcanary explain AGL418` | Show a rule's description, rationale, remediation and limits. |
-| `agentcanary inventory [PATHS]...` | Show what the analyzer recognized: agents, tools, model calls, MCP servers, guardrails and coverage gaps. |
+| `canarylint check [PATHS]...` | Scan files or directories (respects `.gitignore`). |
+| `canarylint rules` | List every rule. |
+| `canarylint explain AGL418` | Show a rule's description, rationale, remediation and limits. |
+| `canarylint inventory [PATHS]...` | Show what the analyzer recognized: agents, tools, model calls, MCP servers, guardrails and coverage gaps. |
 
-Five example apps with their fixed versions are in [examples/](https://github.com/cr0hn/agentcanary/blob/main/examples/).
+Five example apps with their fixed versions are in [examples/](https://github.com/cr0hn/canarylint/blob/main/examples/).
 Full command reference: [docs/cli.md](cli.md).
 
 ### Run it on every change
@@ -101,35 +93,44 @@ pre-commit (`.pre-commit-config.yaml`):
 
 ```yaml
 repos:
-  - repo: https://github.com/cr0hn/agentcanary
+  - repo: https://github.com/cr0hn/canarylint
     rev: v0.1.0
     hooks:
-      - id: agentcanary
+      - id: canarylint
 ```
 
 The hook is `language: python`: pre-commit builds this repository with maturin, so
-until the package is on PyPI the machine running the hook needs a Rust toolchain.
-Without Rust, install the wheel (`uv tool install`) and use a `repo: local` hook with
-`language: system` and `entry: agentcanary check`. Checked on the locally built wheel:
-`uvx --from <wheel> agentcanary check` and `uv tool install <wheel>` work with no Rust;
-the pre-commit path was not run.
+the machine running it needs a Rust toolchain. Without Rust, a local hook installs
+the wheel from PyPI instead:
+
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: canarylint
+        name: canarylint
+        entry: canarylint check
+        language: python
+        additional_dependencies: ["canarylint==0.1.0"]
+        types_or: [python, pyi]
+```
 
 GitHub Actions, with annotations on the pull request (`--output-format github`)
 or findings uploaded to code scanning as SARIF:
 
 ```yaml
-- run: agentcanary check . --output-format sarif > agentcanary.sarif
+- run: canarylint check . --output-format sarif > canarylint.sarif
 - uses: github/codeql-action/upload-sarif@v3
   if: always()
   with:
-    sarif_file: agentcanary.sarif
+    sarif_file: canarylint.sarif
 ```
 
 GitLab CI, as a Code Quality report:
 
 ```yaml
-agentcanary:
-  script: agentcanary check . --output-format gitlab > gl-code-quality.json
+canarylint:
+  script: canarylint check . --output-format gitlab > gl-code-quality.json
   artifacts:
     reports:
       codequality: gl-code-quality.json
@@ -140,18 +141,18 @@ Other formats: `concise`, `full` (default) and `json`. Details:
 
 ### Configure
 
-Add a `[tool.agentcanary]` table to your `pyproject.toml`, or put the same keys
-in an `agentcanary.toml`. Everything is optional; command-line flags override
+Add a `[tool.canarylint]` table to your `pyproject.toml`, or put the same keys
+in an `canarylint.toml`. Everything is optional; command-line flags override
 the file, and unknown keys are an error.
 
 ```toml
-[tool.agentcanary]
+[tool.canarylint]
 preview = true                 # also run the preview rules
 select = ["AGL4", "AGL5"]      # only these rule prefixes
 severity = "medium"            # report and fail from this severity up
 type-inference = true          # opt-in: resolve receivers through ty (slower, more memory)
 
-[tool.agentcanary.per-file-ignores]
+[tool.canarylint.per-file-ignores]
 "tests/" = ["AGL"]
 ```
 
@@ -166,14 +167,14 @@ Keys, search order and precedence: [docs/configuration.md](configuration.md).
 #### Silence a finding
 
 Add a comment on the line, or the line above, with a reason:
-`@ops.tool_plain  # agentcanary: ignore[AGL418] -- approval is enforced by the gateway`.
+`@ops.tool_plain  # canarylint: ignore[AGL418] -- approval is enforced by the gateway`.
 A suppression without a reason is an error. A Ruff-style `# noqa: AGL418`
 (or a bare `# noqa`) on the reported line also works, with no reason. Details:
 [docs/configuration.md](configuration.md#silence-a-finding).
 
 #### Your own rules
 
-Drop an `agentcanary-rules.yaml` in the scan root to add pattern rules, query
+Drop an `canarylint-rules.yaml` in the scan root to add pattern rules, query
 rules over the analysis model, or your own sources, sinks and sanitizers.
 Formats: [patterns and sources/sinks](development/custom-rules-format.md) ·
 [queries](development/custom-rules-query.md) ·

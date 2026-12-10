@@ -23,8 +23,8 @@ def main():
     if sub(ROOT / "Cargo.toml", r'(?m)^(version\s*=\s*")[^"]+(")', rf"\g<1>{v}\2") != 1:
         raise RuntimeError("expected exactly one version in Cargo.toml")
     for manifest in (ROOT / "crates").glob("*/Cargo.toml"):
-        sub(manifest, r'(agentcanary-[a-z]+ = \{ version = ")[^"]+(")', rf"\g<1>{v}\2")
-    sub(ROOT / "Cargo.lock", r'(?m)(^name = "agentcanary-[a-z]+"\nversion = ")[^"]+(")', rf"\g<1>{v}\2")
+        sub(manifest, r'(canarylint-[a-z]+ = \{ version = ")[^"]+(")', rf"\g<1>{v}\2")
+    sub(ROOT / "Cargo.lock", r'(?m)(^name = "canarylint-[a-z]+"\nversion = ")[^"]+(")', rf"\g<1>{v}\2")
     print(f"Set version {v}. Run cargo build --locked to confirm the lockfile.")
     return 0
 

@@ -1,10 +1,10 @@
 # Python engine reference (as implemented)
 
-This describes `crates/agentcanary-python` as it exists in the code, not as an
+This describes `crates/canarylint-python` as it exists in the code, not as an
 earlier contract described it. Where this file and `contracts.md` disagree on
 the engine, this file is right. The core IR in `contracts.md` is unchanged.
 
-## Types re-exported from `agentcanary_python`
+## Types re-exported from `canarylint_python`
 
 `Engine`, `Function`, `FunctionId`, `CallId`, `CallInfo`, `ArgInfo`, `ReturnInfo`,
 `Parameter`, `SyntaxIssue`, `HardcodedCredential`, `SourceManager`, `Module`,
@@ -54,7 +54,7 @@ that every later read sees them.
 | `span` | `Span` covering the whole call |
 | `qualname` | `Option<String>`; `None` when the callee is shadowed or dynamic |
 | `arguments` | `Vec<ArgInfo>` |
-| `in_loop` | `agentcanary_core::ir::LoopBound` |
+| `in_loop` | `canarylint_core::ir::LoopBound` |
 
 ## ArgInfo
 
@@ -62,8 +62,8 @@ that every later read sees them.
 | --- | --- |
 | `name` | `Option<String>`; `None` for a positional argument |
 | `span` | `Span` |
-| `origin` | `agentcanary_core::ir::Origin` |
-| `flow` | `agentcanary_core::ir::FlowKind` |
+| `origin` | `canarylint_core::ir::Origin` |
+| `flow` | `canarylint_core::ir::FlowKind` |
 | `value_text` | `Option<String>`; only for a literal that is not secret-shaped |
 
 ## Origins

@@ -1,6 +1,6 @@
 {
   "//": "Probe set for overfitting check, 2026-12-08: scanned and reviewed once, no tuning before review.",
-  "corpus_root_default": "~/.cache/agentcanary-corpus-probe",
+  "corpus_root_default": "~/.cache/canarylint-corpus-probe",
   "projects": [
     {
       "name": "hexstrike-ai",

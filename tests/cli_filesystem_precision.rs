@@ -12,7 +12,7 @@ fn reports_agl104(body: &str) -> bool {
          client = OpenAI()\ndef run():\n    out = client.responses.create(model='x', input='x').output_text\n{body}"
     );
     fs::write(dir.path().join("app.py"), source).expect("write project");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--select", "ORG104", "."])
         .current_dir(dir.path())
         .output()
@@ -57,7 +57,7 @@ fn reports_in_project(helpers: &str, body: &str) -> bool {
          {helpers}\ndef run():\n    out = client.responses.create(model='x', input='x').output_text\n{body}"
     );
     fs::write(dir.path().join("app.py"), source).expect("write project");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--select", "ORG104", "."])
         .current_dir(dir.path())
         .output()

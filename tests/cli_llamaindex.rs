@@ -7,7 +7,7 @@ mod common;
 use std::{fs, process::Command};
 
 fn scan(path: &str) -> Vec<String> {
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--format", "json", path])
         .output()
         .expect("run scanner");

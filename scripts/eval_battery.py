@@ -3,10 +3,10 @@
 
 Usage: python3 scripts/eval_battery.py [--json out.json] [--diff old.json] [--workers N]
 
-Binary: env AGENTCANARY_BIN, default ./target/release/agentcanary. Each project
+Binary: env CANARYLINT_BIN, default ./target/release/canarylint. Each project
 is scanned once with `--preview --format json`; labels come from the three
 tests/eval/*_real_projects.json files plus optional blind labels in
-tests/eval/blind/<project>.json (env AGENTCANARY_BLIND picks another
+tests/eval/blind/<project>.json (env CANARYLINT_BLIND picks another
 label dir under tests/eval, e.g. blind-agent). Never reads holdout3 (sealed control).
 Last line is machine-readable: `battery projects N, default_precision X/Y, ...`.
 Exit status: 0 on success, 2 when any project could not be measured.
@@ -22,9 +22,9 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from eval_real_projects import ROOT, parse_findings  # noqa: E402
 
-BIN = os.environ.get("AGENTCANARY_BIN", "./target/release/agentcanary")
-SETS = os.environ.get("AGENTCANARY_SETS", "real_projects.json,holdout_real_projects.json,probe_real_projects.json").split(",")
-BLIND_DIR = os.path.join(ROOT, "tests", "eval", os.environ.get("AGENTCANARY_BLIND", "blind"))
+BIN = os.environ.get("CANARYLINT_BIN", "./target/release/canarylint")
+SETS = os.environ.get("CANARYLINT_SETS", "real_projects.json,holdout_real_projects.json,probe_real_projects.json").split(",")
+BLIND_DIR = os.path.join(ROOT, "tests", "eval", os.environ.get("CANARYLINT_BLIND", "blind"))
 NEAR = 3  # lines of tolerance for missed/blind matching
 
 
@@ -132,7 +132,7 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
     if not (os.path.isfile(BIN) and os.access(BIN, os.X_OK)):
-        print(f"ERROR {BIN}: binary not found (cargo build --release -p agentcanary-cli)")
+        print(f"ERROR {BIN}: binary not found (cargo build --release -p canarylint-cli)")
         return 2
     projects = load_projects()
     is_default = default_rules()

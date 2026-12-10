@@ -17,13 +17,13 @@ from tenant and operator, and uses `HumanInTheLoopMiddleware` (`create_agent`)
 so a person approves each tool call, with `recursion_limit` 25.
 
 ```
-$ agentcanary check examples/devops-assistant
+$ canarylint check examples/devops-assistant
 examples/devops-assistant/assistant.py:8:34: AGL201 [high/high, stable] Hardcoded provider credential
 examples/devops-assistant/assistant.py:14:2: AGL418 [medium/medium, stable] Tool with a powerful capability and no human approval
 examples/devops-assistant/assistant.py:21:2: AGL418 [medium/medium, stable] Tool with a powerful capability and no human approval
 scanned 2 files (0 with errors), 3 findings
 
-$ agentcanary check examples/devops-assistant/fixed
+$ canarylint check examples/devops-assistant/fixed
 scanned 1 files (0 with errors), 0 findings
 ```
 

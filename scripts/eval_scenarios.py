@@ -3,7 +3,7 @@
 Usage: python3 scripts/eval_scenarios.py   (from the repository root)
 
 Environment:
-  AGENTCANARY_BIN  scanner binary, default ./target/debug/agentcanary
+  CANARYLINT_BIN  scanner binary, default ./target/debug/canarylint
 
 For each directory under tests/eval/scenarios/ that holds an expected.json:
   - hit:   an expected rule/file/line entry matched by a finding (one finding consumed per entry)
@@ -21,7 +21,7 @@ import traceback
 import urllib.parse
 from collections import Counter
 
-B = os.environ.get("AGENTCANARY_BIN", "./target/debug/agentcanary")
+B = os.environ.get("CANARYLINT_BIN", "./target/debug/canarylint")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCENARIOS_DIR = os.path.join(ROOT, "tests", "eval", "scenarios")
 
@@ -95,7 +95,7 @@ def run_scanner(scenario_dir):
 
 def main():
     if not (os.path.isfile(B) and os.access(B, os.X_OK)):
-        print(f"ERROR {B}: binary not found or not executable (build with: cargo build -p agentcanary-cli)")
+        print(f"ERROR {B}: binary not found or not executable (build with: cargo build -p canarylint-cli)")
         return 2
     try:
         names = sorted(

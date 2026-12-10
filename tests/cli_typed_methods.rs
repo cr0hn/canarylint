@@ -10,7 +10,7 @@ fn findings(rule: &str, body: &str) -> Vec<String> {
          helper = Agent('openai:gpt-4o')\nmentor = Agent('openai:gpt-4o')\n{body}"
     );
     fs::write(dir.path().join("agent.py"), source).expect("write project");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json", "."])
         .current_dir(dir.path())
         .output()

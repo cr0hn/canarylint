@@ -594,7 +594,7 @@ L 634.381009 188.52375
    </g>
   </g>
   <g id="text_34">
-   <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #9a9a9a" transform="translate(7.2 245.00975)">Source: /usr/bin/time -l agentcanary check &lt;project&gt; --format json --preview, 25 projects, one run each, sequential. Machine:</text>
+   <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #9a9a9a" transform="translate(7.2 245.00975)">Source: /usr/bin/time -l canarylint check &lt;project&gt; --format json --preview, 25 projects, one run each, sequential. Machine:</text>
    <text style="font-size: 7px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #9a9a9a" transform="translate(7.2 252.848219)">Apple M2 Max, 12 cores, Darwin 25.6.0.</text>
   </g>
  </g>

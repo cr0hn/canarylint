@@ -12,7 +12,7 @@ fn rules(body: &str) -> Vec<String> {
          mcp = FastMCP('x')\n@mcp.tool()\ndef tool(name: str, files: list[str]) -> str:\n{body}\n    return 'ok'\n"
     );
     fs::write(dir.path().join("app.py"), source).expect("write project");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--format", "json", "."])
         .current_dir(dir.path())
         .output()

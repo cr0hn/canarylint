@@ -1,5 +1,5 @@
 // Real output captured with the release build, run from examples/data-analyst
-// (`agentcanary check .` with the default rules, then the same inside `fixed/`).
+// (`canarylint check .` with the default rules, then the same inside `fixed/`).
 // Headline lines are verbatim; the multi-line detail of each finding is trimmed.
 // `time` reported 0.026s total for the first scan and 0.018s total for the second.
 export const FINDINGS: string[] = [

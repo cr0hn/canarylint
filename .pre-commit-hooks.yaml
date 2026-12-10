@@ -1,7 +1,7 @@
-- id: agentcanary
-  name: agentcanary
+- id: canarylint
+  name: canarylint
   description: Static analysis for AI agents written in Python.
-  entry: agentcanary check
+  entry: canarylint check
   language: python
   types_or: [python, pyi]
   pass_filenames: true

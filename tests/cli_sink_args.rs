@@ -15,7 +15,7 @@ fn scan(body: &str) -> Vec<(String, String)> {
     let body = body.replace('\n', "\n    ");
     let source = format!("{PRELUDE}    {body}\n");
     fs::write(dir.path().join("agent.py"), source).expect("agent");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json"])
         .arg(dir.path())
         .output()

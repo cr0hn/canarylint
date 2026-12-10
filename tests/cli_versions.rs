@@ -23,7 +23,7 @@ fn project(files: &[(&str, &str)]) -> tempfile::TempDir {
     let dir = tempfile::tempdir().expect("temporary project");
     fs::write(dir.path().join("agent.py"), AGENT).expect("agent");
     fs::write(
-        dir.path().join("agentcanary-rules.yaml"),
+        dir.path().join("canarylint-rules.yaml"),
         format!("{}{GATED_SINK}", common::rules_yaml()),
     )
     .expect("rules");
@@ -34,7 +34,7 @@ fn project(files: &[(&str, &str)]) -> tempfile::TempDir {
 }
 
 fn run(dir: &Path, command: &str) -> serde_json::Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args([command, "--format", "json"])
         .arg(dir)
         .output()

@@ -11,7 +11,7 @@ fn agl305_lines(source: &str) -> Vec<u64> {
 fn agl305(source: &str) -> Vec<(u64, String)> {
     let dir = tempfile::tempdir().expect("temporary project");
     fs::write(dir.path().join("app.py"), source).expect("app");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json", "--preview"])
         .arg(dir.path())
         .output()

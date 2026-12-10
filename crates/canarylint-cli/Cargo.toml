@@ -1,0 +1,348 @@
+[package]
+name = "canarylint-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Command line scanner for AI-agent Python code."
+
+# Not `workspace = true`: the pedantic/unwrap set has ~120 open findings in this crate.
+[lints.rust]
+unsafe_code = "forbid"
+
+[[bin]]
+name = "canarylint"
+path = "src/main.rs"
+
+[dependencies]
+canarylint-core = { version = "0.1.0", path = "../canarylint-core" }
+canarylint-python = { version = "0.1.0", path = "../canarylint-python" }
+canarylint-frameworks = { version = "0.1.0", path = "../canarylint-frameworks" }
+canarylint-rules = { version = "0.1.0", path = "../canarylint-rules" }
+canarylint-types = { version = "0.1.0", path = "../canarylint-types" }
+clap = { workspace = true }
+ignore = { workspace = true }
+ruff_source_file = { workspace = true }
+ruff_text_size = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+
+globset = { workspace = true }
+serde_yaml = "0.9"
+
+[dev-dependencies]
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+
+[[test]]
+name = "cli"
+path = "../../tests/cli.rs"
+
+[[test]]
+name = "cli_de_overfit"
+path = "../../tests/cli_de_overfit.rs"
+
+[[test]]
+name = "cli_llamaindex"
+path = "../../tests/cli_llamaindex.rs"
+harness = true
+
+[[test]]
+name = "cli_agl418"
+path = "../../tests/cli_agl418.rs"
+
+[[test]]
+name = "cli_tool_scope"
+path = "../../tests/cli_tool_scope.rs"
+
+[[test]]
+name = "cli_high_impact"
+path = "../../tests/cli_high_impact.rs"
+
+[[test]]
+name = "cli_nvidia"
+path = "../../tests/cli_nvidia.rs"
+harness = true
+
+[[test]]
+name = "cli_trifecta"
+path = "../../tests/cli_trifecta.rs"
+harness = true
+
+[[test]]
+name = "cli_autogen_sk"
+path = "../../tests/cli_autogen_sk.rs"
+harness = true
+
+[[test]]
+name = "cli_config"
+path = "../../tests/cli_config.rs"
+harness = true
+
+[[test]]
+name = "cli_config_discovery"
+path = "../../tests/cli_config_discovery.rs"
+
+[[test]]
+name = "cli_suppress"
+path = "../../tests/cli_suppress.rs"
+harness = true
+
+[[test]]
+name = "cli_custom_rules"
+path = "../../tests/cli_custom_rules.rs"
+harness = true
+
+[[test]]
+name = "corpus_regression"
+path = "../../tests/corpus_regression.rs"
+
+[[test]]
+name = "cli_query_rules"
+path = "../../tests/cli_query_rules.rs"
+harness = true
+
+[[test]]
+name = "cli_branch_flow"
+path = "../../tests/cli_branch_flow.rs"
+
+[[test]]
+name = "cli_origin_set"
+path = "../../tests/cli_origin_set.rs"
+
+[[test]]
+name = "cli_validation_imports"
+path = "../../tests/cli_validation_imports.rs"
+
+[[test]]
+name = "cli_timeout"
+path = "../../tests/cli_timeout.rs"
+
+[[test]]
+name = "cli_path_repo"
+path = "../../tests/cli_path_repo.rs"
+
+[[test]]
+name = "cli_filesystem_precision"
+path = "../../tests/cli_filesystem_precision.rs"
+
+[[test]]
+name = "cli_propagation"
+path = "../../tests/cli_propagation.rs"
+
+[[test]]
+name = "cli_recognize"
+path = "../../tests/cli_recognize.rs"
+
+[[test]]
+name = "cli_hints"
+path = "../../tests/cli_hints.rs"
+
+[[test]]
+name = "cli_sql_params"
+path = "../../tests/cli_sql_params.rs"
+
+[[test]]
+name = "cli_ssrf_bare"
+path = "../../tests/cli_ssrf_bare.rs"
+
+[[test]]
+name = "cli_sink_args"
+path = "../../tests/cli_sink_args.rs"
+
+[[test]]
+name = "registry_extension"
+path = "../../tests/registry_extension.rs"
+
+[[test]]
+name = "cli_cypher_rules"
+path = "../../tests/cli_cypher_rules.rs"
+harness = true
+
+[[test]]
+name = "cli_spec_extension"
+path = "../../tests/cli_spec_extension.rs"
+
+[[test]]
+name = "cli_cross_file"
+path = "../../tests/cli_cross_file.rs"
+
+[[test]]
+name = "cli_instance_calls"
+path = "../../tests/cli_instance_calls.rs"
+
+[[test]]
+name = "cli_summaries"
+path = "../../tests/cli_summaries.rs"
+
+[[test]]
+name = "cli_binary_name"
+path = "../../tests/cli_binary_name.rs"
+
+[[test]]
+name = "cli_anthropic"
+path = "../../tests/cli_anthropic.rs"
+
+[[test]]
+name = "cli_crewai"
+path = "../../tests/cli_crewai.rs"
+
+[[test]]
+name = "cli_mcp"
+path = "../../tests/cli_mcp.rs"
+
+[[test]]
+name = "cli_pydantic_ai"
+path = "../../tests/cli_pydantic_ai.rs"
+
+[[test]]
+name = "cli_poisoning"
+path = "../../tests/cli_poisoning.rs"
+
+[[test]]
+name = "cli_control_flow"
+path = "../../tests/cli_control_flow.rs"
+
+[[test]]
+name = "cli_versions"
+path = "../../tests/cli_versions.rs"
+
+[[test]]
+name = "cli_openai"
+path = "../../tests/cli_openai.rs"
+
+[[test]]
+name = "cli_types"
+path = "../../tests/cli_types.rs"
+
+[[test]]
+name = "cli_langchain"
+path = "../../tests/cli_langchain.rs"
+
+[[test]]
+name = "cli_listed_tools"
+path = "../../tests/cli_listed_tools.rs"
+harness = true
+
+[[test]]
+name = "cli_ctor_instructions"
+path = "../../tests/cli_ctor_instructions.rs"
+
+[[test]]
+name = "cli_net_origin"
+path = "../../tests/cli_net_origin.rs"
+
+[[test]]
+name = "cli_typed_methods"
+path = "../../tests/cli_typed_methods.rs"
+
+[[test]]
+name = "cli_fail_open"
+path = "../../tests/cli_fail_open.rs"
+
+[[test]]
+name = "cli_basetool"
+path = "../../tests/cli_basetool.rs"
+
+[[test]]
+name = "cli_loops_secrets"
+path = "../../tests/cli_loops_secrets.rs"
+
+[[test]]
+name = "cli_validation"
+path = "../../tests/cli_validation.rs"
+
+[[test]]
+name = "cli_smolagents_tools"
+path = "../../tests/cli_smolagents_tools.rs"
+
+[[test]]
+name = "cli_allowlist_in"
+path = "../../tests/cli_allowlist_in.rs"
+
+[[test]]
+name = "cli_agent_config"
+path = "../../tests/cli_agent_config.rs"
+
+[[test]]
+name = "cli_dispatch"
+path = "../../tests/cli_dispatch.rs"
+
+[[test]]
+name = "cli_own_tool_dispatch"
+path = "../../tests/cli_own_tool_dispatch.rs"
+
+[[test]]
+name = "cli_exposure"
+path = "../../tests/cli_exposure.rs"
+
+[[test]]
+name = "cli_secret_derived"
+path = "../../tests/cli_secret_derived.rs"
+
+[[test]]
+name = "cli_subprocess_tools"
+path = "../../tests/cli_subprocess_tools.rs"
+
+[[test]]
+name = "cli_higher_order"
+path = "../../tests/cli_higher_order.rs"
+
+[[test]]
+name = "cli_param_types"
+path = "../../tests/cli_param_types.rs"
+
+[[test]]
+name = "cli_ruff_style"
+path = "../../tests/cli_ruff_style.rs"
+
+[[test]]
+name = "cli_raise_denial"
+path = "../../tests/cli_raise_denial.rs"
+
+[[test]]
+name = "cli_dict_keys"
+path = "../../tests/cli_dict_keys.rs"
+
+[[test]]
+name = "cli_http_sources"
+path = "../../tests/cli_http_sources.rs"
+
+[[test]]
+name = "cli_environ_copy"
+path = "../../tests/cli_environ_copy.rs"
+
+[[test]]
+name = "cli_graph_engine"
+path = "../../tests/cli_graph_engine.rs"
+
+[[test]]
+name = "cli_logger_receivers"
+path = "../../tests/cli_logger_receivers.rs"
+
+[[test]]
+name = "cli_sql_template_flow"
+path = "../../tests/cli_sql_template_flow.rs"
+
+[[test]]
+name = "cli_limits_config"
+path = "../../tests/cli_limits_config.rs"
+
+[[test]]
+name = "cli_prompt_rules"
+path = "../../tests/cli_prompt_rules.rs"
+
+[[test]]
+name = "cli_agl201"
+path = "../../tests/cli_agl201.rs"
+
+[[test]]
+name = "cli_controls"
+path = "../../tests/cli_controls.rs"
+
+[[test]]
+name = "cli_version_notes"
+path = "../../tests/cli_version_notes.rs"

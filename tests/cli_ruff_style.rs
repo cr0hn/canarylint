@@ -1,5 +1,5 @@
 //! Ruff-style output formats, run modes and configuration keys, driven
-//! through the built `agentcanary` binary against temporary projects.
+//! through the built `canarylint` binary against temporary projects.
 
 use std::fs;
 use std::path::Path;
@@ -7,7 +7,7 @@ use std::process::Command;
 
 use tempfile::TempDir;
 
-const BIN: &str = env!("CARGO_BIN_EXE_agentcanary");
+const BIN: &str = env!("CARGO_BIN_EXE_canarylint");
 
 /// A file that reports `AGL202`.
 const SHELL_SOURCE: &str = concat!(
@@ -37,7 +37,7 @@ fn run(dir: &Path, args: &[&str]) -> Output {
         .args(args)
         .current_dir(dir)
         .output()
-        .expect("agentcanary runs");
+        .expect("canarylint runs");
     Output {
         code: output.status.code().unwrap_or(-1),
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -88,7 +88,7 @@ fn github_format_emits_workflow_commands() {
     assert_eq!(out.code, 1);
     let line = out.stdout.lines().next().expect("a command");
     assert!(
-        line.starts_with("::error title=agentcanary (AGL202),file=agent.py,line="),
+        line.starts_with("::error title=canarylint (AGL202),file=agent.py,line="),
         "{line}"
     );
     assert!(line.contains(",col="), "{line}");
@@ -156,7 +156,7 @@ fn show_settings_prints_effective_settings() {
     let dir = project();
     write(
         dir.path(),
-        "agentcanary.toml",
+        "canarylint.toml",
         "severity = \"high\"\nselect = [\"AGL2\"]\n",
     );
     let out = run(dir.path(), &["check", "--show-settings", "."]);
@@ -165,7 +165,7 @@ fn show_settings_prints_effective_settings() {
     assert_eq!(settings["severity"], "high");
     assert_eq!(settings["select"][0], "AGL2");
     let file = settings["config_file"].as_str().expect("file");
-    assert!(file.ends_with("agentcanary.toml"));
+    assert!(file.ends_with("canarylint.toml"));
 }
 
 #[test]
@@ -173,7 +173,7 @@ fn output_format_in_config_and_flag_wins() {
     let dir = project();
     write(
         dir.path(),
-        "agentcanary.toml",
+        "canarylint.toml",
         "output-format = \"concise\"\n",
     );
     let out = run(dir.path(), &["check", "."]);
@@ -187,11 +187,11 @@ fn extend_select_adds_to_a_selection() {
     let dir = project();
     write(
         dir.path(),
-        "agentcanary.toml",
+        "canarylint.toml",
         "select = [\"AGL4\"]\nextend-select = [\"AGL2\"]\n",
     );
     assert_eq!(run(dir.path(), &["check", "."]).code, 1);
-    write(dir.path(), "agentcanary.toml", "select = [\"AGL4\"]\n");
+    write(dir.path(), "canarylint.toml", "select = [\"AGL4\"]\n");
     assert_eq!(run(dir.path(), &["check", "."]).code, 0);
     let cli = run(dir.path(), &["check", "--extend-select", "AGL2", "."]);
     assert_eq!(cli.code, 1, "{}{}", cli.stdout, cli.stderr);
@@ -214,7 +214,7 @@ fn exclude_replaces_defaults_and_extend_exclude_adds() {
     );
     let extended = ["check", "--show-files", "--extend-exclude", "src", "."];
     assert_eq!(files(root, &extended), Vec::<String>::new());
-    write(root, "agentcanary.toml", "extend-exclude = [\"src/\"]\n");
+    write(root, "canarylint.toml", "extend-exclude = [\"src/\"]\n");
     assert!(files(root, &["check", "--show-files", "."]).is_empty());
 }
 
@@ -222,17 +222,13 @@ fn exclude_replaces_defaults_and_extend_exclude_adds() {
 fn force_exclude_applies_to_explicit_files() {
     let dir = project();
     let root = dir.path();
-    write(
-        root,
-        "agentcanary.toml",
-        "extend-exclude = [\"agent.py\"]\n",
-    );
+    write(root, "canarylint.toml", "extend-exclude = [\"agent.py\"]\n");
     assert_eq!(run(root, &["check", "agent.py"]).code, 1);
     let forced = ["check", "--force-exclude", "--show-files", "agent.py"];
     assert!(files(root, &forced).is_empty());
     write(
         root,
-        "agentcanary.toml",
+        "canarylint.toml",
         "force-exclude = true\nextend-exclude = [\"agent.py\"]\n",
     );
     assert!(files(root, &["check", "--show-files", "agent.py"]).is_empty());
@@ -247,7 +243,7 @@ fn respect_gitignore_can_be_turned_off() {
     assert!(!files(root, &["check", "--show-files", "."]).contains(&"ignored.py".to_owned()));
     let off = ["check", "--show-files", "--no-respect-gitignore", "."];
     assert!(files(root, &off).contains(&"ignored.py".to_owned()));
-    write(root, "agentcanary.toml", "respect-gitignore = false\n");
+    write(root, "canarylint.toml", "respect-gitignore = false\n");
     assert!(files(root, &["check", "--show-files", "."]).contains(&"ignored.py".to_owned()));
 }
 
@@ -262,7 +258,7 @@ fn extend_inherits_another_config_and_child_wins() {
     );
     write(
         root,
-        "agentcanary.toml",
+        "canarylint.toml",
         "extend = \"base.toml\"\nselect = [\"AGL2\"]\n",
     );
     let settings = json(&run(root, &["check", "--show-settings", "."]).stdout);
@@ -274,12 +270,12 @@ fn extend_inherits_another_config_and_child_wins() {
 fn extend_cycle_and_missing_target_are_errors() {
     let dir = project();
     let root = dir.path();
-    write(root, "agentcanary.toml", "extend = \"other.toml\"\n");
-    write(root, "other.toml", "extend = \"agentcanary.toml\"\n");
+    write(root, "canarylint.toml", "extend = \"other.toml\"\n");
+    write(root, "other.toml", "extend = \"canarylint.toml\"\n");
     let out = run(root, &["check", "."]);
     assert_eq!(out.code, 2);
     assert!(out.stderr.contains("cycle"), "{}", out.stderr);
-    write(root, "agentcanary.toml", "extend = \"missing.toml\"\n");
+    write(root, "canarylint.toml", "extend = \"missing.toml\"\n");
     assert_eq!(run(root, &["check", "."]).code, 2);
 }
 
@@ -321,7 +317,7 @@ fn discovery_walks_up_from_the_scanned_file() {
     write(
         root,
         "pyproject.toml",
-        "[tool.agentcanary]\nignore = [\"AGL202\"]\n",
+        "[tool.canarylint]\nignore = [\"AGL202\"]\n",
     );
     write(root, "pkg/m.py", SHELL_SOURCE);
     assert_eq!(run(root, &["check", "pkg/m.py"]).code, 0);
@@ -336,7 +332,7 @@ fn invalid_config_values_are_errors() {
         "respect-gitignore = \"yes\"\n",
         "extend-select = [\"AGL9999\"]\n",
     ] {
-        write(dir.path(), "agentcanary.toml", text);
+        write(dir.path(), "canarylint.toml", text);
         assert_eq!(run(dir.path(), &["check", "."]).code, 2, "{text}");
     }
 }
@@ -424,12 +420,12 @@ fn type_inference_is_off_by_default_and_set_by_config_and_flags() {
         settings(&["check", "--type-inference", "--show-settings", "."]),
         true
     );
-    write(root, "agentcanary.toml", "type-inference = true\n");
+    write(root, "canarylint.toml", "type-inference = true\n");
     assert_eq!(settings(&["check", "--show-settings", "."]), true);
     assert_eq!(
         settings(&["check", "--no-type-inference", "--show-settings", "."]),
         false
     );
-    write(root, "agentcanary.toml", "type-inference = \"yes\"\n");
+    write(root, "canarylint.toml", "type-inference = \"yes\"\n");
     assert_eq!(run(root, &["check", "."]).code, 2);
 }

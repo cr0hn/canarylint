@@ -1,7 +1,7 @@
 # Engine architecture: dataflow core on Grafeo
 
-Status: design, 2026-12-06. Replaces the per-call AST engine (`agentcanary-python/src/engine.rs` `Scope`),
-the hand-written `agentcanary-core/src/graph.rs`, the Rust tables (`SINK_TABLE` flow.rs:9,
+Status: design, 2026-12-06. Replaces the per-call AST engine (`canarylint-python/src/engine.rs` `Scope`),
+the hand-written `canarylint-core/src/graph.rs`, the Rust tables (`SINK_TABLE` flow.rs:9,
 `CTOR_TABLE` recognize.rs:49, `DESTRUCTIVE_TABLE` recognize.rs:106, `RECOGNIZED_RUN_SUFFIXES`)
 and the second name resolver (recognize.rs `Walker`). Kept: ruff parser, `Model` as the rule
 contract, CLI, pattern and query rules. Assumes the origin set (`OriginSet`, ir.rs) has landed.
@@ -10,8 +10,8 @@ Evidence: an architecture review of the engine and a Grafeo benchmark (612k node
 ## 1. Graph schema
 
 One in-memory `GrafeoDB` per scan (`grafeo 0.6.3`, features `cypher`), wrapped by
-`agentcanary_core::graph::AnalysisGraph`. Label and relationship names are constants in
-`agentcanary_core::graph::schema` and are the only names the code uses.
+`canarylint_core::graph::AnalysisGraph`. Label and relationship names are constants in
+`canarylint_core::graph::schema` and are the only names the code uses.
 **Rule: names that start with `_` are internal**. Cypher rules may read them but get no
 stability promise. Everything else is the public schema documented in the README.
 
@@ -75,18 +75,18 @@ the function incomplete; it does not abort the scan.
 
 ## 3. Declarative spec
 
-The embedded spec is `crates/agentcanary-core/spec/python.yaml` (stdlib and generic entries: sinks,
+The embedded spec is `crates/canarylint-core/spec/python.yaml` (stdlib and generic entries: sinks,
 method tables, generic hints, sanitizers, validators, propagators) plus one file per framework in
-`crates/agentcanary-core/spec/frameworks/<slug>.yaml` (`types`, `sources`, framework `hints`,
+`crates/canarylint-core/spec/frameworks/<slug>.yaml` (`types`, `sources`, framework `hints`,
 `adapter_paths`): openai, anthropic, langchain, crewai, llamaindex, mcp, pydantic-ai, nvidia. All are
 embedded with `include_str!` in the fixed order of `EMBEDDED_FILES` in `spec.rs` (generic file first,
 then the frameworks in the order above) and concatenated into one embedded layer, so parallel work
 on a framework touches only its own file. Each file is validated on its own (an error names the
 file) and a duplicate id across files is a validation error. To add a framework, create its file and
 add one line to `EMBEDDED_FILES`. The merged result is pinned by the snapshot test
-`embedded_spec_equals_snapshot` (`crates/agentcanary-core/tests/fixtures/embedded-spec.snap`; regenerate
+`embedded_spec_equals_snapshot` (`crates/canarylint-core/tests/fixtures/embedded-spec.snap`; regenerate
 on purpose with `UPDATE_SPEC_SNAPSHOT=1`). It is parsed by
-`agentcanary_core::spec` (serde). It uses YAML because users extend it inside `agentcanary-rules.yaml`,
+`canarylint_core::spec` (serde). It uses YAML because users extend it inside `canarylint-rules.yaml`,
 which is already YAML. Callee matching = qualified name with dot-boundary suffix
 (`recognize::boundary_suffix`, moved to core).
 
@@ -164,7 +164,7 @@ Sections beyond the example, all in the embedded file and applied today:
   holds selects it, at that entry's `confidence` (default high). A name with no entry, or a
   method with no entry, keeps every argument.
 
-Extension: `agentcanary-rules.yaml` may hold a top-level `spec:` with the same schema. Merge order:
+Extension: `canarylint-rules.yaml` may hold a top-level `spec:` with the same schema. Merge order:
 embedded → embedded packs (Pro) → user files. An entry with an existing `id` replaces it, and
 `disable: [id, ...]` removes entries. Errors name the file and entry id (exit 2, like rule files).
 Sink kinds are the closed `Sink` enum (new kinds would need new rules; user sinks may use `other`
@@ -185,7 +185,7 @@ ever mutated in place, and two scans on different threads cannot see each other'
 `&Spec` explicitly would touch about 60 call sites in `recognize.rs`, the framework adapters and
 the engine; it is the cleaner end state and can replace the handle later without changing the
 YAML or the merge. Limits: work moved to another thread inside a scan would see the embedded spec
-(the scan is single-threaded today); `agentcanary inventory` does not load the rule file, so it
+(the scan is single-threaded today); `canarylint inventory` does not load the rule file, so it
 uses the embedded spec.
 
 ## 4. Witness paths and incompleteness
@@ -208,13 +208,13 @@ Incomplete analysis is explicit and never silent:
 ## 5. Rule API and RuleRegistry
 
 ```rust
-// agentcanary-core::rule
+// canarylint-core::rule
 pub struct RuleContext<'a> { pub model: &'a Model, pub graph: &'a AnalysisGraph }
 pub trait Rule: Send + Sync {
     fn metadata(&self) -> &RuleMetadata;            // fields become Cow<'static, str>
     fn check(&self, cx: &RuleContext<'_>, out: &mut Vec<Violation>);
 }
-// agentcanary-core::graph
+// canarylint-core::graph
 impl AnalysisGraph {
     pub fn query(&self, cypher: &str) -> Result<Rows, GraphError>; // read-only session, as crefy
     pub fn snapshot(&self) -> Snapshot<'_>;                       // live typed edge reads
@@ -226,16 +226,16 @@ Rust rules therefore see `Model` plus the full graph: at least what YAML (Model 
 Cypher (graph) see. Pattern, query and Cypher rules are implemented as `Rule`s
 (`PatternRule`, `QueryRule`, `CypherRule`) so one loop runs all of them.
 
-`cypher:` kind in `agentcanary-rules.yaml`: `statement_writes` pre-check, then execute on a session
+`cypher:` kind in `canarylint-rules.yaml`: `statement_writes` pre-check, then execute on a session
 with `Identity::new(..,[Role::ReadOnly]).with_external_access(false)`. Columns must be unique. Each row
 is one finding. Location: a returned node with `file`/`line` (first such column) or explicit `file`/`line`
 columns. Without one, it is a configuration error. Row cap per rule (default 1000) reported as a coverage note.
 
 ```rust
-// agentcanary-cli
+// canarylint-cli
 pub struct RuleRegistry { /* rules: Vec<Box<dyn Rule>>, spec: Spec */ }
 impl RuleRegistry {
-    pub fn builtin() -> Self;                                   // agentcanary-rules + embedded spec
+    pub fn builtin() -> Self;                                   // canarylint-rules + embedded spec
     pub fn add_rule(&mut self, rule: Box<dyn Rule>) -> Result<(), String>;  // duplicate id = error
     pub fn add_pack(&mut self, name: &str, yaml: &str) -> Result<(), String>; // same loader as user files
 }
@@ -249,19 +249,19 @@ registry at scan time, as today. `rules`/`explain` list registry rules (and read
 
 Branch `pro`, never merged into `main`, rebased on it. It only adds files:
 ```
-crates/agentcanary-pro/Cargo.toml       # lib + [[bin]] name = "agentcanary-pro"
-crates/agentcanary-pro/src/lib.rs       # pub fn register(r: &mut RuleRegistry) -> Result<(), String>
-crates/agentcanary-pro/src/main.rs      # main_with({ let mut r = builtin(); register(&mut r)?; r })
-crates/agentcanary-pro/src/rules/*.rs   # Rust rules
-crates/agentcanary-pro/packs/*.yaml     # pattern/query/cypher rules + spec: entries, include_str!
-crates/agentcanary-pro/tests/*.rs
+crates/canarylint-pro/Cargo.toml       # lib + [[bin]] name = "canarylint-pro"
+crates/canarylint-pro/src/lib.rs       # pub fn register(r: &mut RuleRegistry) -> Result<(), String>
+crates/canarylint-pro/src/main.rs      # main_with({ let mut r = builtin(); register(&mut r)?; r })
+crates/canarylint-pro/src/rules/*.rs   # Rust rules
+crates/canarylint-pro/packs/*.yaml     # pattern/query/cypher rules + spec: entries, include_str!
+crates/canarylint-pro/tests/*.rs
 ```
 `main` must expose and keep stable: workspace `members = ["crates/*"]` (so no edit to the root
 `Cargo.toml`); `RuleRegistry::{builtin, add_rule, add_pack}`; `main_with`; `Rule`, `RuleContext`,
 `RuleMetadata`, `Violation`, `AnalysisGraph`, `schema` constants; the pack YAML format; and
-`agentcanary_cli::testing::scan_with(registry, &[(path, text)]) -> Report` for Pro tests. The only expected
+`canarylint_cli::testing::scan_with(registry, &[(path, text)]) -> Report` for Pro tests. The only expected
 rebase conflict is `Cargo.lock`. Resolve it by taking `main`'s copy and running `cargo build`. The eval scripts
-already take `AGENTCANARY_BIN`, so they run against `agentcanary-pro` unchanged.
+already take `CANARYLINT_BIN`, so they run against `canarylint-pro` unchanged.
 
 ## 6. Migration plan
 
@@ -293,7 +293,7 @@ commit message, never worse than the previous step (real-projects needs the `/tm
    Agent, Tool, Fact). After 2, 3.
 9. **Cypher rules + README schema.** `cli/src/cypher_rules.rs`, loader branch in `rules_file.rs`;
    e2e test over a Python fixture; `testing::scan_with`. After 8.
-10. **User spec extension.** `spec:` section in `agentcanary-rules.yaml`, `add_pack`, merge/disable,
+10. **User spec extension.** `spec:` section in `canarylint-rules.yaml`, `add_pack`, merge/disable,
     errors. After 6, 8.
 11. **Walker → semantic model.** `recognize.rs` resolves through `semantic.rs`; delete Walker resolution.
     After 5. ∥ 8–10.
@@ -301,7 +301,7 @@ commit message, never worse than the previous step (real-projects needs the `/tm
     `control_flow.rs` (bounded loop fixpoint, `_CFG_EXC` edges, incomplete flag). Unit tests only. After 5.
 13. **Graph engine in shadow mode.** Build Grafeo from `FileIr`, apply the spec (phase 5), intra
     fixpoint (phase 6), produce `CallInfo`-shaped rows so the adapters keep their contract. Env
-    `AGENTCANARY_ENGINE=graph`; a test diffs both engines over `tests/eval` fixtures, with the diffs documented.
+    `CANARYLINT_ENGINE=graph`; a test diffs both engines over `tests/eval` fixtures, with the diffs documented.
     After 2, 4, 12.
 14. **Adapters mark on the graph.** `MarkMaps` targets graph nodes (tool params, model-call results);
     run 200-file benchmark (today 13.7 s) and stop + report if not faster. After 13.

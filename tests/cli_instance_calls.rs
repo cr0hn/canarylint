@@ -18,7 +18,7 @@ fn scan(files: &[(&str, &str)]) -> Vec<(String, String)> {
         fs::create_dir_all(full.parent().expect("parent")).expect("create directories");
         fs::write(full, content).expect("write project");
     }
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--format", "json", "."])
         .current_dir(dir.path())
         .output()

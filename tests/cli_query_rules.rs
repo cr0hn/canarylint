@@ -1,7 +1,7 @@
 //! Integration tests for custom rules in the query format
 //! (`docs/development/custom-rules-query.md`). Each test drives the built
-//! `agentcanary` binary against a temporary project whose scan root holds an
-//! `agentcanary-rules.yaml`.
+//! `canarylint` binary against a temporary project whose scan root holds an
+//! `canarylint-rules.yaml`.
 //!
 //! The fixture is the corpus shape of `AGL101`: model output flows into a
 //! `subprocess.run` shell command, so the flow a query reads exists on the
@@ -14,7 +14,7 @@ use std::process::Command;
 use tempfile::TempDir;
 
 /// Path to the built binary, provided by Cargo for integration tests.
-const BIN: &str = env!("CARGO_BIN_EXE_agentcanary");
+const BIN: &str = env!("CARGO_BIN_EXE_canarylint");
 
 /// The analyzed file: model output flows into a shell command.
 const SHELL_SOURCE: &str = r#"import subprocess
@@ -29,7 +29,7 @@ async def run(topic: str) -> None:
     subprocess.run(["bash", "-c", f"grep {result.final_output} /var/log/app.log"], check=True)
 "#;
 
-/// Runs `agentcanary <args>` in `dir` and captures exit code, stdout, stderr.
+/// Runs `canarylint <args>` in `dir` and captures exit code, stdout, stderr.
 struct Output {
     code: i32,
     stdout: String,
@@ -41,7 +41,7 @@ fn run(dir: &Path, args: &[&str]) -> Output {
         .args(args)
         .current_dir(dir)
         .output()
-        .expect("agentcanary binary runs");
+        .expect("canarylint binary runs");
     Output {
         code: output.status.code().unwrap_or(-1),
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -54,7 +54,7 @@ fn project(rules: Option<&str>) -> TempDir {
     let dir = TempDir::new().expect("temp dir");
     fs::write(dir.path().join("app.py"), SHELL_SOURCE).expect("write app.py");
     if let Some(rules) = rules {
-        fs::write(dir.path().join("agentcanary-rules.yaml"), rules).expect("write rules file");
+        fs::write(dir.path().join("canarylint-rules.yaml"), rules).expect("write rules file");
     }
     dir
 }
@@ -252,7 +252,7 @@ fn unknown_name_exits_two() {
     let output = run(dir.path(), &["check", "."]);
     assert_eq!(output.code, 2, "stdout: {}", output.stdout);
     assert!(
-        output.stderr.contains("agentcanary-rules.yaml")
+        output.stderr.contains("canarylint-rules.yaml")
             && output.stderr.contains("ORG010")
             && output.stderr.contains("where"),
         "the error names the file, the rule and the field: {}",

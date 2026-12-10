@@ -21,7 +21,7 @@ fn scan_with_extra(settings: &str, helper: &str, extra: Option<&str>) -> Vec<Str
     if let Some(extra) = extra {
         fs::write(dir.path().join("other.py"), extra).expect("extra source");
     }
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json"])
         .arg(Path::new(dir.path()))
         .output()

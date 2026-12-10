@@ -1,5 +1,5 @@
-//! Configuration discovery: the closest `agentcanary.toml`, `.agentcanary.toml`
-//! or `pyproject.toml` with `[tool.agentcanary]`, searched upward from the
+//! Configuration discovery: the closest `canarylint.toml`, `.canarylint.toml`
+//! or `pyproject.toml` with `[tool.canarylint]`, searched upward from the
 //! first scan path. Each test drives the built binary on a temporary project.
 
 use std::fs;
@@ -8,7 +8,7 @@ use std::process::Command;
 
 use tempfile::TempDir;
 
-const BIN: &str = env!("CARGO_BIN_EXE_agentcanary");
+const BIN: &str = env!("CARGO_BIN_EXE_canarylint");
 
 /// A secret reaches a model request: reports `AGL202`.
 const SHELL_SOURCE: &str = concat!(
@@ -26,14 +26,14 @@ const SHELL_SOURCE: &str = concat!(
     "    ).output_text\n",
 );
 
-/// Runs `agentcanary check <args>` from `cwd`; returns (exit code, stdout).
+/// Runs `canarylint check <args>` from `cwd`; returns (exit code, stdout).
 fn check(cwd: &Path, args: &[&str]) -> (i32, String) {
     let output = Command::new(BIN)
         .arg("check")
         .args(args)
         .current_dir(cwd)
         .output()
-        .expect("agentcanary binary runs");
+        .expect("canarylint binary runs");
     (
         output.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -58,7 +58,7 @@ fn finds_config_upward_from_the_scan_path_not_the_cwd() {
     let dir = project();
     write(
         dir.path(),
-        "agentcanary.toml",
+        "canarylint.toml",
         "ignore = [\"AGL202\", \"AGL506\"]\n",
     );
     let elsewhere = TempDir::new().expect("temp dir");
@@ -66,7 +66,7 @@ fn finds_config_upward_from_the_scan_path_not_the_cwd() {
     let (code, _) = check(elsewhere.path(), &[target.to_str().expect("utf8")]);
     assert_eq!(code, 0, "config found above the scan path must apply");
     // Control: without the file the finding is reported.
-    fs::remove_file(dir.path().join("agentcanary.toml")).expect("remove");
+    fs::remove_file(dir.path().join("canarylint.toml")).expect("remove");
     let (code, _) = check(elsewhere.path(), &[target.to_str().expect("utf8")]);
     assert_eq!(code, 1);
 }
@@ -77,13 +77,13 @@ fn dedicated_file_beats_pyproject_in_the_same_directory() {
     write(
         dir.path(),
         "pyproject.toml",
-        "[tool.agentcanary]\nignore = [\"AGL202\"]\n",
+        "[tool.canarylint]\nignore = [\"AGL202\"]\n",
     );
-    write(dir.path(), "agentcanary.toml", "severity = \"low\"\n");
+    write(dir.path(), "canarylint.toml", "severity = \"low\"\n");
     let (code, _) = check(dir.path(), &["pkg"]);
     assert_eq!(
         code, 1,
-        "agentcanary.toml wins, so the pyproject ignore is not read"
+        "canarylint.toml wins, so the pyproject ignore is not read"
     );
 }
 
@@ -92,7 +92,7 @@ fn pyproject_without_the_table_is_skipped() {
     let dir = project();
     write(
         dir.path(),
-        ".agentcanary.toml",
+        ".canarylint.toml",
         "ignore = [\"AGL202\", \"AGL506\"]\n",
     );
     write(
@@ -112,13 +112,13 @@ fn closest_config_wins_in_a_nested_project() {
     let dir = project();
     write(
         dir.path(),
-        "agentcanary.toml",
+        "canarylint.toml",
         "ignore = [\"AGL202\", \"AGL506\"]\n",
     );
     write(
         &dir.path().join("pkg"),
         "pyproject.toml",
-        "[tool.agentcanary]\nseverity = \"low\"\n",
+        "[tool.canarylint]\nseverity = \"low\"\n",
     );
     let (code, _) = check(dir.path(), &["pkg/app"]);
     assert_eq!(code, 1, "the nested pyproject shadows the outer ignore");
@@ -129,13 +129,13 @@ fn config_flag_overrides_discovery() {
     let dir = project();
     write(
         dir.path(),
-        "agentcanary.toml",
+        "canarylint.toml",
         "ignore = [\"AGL202\", \"AGL506\"]\n",
     );
     write(
         dir.path(),
         "other.toml",
-        "[tool.agentcanary]\nseverity = \"low\"\n",
+        "[tool.canarylint]\nseverity = \"low\"\n",
     );
     let (code, _) = check(dir.path(), &["pkg", "--config", "other.toml"]);
     assert_eq!(code, 1);
@@ -144,7 +144,7 @@ fn config_flag_overrides_discovery() {
 #[test]
 fn format_and_warn_unused_ignores_come_from_the_file() {
     let dir = project();
-    write(dir.path(), "agentcanary.toml", "format = \"json\"\n");
+    write(dir.path(), "canarylint.toml", "format = \"json\"\n");
     let (_, stdout) = check(dir.path(), &["pkg"]);
     assert!(
         stdout.trim_start().starts_with('{'),
@@ -156,12 +156,12 @@ fn format_and_warn_unused_ignores_come_from_the_file() {
     // An unused ignore comment is reported only when the file asks for it.
     fs::write(
         dir.path().join("pkg/app/clean.py"),
-        "x = 1  # agentcanary: ignore[AGL202] -- stale\n",
+        "x = 1  # canarylint: ignore[AGL202] -- stale\n",
     )
     .expect("write");
     write(
         dir.path(),
-        "agentcanary.toml",
+        "canarylint.toml",
         "format = \"json\"\nwarn-unused-ignores = true\n",
     );
     let (_, stdout) = check(dir.path(), &["pkg/app/clean.py"]);

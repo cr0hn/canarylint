@@ -1,6 +1,6 @@
 # MCP Ecosystem Research: MCP Python SDK & FastMCP
 
-Purpose: exact API names and configuration shapes for the agentcanary framework adapters
+Purpose: exact API names and configuration shapes for the canarylint framework adapters
 covering the MCP official Python SDK (`mcp` package) and FastMCP (`fastmcp` package).
 
 ## Versions verified against

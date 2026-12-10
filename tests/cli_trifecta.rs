@@ -8,7 +8,7 @@ fn findings(fixture: &str) -> Vec<(u64, String)> {
         "{}/../../tests/frameworks/trifecta/{fixture}",
         env!("CARGO_MANIFEST_DIR")
     );
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--format", "json", &path])
         .output()
         .expect("run scanner");

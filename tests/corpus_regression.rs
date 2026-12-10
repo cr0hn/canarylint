@@ -49,7 +49,7 @@ fn workspace_root() -> PathBuf {
 
 /// The scanner binary Cargo built for this test run (respects CARGO_TARGET_DIR).
 fn scanner() -> Result<PathBuf, String> {
-    Ok(PathBuf::from(env!("CARGO_BIN_EXE_agentcanary")))
+    Ok(PathBuf::from(env!("CARGO_BIN_EXE_canarylint")))
 }
 
 fn scan(case: &Case, scanner: &Path) -> Result<Report, String> {

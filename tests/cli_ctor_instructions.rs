@@ -9,7 +9,7 @@ fn rules(files: &[(&str, &str)]) -> Vec<String> {
     for (path, content) in files {
         fs::write(dir.path().join(path), content).expect("write project");
     }
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--format", "json", "."])
         .current_dir(dir.path())
         .output()

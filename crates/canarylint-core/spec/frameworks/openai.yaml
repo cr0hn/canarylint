@@ -1,0 +1,51 @@
+# Framework spec layer: OpenAI SDK, OpenAI Agents SDK and the direct-request adapter paths shared with Anthropic.
+# One of spec/frameworks/*.yaml, embedded after spec/python.yaml in the order fixed by
+# `EMBEDDED_FILES` in crates/canarylint-core/src/spec.rs and merged as one embedded layer
+# (docs/development/engine-architecture.md, section 3). Entry ids are unique across all files.
+
+types:
+  - ctor: openai.OpenAI
+    type: openai.OpenAI
+  - ctor: openai.resources.chat.completions.Completions
+    type: openai.resources.chat.completions.Completions
+  - ctor: openai.resources.responses.Responses
+    type: openai.resources.responses.Responses
+  - ctor: agents.Agent
+    type: agents.Agent
+  # Version-gated classes: the adapter reads these entries to know whether the class exists in the
+  # installed openai-agents (docs/frameworks/model-openai.md, section 1.1). A class that cannot
+  # exist in a pinned version is not modeled there.
+  - {ctor: [agents.ShellTool, agents.tool.ShellTool], type: agents.ShellTool, package: openai-agents, versions: '>=0.6.0'}
+  - {ctor: [agents.ApplyPatchTool, agents.tool.ApplyPatchTool], type: agents.ApplyPatchTool, package: openai-agents, versions: '>=0.6.0'}
+  - {ctor: [agents.LocalShellTool, agents.tool.LocalShellTool], type: agents.LocalShellTool, package: openai-agents, versions: '>=0.1.0'}
+  - {ctor: [agents.ComputerTool, agents.tool.ComputerTool], type: agents.ComputerTool, package: openai-agents, versions: '>=0.1.0'}
+  - {ctor: [agents.HostedMCPTool, agents.tool.HostedMCPTool], type: agents.HostedMCPTool, package: openai-agents, versions: '>=0.1.0'}
+
+sources:
+  - id: agents.runner.run
+    call: [runner.run, runner.run_sync, runner.run_streamed]
+    origin: model-output
+    model_call: true
+  - id: sdk.requests
+    call: [chat.completions.create, responses.create, messages.create, messages.stream,
+           messages.tool_runner]
+    origin: model-output
+    model_call: true
+
+adapter_paths:
+  openai-agents.run: [agents.Runner.run, agents.Runner.run_sync, agents.Runner.run_streamed]
+  openai-agents.tool-decorators: [agents.function_tool, agents.decorators.tool]
+  openai-agents.function-tool-classes: [agents.FunctionTool, agents.tool.FunctionTool]
+  openai-agents.hosted-tools: [agents.web_search, agents.file_search, agents.code_interpreter]
+  # Capability tools the model drives on the host (model doc, section 1.1).
+  openai-agents.shell-tools: [agents.ShellTool, agents.tool.ShellTool, agents.LocalShellTool, agents.tool.LocalShellTool]
+  openai-agents.patch-tools: [agents.ApplyPatchTool, agents.tool.ApplyPatchTool]
+  openai-agents.computer-tools: [agents.ComputerTool, agents.tool.ComputerTool]
+  openai-agents.hosted-mcp-tools: [agents.HostedMCPTool, agents.tool.HostedMCPTool]
+  openai-direct.requests:
+    - openai.OpenAI.chat.completions.create
+    - openai.OpenAI.responses.create
+    - anthropic.Anthropic.messages.create
+    - anthropic.Anthropic.messages.stream
+    - anthropic.Anthropic.beta.messages.create
+    - anthropic.Anthropic.beta.messages.stream

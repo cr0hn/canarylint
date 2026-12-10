@@ -44,7 +44,7 @@ fn rules(code: &str) -> Vec<String> {
     fs::write(dir.path().join("app.py"), code).expect("write project");
     let env = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/types/env");
     copy_dir(&env, &dir.path().join(".venv"));
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--type-inference", "--format", "json", "."])
         .env_remove("VIRTUAL_ENV")
         .current_dir(dir.path())

@@ -1,6 +1,6 @@
 //! Integration tests for Cypher rules (`docs/development/custom-rules-cypher.md`).
-//! Each test drives the built `agentcanary` binary against a temporary
-//! project whose scan root holds an `agentcanary-rules.yaml`.
+//! Each test drives the built `canarylint` binary against a temporary
+//! project whose scan root holds an `canarylint-rules.yaml`.
 
 use std::fs;
 use std::path::Path;
@@ -8,7 +8,7 @@ use std::process::Command;
 
 use tempfile::TempDir;
 
-const BIN: &str = env!("CARGO_BIN_EXE_agentcanary");
+const BIN: &str = env!("CARGO_BIN_EXE_canarylint");
 
 /// Model output flows into a shell command on line 10.
 const SHELL_SOURCE: &str = r#"import subprocess
@@ -46,7 +46,7 @@ fn run(dir: &Path, args: &[&str]) -> Output {
         .args(args)
         .current_dir(dir)
         .output()
-        .expect("agentcanary binary runs");
+        .expect("canarylint binary runs");
     Output {
         code: output.status.code().unwrap_or(-1),
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -57,7 +57,7 @@ fn run(dir: &Path, args: &[&str]) -> Output {
 fn project(rules: &str) -> TempDir {
     let dir = TempDir::new().expect("temp dir");
     fs::write(dir.path().join("app.py"), SHELL_SOURCE).expect("write app.py");
-    fs::write(dir.path().join("agentcanary-rules.yaml"), rules).expect("write rules file");
+    fs::write(dir.path().join("canarylint-rules.yaml"), rules).expect("write rules file");
     dir
 }
 
@@ -110,7 +110,7 @@ fn select_accepts_a_custom_cypher_rule_prefix() {
     let dir = project(FLOW_RULE);
     fs::write(
         dir.path().join("pyproject.toml"),
-        "[tool.agentcanary]\nselect = [\"ORG\"]\n",
+        "[tool.canarylint]\nselect = [\"ORG\"]\n",
     )
     .expect("write pyproject");
     let all = findings(dir.path(), &["--select", "ORG", "."]);
@@ -138,7 +138,7 @@ fn mutating_query_is_a_configuration_error() {
     assert_eq!(output.code, 2, "{}", output.stderr);
     assert!(output.stderr.contains("ORG012"), "{}", output.stderr);
     assert!(
-        output.stderr.contains("agentcanary-rules.yaml"),
+        output.stderr.contains("canarylint-rules.yaml"),
         "{}",
         output.stderr
     );

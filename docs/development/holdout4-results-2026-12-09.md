@@ -1,6 +1,6 @@
 # Sealed holdout4: results of the single measurement (2026-12-09)
 
-Control set: 25 agent apps in `~/.cache/agentcanary-corpus-holdout4`, never used for tuning.
+Control set: 25 agent apps in `~/.cache/canarylint-corpus-holdout4`, never used for tuning.
 Measured once (battery output `bat-h4.json`, 3-line tolerance); this note reviews that single run.
 Every finding was read in the code. Verdicts are in `tests/eval/holdout4_real_projects.json`
 (`expected` = true, `known_false_positives` = false, `debatable`). Blind labels are in

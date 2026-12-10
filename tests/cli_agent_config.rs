@@ -10,7 +10,7 @@ fn write(root: &Path, rel: &str, text: &str) {
 
 /// (rule, path, line) of every finding of a scan with the given extra arguments.
 fn scan(root: &Path, extra: &[&str]) -> Vec<(String, String, u64)> {
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json"])
         .args(extra)
         .arg(root)

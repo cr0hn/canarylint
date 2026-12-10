@@ -1,4 +1,4 @@
-//! End-to-end evidence that the `spec:` section of `agentcanary-rules.yaml` extends the embedded
+//! End-to-end evidence that the `spec:` section of `canarylint-rules.yaml` extends the embedded
 //! spec: user sinks, user sanitizers, `disable:` and error reporting.
 
 use std::{fs, process::Command};
@@ -18,9 +18,9 @@ fn scan(body: &str, rules: Option<&str>) -> (i32, Vec<String>, String) {
     )
     .expect("agent");
     if let Some(rules) = rules {
-        fs::write(dir.path().join("agentcanary-rules.yaml"), rules).expect("rules");
+        fs::write(dir.path().join("canarylint-rules.yaml"), rules).expect("rules");
     }
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json"])
         .arg(dir.path())
         .output()
@@ -48,7 +48,7 @@ fn malformed_entry_exits_two_naming_file_and_id() {
     let rules = "spec:\n  sinks:\n    - { id: broken.sink, call: mydb.run, kind: nonsense }\n";
     let (code, _, err) = scan("mydb.run(out)", Some(rules));
     assert_eq!(code, 2, "{err}");
-    assert!(err.contains("agentcanary-rules.yaml"), "{err}");
+    assert!(err.contains("canarylint-rules.yaml"), "{err}");
     assert!(err.contains("broken.sink"), "{err}");
 }
 

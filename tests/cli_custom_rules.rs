@@ -1,7 +1,7 @@
 //! Integration tests for custom rules in the pattern format
 //! (`docs/development/custom-rules-format.md`). Each test drives the built
-//! `agentcanary` binary against a temporary project whose scan root holds an
-//! `agentcanary-rules.yaml`.
+//! `canarylint` binary against a temporary project whose scan root holds an
+//! `canarylint-rules.yaml`.
 //!
 //! The fixture is the corpus shape of `AGL101`: model output flows into a
 //! `subprocess.run` shell command, so the flow a pattern rule matches exists
@@ -14,7 +14,7 @@ use std::process::Command;
 use tempfile::TempDir;
 
 /// Path to the built binary, provided by Cargo for integration tests.
-const BIN: &str = env!("CARGO_BIN_EXE_agentcanary");
+const BIN: &str = env!("CARGO_BIN_EXE_canarylint");
 
 /// A file where model output reaches a shell command sink.
 const SHELL_SOURCE: &str = concat!(
@@ -51,13 +51,13 @@ struct Output {
     stderr: String,
 }
 
-/// Runs `agentcanary <args>` in `dir`.
+/// Runs `canarylint <args>` in `dir`.
 fn run(dir: &Path, args: &[&str]) -> Output {
     let output = Command::new(BIN)
         .args(args)
         .current_dir(dir)
         .output()
-        .expect("agentcanary binary runs");
+        .expect("canarylint binary runs");
     Output {
         code: output.status.code().unwrap_or(-1),
         stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -68,7 +68,7 @@ fn run(dir: &Path, args: &[&str]) -> Output {
 /// Builds a project: a rule file and the given Python sources.
 fn project(rules: &str, sources: &[(&str, &str)]) -> TempDir {
     let dir = TempDir::new().expect("temp dir");
-    fs::write(dir.path().join("agentcanary-rules.yaml"), rules).expect("write rules file");
+    fs::write(dir.path().join("canarylint-rules.yaml"), rules).expect("write rules file");
     for (name, text) in sources {
         fs::write(dir.path().join(name), text).expect("write source file");
     }
@@ -344,7 +344,7 @@ fn select_applies_to_custom_rules() {
 /// A per-file ignore disables a custom rule for the files it names.
 #[test]
 fn per_file_ignore_applies_to_custom_rules() {
-    let config = r#"[tool.agentcanary.per-file-ignores]
+    let config = r#"[tool.canarylint.per-file-ignores]
 "app.py" = ["ORG001"]
 "#;
     let dir = project(SHELL_RULE, &[("app.py", SHELL_SOURCE)]);
@@ -385,7 +385,7 @@ fn no_rule_file_keeps_the_builtin_report() {
 fn inline_suppression_covers_custom_findings() {
     let suppressed = SHELL_SOURCE.replace(
         "    subprocess.run",
-        "    # agentcanary: ignore[ORG001] -- approved\n    subprocess.run",
+        "    # canarylint: ignore[ORG001] -- approved\n    subprocess.run",
     );
     let dir = project(SHELL_RULE, &[("app.py", &suppressed)]);
     let findings = json_findings(dir.path(), &["."]);
@@ -434,7 +434,7 @@ fn rules_command_lists_custom_rules() {
     );
 }
 
-/// The `agentcanary-rules.yaml` file is loaded from the scan root: a
+/// The `canarylint-rules.yaml` file is loaded from the scan root: a
 /// single-file scan still finds the rule file next to the analyzed file.
 #[test]
 fn single_file_scan_finds_the_rule_file() {

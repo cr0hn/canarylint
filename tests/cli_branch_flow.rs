@@ -9,7 +9,7 @@ fn check(body: &str) -> bool {
     let source =
         format!("import os\nfrom openai import OpenAI\nclient = OpenAI()\ndef run(flag):\n{body}");
     fs::write(dir.path().join("app.py"), source).expect("write project");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--select", "ORG101", "--format", "json", "."])
         .current_dir(dir.path())
         .output()

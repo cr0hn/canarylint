@@ -1,6 +1,6 @@
 # Agent Frameworks Research: OpenAI Agents SDK, Pydantic AI, LangChain/LangGraph, CrewAI
 
-Research for framework-adapter matching in agentcanary. All facts below were verified against
+Research for framework-adapter matching in canarylint. All facts below were verified against
 the **official documentation pages and the `main` branch of the official source repositories**,
 cloned/fetched on **2026-12-06**. The source-repository facts can be reproduced with
 `git clone` + `grep` at the listed files. Exact import path and attribute chain are given per

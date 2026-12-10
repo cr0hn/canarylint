@@ -4,7 +4,7 @@
 
 # Results per rule
 
-Lifecycle comes from `agentcanary rules`: stable rules are on by default, preview rules need `--preview`. Rework history is in `docs/development/rules-report.md`, `docs/development/design-imprecision-causes.md` and `docs/development/current-status.md`; this page does not infer rework status that those documents do not state. See [README.md](README.md) for method and biases.
+Lifecycle comes from `canarylint rules`: stable rules are on by default, preview rules need `--preview`. Rework history is in `docs/development/rules-report.md`, `docs/development/design-imprecision-causes.md` and `docs/development/current-status.md`; this page does not infer rework status that those documents do not state. See [README.md](README.md) for method and biases.
 
 | Rule | Name | Severity | Lifecycle | Dev T/F/D/M | Sealed T/F/D/M |
 | --- | --- | --- | --- | --- | --- |

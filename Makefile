@@ -18,11 +18,11 @@ test: ## Run the whole test suite
 	$(CARGO) test --workspace --locked
 
 kani: ## Run bounded Kani proofs (requires cargo-kani)
-	$(CARGO) kani -p agentcanary-core
+	$(CARGO) kani -p canarylint-core
 
 check: fmt-check clippy test ## Format check, clippy and tests
 
-docs: ## Regenerate the rule pages and build the documentation site into site/ (needs target/release/agentcanary and uv)
+docs: ## Regenerate the rule pages and build the documentation site into site/ (needs target/release/canarylint and uv)
 	python3 scripts/rules_reference.py
 	python3 scripts/site_pages.py
 	uvx zensical build

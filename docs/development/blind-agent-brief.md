@@ -5,7 +5,7 @@ analyzer. Be impartial: you are not trying to make any tool look good or bad.
 
 Hard rules:
 - Do NOT read anything in `<repo>` except
-  this brief, and do not run agentcanary. You only WRITE your output files there.
+  this brief, and do not run canarylint. You only WRITE your output files there.
 - Do NOT run, install or import the projects' code: read it only.
 - No git commands except `git -C <project> rev-parse HEAD`. No git stash, no
   pkill, never search from `/` (use the project paths given).

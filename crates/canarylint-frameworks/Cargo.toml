@@ -1,0 +1,19 @@
+[package]
+name = "canarylint-frameworks"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Framework adapters: Python engine facts to normalized IR for canarylint."
+
+[lints]
+workspace = true
+
+[dependencies]
+canarylint-core = { version = "0.1.0", path = "../canarylint-core" }
+canarylint-python = { version = "0.1.0", path = "../canarylint-python" }
+ruff_python_ast = "=0.0.23"
+ruff_text_size = "=0.0.23"
+serde_json = { workspace = true }

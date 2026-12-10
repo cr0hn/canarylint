@@ -6,7 +6,7 @@ use std::{fs, path::Path, process::Command};
 fn rule_ids(fixture: &Path) -> Vec<String> {
     let dir = tempfile::tempdir().expect("temporary project");
     fs::copy(fixture, dir.path().join("app.py")).expect("copy fixture");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--preview", "--format", "json", "."])
         .current_dir(dir.path())
         .output()

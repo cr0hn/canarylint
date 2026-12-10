@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"
-repository = "https://github.com/cr0hn/agentcanary"
+repository = "https://github.com/cr0hn/canarylint"
 authors = ["Daniel Alfocea (cr0hn) <daniel@danielalfocea.com>"]
 
 [workspace.dependencies]
@@ -40,7 +40,7 @@ module_name_repetitions = "allow"
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"
 
-# ty (agentcanary-types) is built from ruff tag 0.17.6, whose ruff_* crates are the same code as
+# ty (canarylint-types) is built from ruff tag 0.17.6, whose ruff_* crates are the same code as
 # the registry 0.0.23 release; patching them to the tag keeps a single copy in the tree.
 [patch.crates-io]
 ruff_python_ast = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }

@@ -1,6 +1,6 @@
 # Evaluation protocol
 
-This file fixes how agentcanary's accuracy is measured before any number is
+This file fixes how canarylint's accuracy is measured before any number is
 reported. Numbers are only valid when produced by following this file.
 
 ## Part 1: labelled corpus (recall on supported patterns)

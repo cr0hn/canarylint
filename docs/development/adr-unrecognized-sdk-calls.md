@@ -1,7 +1,7 @@
 # Unrecognized SDK calls: recognition by evidence and coverage notes
 
 This is a product decision taken during development. It applies to every
-adapter and to the shared pipeline in `agentcanary-frameworks/src/lib.rs`.
+adapter and to the shared pipeline in `canarylint-frameworks/src/lib.rs`.
 
 ## Problem
 
@@ -44,7 +44,7 @@ request only because of the name of the method.
 
 ## Acceptance
 
-Tests in `agentcanary-frameworks` for: a `model="gpt-4o"` literal on an
+Tests in `canarylint-frameworks` for: a `model="gpt-4o"` literal on an
 unrecognized call yields a model invocation with low confidence and
 `ModelOutput` origin; `session.run(sql)` with no model argument yields nothing;
 `model="my model"` yields only a coverage note; a call on an `OpenAI()` client

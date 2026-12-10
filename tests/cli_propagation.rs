@@ -12,7 +12,7 @@ fn rules(body: &str) -> Vec<String> {
          client = OpenAI()\ndef run():\n    out = client.responses.create(model='x', input='x').output_text\n{body}"
     );
     fs::write(dir.path().join("app.py"), source).expect("write project");
-    let output = Command::new(env!("CARGO_BIN_EXE_agentcanary"))
+    let output = Command::new(env!("CARGO_BIN_EXE_canarylint"))
         .args(["check", "--format", "json", "."])
         .current_dir(dir.path())
         .output()
