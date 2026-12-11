@@ -7,7 +7,7 @@ A fast linter for common mistakes and bad practices in AI agents written in Pyth
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-f5c400.svg)](LICENSE)
 
-[Install](#install) · [First scan](#first-scan) · [Every change](#run-it-on-every-change) · [Rules](#rules) · [Configure](#configure) · [How good is it](#how-good-is-it) · [Frameworks](#supported-frameworks)
+[Install](#install) · [First scan](#first-scan) · [Every change](#run-it-on-every-change) · [Rules](#rules) · [Configure](#configure) · [How good is it](#how-good-is-it) · [Frameworks](#supported-frameworks) · [Support](#support)
 </div>
 
 ---
@@ -395,6 +395,13 @@ anything else we take the idea and write our own implementation.
 `cargo test --workspace`, `make check` and the evaluation scripts are described
 in [docs/development/README.md](docs/development/README.md). Design:
 [docs/development/engine-architecture.md](docs/development/engine-architecture.md).
+
+## Support
+
+Need help deploying AI agents securely in your company, or bringing canarylint into
+your development process? I offer consulting and professional support:
+[me@danielalfocea.com](mailto:me@danielalfocea.com?subject=canarylint%20support) ·
+[LinkedIn](https://www.linkedin.com/in/garciagarciadaniel/)
 
 ## License
 

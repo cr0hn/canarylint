@@ -392,6 +392,13 @@ anything else we take the idea and write our own implementation.
 in [docs/development/README.md](development/README.md). Design:
 [docs/development/engine-architecture.md](development/engine-architecture.md).
 
+## Support
+
+Need help deploying AI agents securely in your company, or bringing canarylint into
+your development process? I offer consulting and professional support:
+[me@danielalfocea.com](mailto:me@danielalfocea.com?subject=canarylint%20support) ·
+[LinkedIn](https://www.linkedin.com/in/garciagarciadaniel/)
+
 ## License
 
 [MIT](https://github.com/cr0hn/canarylint/blob/main/LICENSE)
