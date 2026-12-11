@@ -4,6 +4,8 @@
 
 # canarylint
 
+**Find the mistakes that let a Python AI agent leak data, run actions nobody approved or loop without limits, before you deploy it.**
+
 A fast linter for common mistakes and bad practices in AI agents written in Python.
 
 [MIT license](https://github.com/cr0hn/canarylint/blob/main/LICENSE)
