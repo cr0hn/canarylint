@@ -23,4 +23,4 @@ ty_ide = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
 ty_python_semantic = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
 ty_python_core = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
 ty_module_resolver = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
-canarylint-python = { version = "0.1.1", path = "../canarylint-python" }
+canarylint-python = { version = "0.1.2", path = "../canarylint-python" }

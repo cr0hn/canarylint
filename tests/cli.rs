@@ -122,6 +122,27 @@ fn finding_project_exits_one_in_all_formats() {
         results.iter().any(|result| result["ruleId"] == "AGL202"),
         "SARIF names the rule"
     );
+    let driver = &parsed["runs"][0]["tool"]["driver"];
+    assert_eq!(
+        driver["informationUri"],
+        "https://github.com/cr0hn/canarylint"
+    );
+    let rule = driver["rules"]
+        .as_array()
+        .expect("rules")
+        .iter()
+        .find(|rule| rule["id"] == "AGL202")
+        .expect("AGL202 rule");
+    assert!(
+        !rule["fullDescription"]["text"]
+            .as_str()
+            .unwrap_or("")
+            .is_empty()
+    );
+    let help = rule["help"]["markdown"].as_str().expect("help markdown");
+    assert!(help.contains("## How to fix it"), "help: {help}");
+    assert!(!rule["help"]["text"].as_str().unwrap_or("").is_empty());
+    assert!(rule["properties"]["security-severity"].as_str().is_some());
     let region = &results[0]["locations"][0]["physicalLocation"]["region"];
     assert_eq!(region["startLine"].as_i64(), Some(9));
     let _ = root;

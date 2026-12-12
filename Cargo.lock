@@ -261,7 +261,7 @@ dependencies = [
 
 [[package]]
 name = "canarylint-cli"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "canarylint-core",
  "canarylint-frameworks",
@@ -282,7 +282,7 @@ dependencies = [
 
 [[package]]
 name = "canarylint-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bitflags",
  "grafeo",
@@ -297,7 +297,7 @@ dependencies = [
 
 [[package]]
 name = "canarylint-frameworks"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "canarylint-core",
  "canarylint-python",
@@ -308,7 +308,7 @@ dependencies = [
 
 [[package]]
 name = "canarylint-python"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "canarylint-core",
  "proptest",
@@ -323,7 +323,7 @@ dependencies = [
 
 [[package]]
 name = "canarylint-rules"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "canarylint-core",
  "serde",
@@ -332,7 +332,7 @@ dependencies = [
 
 [[package]]
 name = "canarylint-types"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "canarylint-python",
  "ruff_db",

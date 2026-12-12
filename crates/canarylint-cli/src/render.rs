@@ -309,12 +309,18 @@ pub fn sarif_report(report: &Report, rules: &[RuleLine]) -> Value {
                 "driver": {
                     "name": "canarylint",
                     "version": TOOL_VERSION,
-                    "informationUri": "https://example.invalid/canarylint",
+                    "informationUri": env!("CARGO_PKG_REPOSITORY"),
                     "rules": rules.iter().map(|rule| {
                         json!({
                             "id": rule.id,
                             "name": rule.name,
-                            "shortDescription": {"text": rule.description},
+                            "shortDescription": {"text": rule.name},
+                            "fullDescription": {"text": rule.description},
+                            "help": sarif_help(rule),
+                            "properties": {
+                                "tags": ["security"],
+                                "security-severity": security_severity(&rule.severity),
+                            },
                             "defaultConfiguration": {"level": sarif_level(&rule.severity)},
                         })
                     }).collect::<Vec<_>>(),
@@ -345,6 +351,35 @@ pub fn sarif_report(report: &Report, rules: &[RuleLine]) -> Value {
             }).collect::<Vec<_>>(),
         }],
     })
+}
+
+/// SARIF `help` for a rule: GitHub Code Scanning shows the markdown.
+fn sarif_help(rule: &RuleLine) -> Value {
+    let sections = [
+        ("Why it matters", &rule.rationale),
+        ("How to fix it", &rule.remediation),
+        ("Limitations", &rule.limitations),
+    ];
+    let mut text = rule.description.to_string();
+    let mut markdown = rule.description.to_string();
+    for (title, body) in sections {
+        if body.is_empty() {
+            continue;
+        }
+        text.push_str(&format!("\n\n{title}: {body}"));
+        markdown.push_str(&format!("\n\n## {title}\n\n{body}"));
+    }
+    json!({"text": text, "markdown": markdown})
+}
+
+/// CVSS-like score GitHub Code Scanning maps to Critical/High/Medium/Low.
+fn security_severity(severity: &str) -> &'static str {
+    match severity {
+        "critical" => "9.5",
+        "high" => "8.0",
+        "medium" => "5.5",
+        _ => "3.0",
+    }
 }
 
 /// SARIF result level for a finding severity.

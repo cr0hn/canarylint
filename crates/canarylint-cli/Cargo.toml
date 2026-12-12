@@ -17,11 +17,11 @@ name = "canarylint"
 path = "src/main.rs"
 
 [dependencies]
-canarylint-core = { version = "0.1.1", path = "../canarylint-core" }
-canarylint-python = { version = "0.1.1", path = "../canarylint-python" }
-canarylint-frameworks = { version = "0.1.1", path = "../canarylint-frameworks" }
-canarylint-rules = { version = "0.1.1", path = "../canarylint-rules" }
-canarylint-types = { version = "0.1.1", path = "../canarylint-types" }
+canarylint-core = { version = "0.1.2", path = "../canarylint-core" }
+canarylint-python = { version = "0.1.2", path = "../canarylint-python" }
+canarylint-frameworks = { version = "0.1.2", path = "../canarylint-frameworks" }
+canarylint-rules = { version = "0.1.2", path = "../canarylint-rules" }
+canarylint-types = { version = "0.1.2", path = "../canarylint-types" }
 clap = { workspace = true }
 ignore = { workspace = true }
 ruff_source_file = { workspace = true }

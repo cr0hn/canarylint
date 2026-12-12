@@ -150,7 +150,7 @@ pre-commit (`.pre-commit-config.yaml`):
 ```yaml
 repos:
   - repo: https://github.com/cr0hn/canarylint
-    rev: v0.1.1
+    rev: v0.1.2
     hooks:
       - id: canarylint
 ```
@@ -167,7 +167,7 @@ repos:
         name: canarylint
         entry: canarylint check
         language: python
-        additional_dependencies: ["canarylint==0.1.1"]
+        additional_dependencies: ["canarylint==0.1.2"]
         types_or: [python, pyi]
 ```
 
@@ -176,7 +176,7 @@ or findings uploaded to code scanning as SARIF:
 
 ```yaml
 - run: canarylint check . --output-format sarif > canarylint.sarif
-- uses: github/codeql-action/upload-sarif@v3
+- uses: github/codeql-action/upload-sarif@v4
   if: always()
   with:
     sarif_file: canarylint.sarif

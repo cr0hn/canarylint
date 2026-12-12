@@ -12,7 +12,7 @@ description = "Part of canarylint, a linter for AI agents written in Python."
 workspace = true
 
 [dependencies]
-canarylint-core = { version = "0.1.1", path = "../canarylint-core" }
+canarylint-core = { version = "0.1.2", path = "../canarylint-core" }
 serde = { workspace = true }
 stacker = "0.1"
 ruff_python_ast = "=0.0.23"

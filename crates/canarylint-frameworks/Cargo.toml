@@ -12,8 +12,8 @@ description = "Framework adapters: Python engine facts to normalized IR for cana
 workspace = true
 
 [dependencies]
-canarylint-core = { version = "0.1.1", path = "../canarylint-core" }
-canarylint-python = { version = "0.1.1", path = "../canarylint-python" }
+canarylint-core = { version = "0.1.2", path = "../canarylint-core" }
+canarylint-python = { version = "0.1.2", path = "../canarylint-python" }
 ruff_python_ast = "=0.0.23"
 ruff_text_size = "=0.0.23"
 serde_json = { workspace = true }
