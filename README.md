@@ -149,6 +149,10 @@ five example apps in `examples/` scan in about 0.1 s. Exit codes: `0` when no
 finding reaches the `--severity` threshold, `1` when one does, `2` on a usage or
 configuration error.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cr0hn/canarylint/main/assets/where-canarylint-fits.png" alt="canarylint runs as a pre-commit hook on your machine, and in GitHub Actions (SARIF to Code scanning, alerts on the pull request) and GitLab CI (Code Quality report)" width="760">
+</p>
+
 pre-commit (`.pre-commit-config.yaml`):
 
 ```yaml
